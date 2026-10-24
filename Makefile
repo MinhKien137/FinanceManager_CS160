@@ -1,7 +1,7 @@
 CXX ?= g++
 CXXFLAGS ?= -Iinclude -std=c++17
 
-SRC := src/main.cpp src/bst.cpp
+SRC := src/main.cpp src/bst.cpp src/stack.cpp
 
 ifeq ($(OS),Windows_NT)
     TARGET := finance.exe
