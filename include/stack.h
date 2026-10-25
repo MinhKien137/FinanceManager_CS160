@@ -19,13 +19,20 @@ struct Node {
 
 struct Stack{
     Node *Top;
+    int count;
     Stack();
+    ~Stack();
+
+    Stack(const Stack&) = delete; // double free error prevention
+    Stack& operator=(const Stack&) = delete;
+
+    void Push(const std::tuple <int, int, int> &KEY, const std::string &NAME,const long long &MONEY);
     void Push(Node *NEW);
     void Pop();
-    Node* TOP();
-    void Traverse();
-    bool IsEmpty();
-    ~Stack();
+    Node* TOP() const;
+    void Traverse() const;
+    bool IsEmpty() const;
+    int Size() const;
 };
 
 }
