@@ -37,9 +37,9 @@ void Stack::Pop(){
     delete tmp;
 }
 
-void Stack::TOP(){
-    if(Top==nullptr) return;
-    std::cout << std::get<0>(Top->key) << " " << std::get<1>(Top->key) << " " << std::get<2>(Top->key) << " " << Top->name << " " << Top->money << std::endl;
+Node* Stack::TOP(){
+    if(Top==nullptr) return nullptr;
+    return Top;
 }
 
 void Stack::Traverse(){

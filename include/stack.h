@@ -22,7 +22,7 @@ struct Stack{
     Stack();
     void Push(Node *NEW);
     void Pop();
-    void TOP();
+    Node* TOP();
     void Traverse();
     bool IsEmpty();
     ~Stack();
