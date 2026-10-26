@@ -1,32 +1,32 @@
 
 #include "../include/hash.h"
 
-long long hash1(const std::string& s) {
-    const long long base = 29;
-    const long long MOD = 1000000007LL;
-    long long result = 0;
+int hash1(const std::string& s) {
+    const int base = 2027;
+    const int MOD = 134627215;
+    long long result = 135246;
     for (unsigned char c : s) {
-        result = (result * base + 18 * c + 2) % MOD;
+        result =  ((result*c*base)^(c*c)*base) % MOD;
     }
     return result;
 }
 
-long long hash2(const std::string& s) {
-    const long long base = 21;
-    const long long MOD = 1000000007LL;
-    long long result = 0;
+int hash2(const std::string& s) {
+    const int base = 3917;
+    const int MOD = 124265788;
+    long long result = 642831;
     for (unsigned char c : s) {
-        result = (result * base + 21 * c + 7) % MOD;
+        result = ((result^c)*base + c*c+ base)%MOD;
     }
     return result;
 }
 
-long long hash3(const std::string& s) {
-    const long long base = 36;
-    const long long MOD = 1000000007LL;
-    long long result = 0;
+int hash3(const std::string& s) {
+    const int base = 35171;
+    const int MOD = 135164689;
+    long long result = 134652;
     for (unsigned char c : s) {
-        result = (result * base + 2 * c * c + 9) % MOD;
+        result = (((result<<11)^(c<<7))*(result^base))%MOD;
     }
     return result;
 }
