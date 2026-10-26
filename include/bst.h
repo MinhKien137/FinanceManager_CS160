@@ -4,22 +4,77 @@
 #include <string>
 #include <tuple>
 
-struct Node {
-    std::tuple <int, int, int> key;
-    std::string name;
-    long long money;
-    Node *Left, *Right;
+#include "use_tuple.h"
+#include "object.h"
+#include "date.h"
 
-    Node ();
-    Node (const std::tuple <int, int, int> &KEY, const std::string &NAME, const long long &MONEY);
-    bool operator < (const Node &o) const;
+// This BST compares dates
+
+class BST_DATE {
+private:
+    struct node {
+        // date: <year, month, day>
+        std::tuple <int, int, int> date;
+        long long money;
+
+        node *Left, *Right;
+
+        node ();
+        node (const Object &VAL);
+    };
+
+    node *root;
+
+    void Add(node *cur, node *NEW);
+
+    // To get sum of money <= date
+    long long get(const std::tuple <int, int, int> target, node *cur);
+
+public:
+    BST_DATE ();
+
+    void ADD(const Object &obj);
+
+    // To get sum of money int time range
+    long long GetRange(const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2);
 };
 
-struct BST {
-    Node *root;
+// This BST compare keys
+// Merge wallets or sources that have the same name at one node
 
-    BST ();
+class BST_KEY {
+private:
+    struct node {
+        // val.date of BST_KEY is the last day user update
+        // this wallet or income/outcome source
 
-    void AddNode(Node *NEW);
-    void Add(Node *NEW, Node *cur);
+        Object val;
+        node *Left, *Right;
+        BST_DATE DateTree;
+
+        node ();
+        node (const Object &VAL);
+
+        std::tuple <int, int, int> KEY();
+    };
+
+    node *root;
+
+    void Add(node *cur, node *NEW);
+
+    // To Find the target node
+    node *TARGET(const std::tuple <int, int, int> target, node *cur);
+
+public:
+    BST_KEY ();
+
+    void ADD(const Object &obj);
+
+    // To get total money and latest update
+    // of wallet, income/outcome source
+    Object get(const std::tuple <int, int, int> target, node *cur);
+
+    // To get sum of money in time range of a wallet or income/outcome sorce
+    // Time & wallet base / Annual Income/Expense Overview
+    long long GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2);
 };

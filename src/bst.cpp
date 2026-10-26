@@ -1,48 +1,137 @@
 #include "../include/bst.h"
 
-// A node of BST
-Node::Node() {
-    key = std::make_tuple(0, 0, 0);
-    name = "";
-    money = 0ll;
+// node of BST_DATE
+BST_DATE::node::node() {
     Left = Right = nullptr;
 }
 
-bool Node::operator < (const Node &o) const {
-    return key < o.key;
-}
-
-Node::Node(const std::tuple <int, int, int> &KEY, const std::string &NAME, const long long &MONEY) {
-    key = KEY;
-    name = NAME;
-    money = MONEY;
+BST_DATE::node::node(const Object &VAL) {
+    date = VAL.date;
+    money = VAL.money;
     Left = Right = nullptr;
 }
 
-// BST
-BST::BST() {
+// features of BST_DATE
+BST_DATE::BST_DATE() {
     root = nullptr;
 }
 
-void BST::Add(Node *NEW, Node *cur) {
-    if (NEW->key == cur->key) {
-        cur->money += NEW->money;
-        return;
-    }
+void BST_DATE::Add(node *cur, node *NEW) {
+    cur->money += NEW->money;
 
-    if (cur > NEW) {
-        if (cur->Right == nullptr) cur->Right = NEW;
-        else Add(NEW, cur->Right);
+    if (cur->date == NEW->date) return;
+
+    if (cur->date < NEW->date) {
+        if (cur->Right == nullptr) {
+            cur->Right = NEW;
+        } else {
+            Add(cur->Right, NEW);
+        }
     } else {
-        if (cur->Left == nullptr) cur->Left = NEW;
-        else Add(NEW, cur->Left);
+        if (cur->Left == nullptr) {
+            cur->Left = NEW;
+        } else {
+            Add(cur->Left, NEW);
+        }
     }
 }
 
-void BST::AddNode(Node *NEW) {
+void BST_DATE::ADD(const Object &obj) {
+    node *NEW = new node(obj);
     if (root == nullptr) {
         root = NEW;
     } else {
         Add(NEW, root);
     }
+}
+
+long long BST_DATE::get(const std::tuple <int, int, int> target, node *cur) {
+    if (cur == nullptr) return 0ll;
+    if (cur->date <= target) return cur->money;
+
+    if (cur->date > target) {
+        return get(target, cur->Left);
+    } else {
+        return cur->money + (cur->Left == nullptr ? 0ll : cur->Left->money) + get(target, cur->Right);
+    }
+}
+
+long long BST_DATE::GetRange(const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
+    return get(date2, root) - get(DATE::LastDay(date1), root);
+}
+
+// node of BST_KEY
+BST_KEY::node::node() {
+    Left = Right = nullptr;
+}
+
+BST_KEY::node::node(const Object &VAL) {
+    val = VAL;
+    Left = Right = nullptr;
+}
+
+std::tuple <int, int, int> BST_KEY::node::KEY () {
+    return val.key;
+}
+
+// feature of BST_KEY
+BST_KEY::BST_KEY() {
+    root = nullptr;
+}
+
+void BST_KEY::Add(node *cur, node *NEW) {
+    if (cur->KEY() == NEW->KEY()) {
+        cur->val.date = NEW->val.date;
+        cur->val.money += NEW->val.money;
+        cur->DateTree.ADD(NEW->val);
+        return;
+    }
+
+    if (cur->KEY() < NEW->KEY()) {
+        if (cur->Right == nullptr) {
+            cur->Right = NEW;
+        } else {
+            Add(cur->Right, NEW);
+        }
+    } else {
+        if (cur->Left == nullptr) {
+            cur->Left = NEW;
+        } else {
+            Add(cur->Left, NEW);
+        }
+    }
+}
+
+void BST_KEY::ADD(const Object &obj) {
+    node *NEW = new node(obj);
+    if (root == nullptr) {
+        root = NEW;
+    } else {
+        Add(NEW, root);
+    }
+}
+
+BST_KEY::node *BST_KEY::TARGET(const std::tuple <int, int, int> target, node *cur) {
+    if (cur == nullptr) return nullptr;
+
+    if (cur->KEY() == target) {
+        return cur;
+    }
+
+    if (cur->KEY() > target) {
+        return TARGET(target, cur->Left);
+    } else {
+        return TARGET(target, cur->Right);
+    }
+}
+
+Object BST_KEY::get(const std::tuple <int, int, int> target, node *cur) {
+    node *Node = TARGET(target, root);
+    if (Node == nullptr) return Trash();
+    else return Node->val;
+}
+
+long long BST_KEY::GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
+    node *Node = TARGET(target, root);
+    return Node->DateTree.GetRange(date1, date2);
 }
