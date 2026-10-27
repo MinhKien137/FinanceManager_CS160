@@ -21,3 +21,17 @@ std::tuple <int, int, int> DATE::LastDay(const std::tuple <int, int, int> &date)
 
     return std::make_tuple(year, month, day - 1);
 }
+
+std::tuple <int, int, int> DATE::NextDay(const std::tuple <int, int, int> &date) {
+    int day = std::get<2>(date), month = std::get<1>(date), year = std::get<0>(date);
+
+    if (day == NumDay(month, year)) {
+        if (month == 12) {
+            return std::make_tuple(year + 1, 1, 1);
+        } else {
+            return std::make_tuple(year, month + 1, 1);
+        }
+    }
+
+    return std::make_tuple(year, month, day + 1);
+}

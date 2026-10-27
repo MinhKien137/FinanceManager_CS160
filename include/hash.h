@@ -2,16 +2,16 @@
 #pragma once
 
 #include <string>
+#include <tuple>
 
-int hash1(const std::string& s);
-int hash2(const std::string& s);
-int hash3(const std::string& s);
+class HASH {
+private:
+    int hash1(const std::string& s) const;
 
-struct tripleHash {
-    int h1{};
-    int h2{};
-    int h3{};
+    int hash2(const std::string& s) const;
 
-    explicit tripleHash(const std::string& s);
-    bool compareHash(const tripleHash& other) const;
+    int hash3(const std::string& s) const;
+
+public:
+    std::tuple <int, int, int> Hash(const std::string &s) const;
 };
