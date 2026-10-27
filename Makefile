@@ -3,7 +3,7 @@
 CXX ?= g++
 CXXFLAGS ?= -Iinclude -std=c++17
 
-SRC := src/main.cpp src/object.cpp src/bst.cpp src/use_tuple.cpp src/date.cpp src/stack.cpp
+SRC := src/main.cpp src/object.cpp src/bst.cpp src/use_tuple.cpp src/date.cpp src/stack.cpp src/hash.cpp
 
 ifeq ($(OS),Windows_NT)
     TARGET := finance.exe

@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <tuple>
 
 namespace DATE {
@@ -9,4 +8,6 @@ namespace DATE {
     int NumDay(int month, int year);
 
     std::tuple <int, int, int> LastDay(const std::tuple <int, int, int> &date);
+
+    std::tuple <int, int, int> NextDay(const std::tuple <int, int, int> &date);
 };
