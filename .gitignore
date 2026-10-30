@@ -1,0 +1,77 @@
+# =========================
+# C++ build artifacts
+# =========================
+/build/
+/bin/
+/obj/
+/out/
+/cmake-build-*/
+
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Executables produced by common local build commands
+/main
+/finance
+
+# Debugging and profiling files
+*.dSYM/
+*.pdb
+*.ilk
+*.prof
+*.profraw
+*.gcda
+*.gcno
+
+# =========================
+# Local application data
+# Keep real personal-finance records out of Git.
+# Prefer storing runtime data under /local_data/.
+# =========================
+/local_data/
+
+# =========================
+# IDEs and editors
+# =========================
+# VS Code: keep shareable project configuration, ignore local files
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDEs (CLion, IntelliJ, etc.)
+.idea/
+
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.VC.opendb
+
+# Vim / Emacs
+*.swp
+*.swo
+*~
+
+# =========================
+# Operating systems
+# =========================
+.obsidian
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# =========================
+# Logs and temporary files
+# =========================
+*.log
+*.tmp
+*.temp
