@@ -26,8 +26,8 @@ A console-based **Personal Finance Manager** written in **C++17** for the *Intro
 | Member                | Student ID | GitHub                                           | Responsibilities                                                                                                                                                               |
 | --------------------- | ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Nguyen Ngoc Minh Kien | 26125043   | [@MinhKien137](https://github.com/MinhKien137)   | Implemented `bst`, `date`, `object`, and `use_tuple` (`include/` and `src/`); reviewed the other modules for consistency and integration.                                      |
-| Huynh Phat Tai        | 26125067   | [@HuyThinh2009](https://github.com/HuyThinh2009) | Implemented the `stack` module (`stack.h`, `stack.cpp`).                                                                                                                       |
-| Phan Hoang Huy Thinh  | 26125077   | [@TaiVN2k8](https://github.com/TaiVN2k8)         | Implemented the `hash` module (`hash.h`, `hash.cpp`).                                                                                                                          |
+| Huynh Phat Tai        | 26125067   | [@TaiVN2k8](https://github.com/TaiVN2k8)         | Implemented the `stack` module (`stack.h`, `stack.cpp`).                                                                                                                       |
+| Phan Hoang Huy Thinh  | 26125077   | [@HuyThinh2009](https://github.com/HuyThinh2009) | Implemented the `hash` module (`hash.h`, `hash.cpp`).                                                                                                                          |
 | Pham Nguyen Gia Bao   | 2612508    | [@eugen-4808](https://github.com/eugen-4808)     | Money-source management (wallets, income sources, expense categories) and user input handling. _Not started yet – depends on the data-structure modules above being finished._ |
 
 ## Features
@@ -113,15 +113,15 @@ As the application layer grows, entity and UI files (e.g. `Income`, `Expense`, `
 
 The current code base provides the building blocks used for storing records and answering time-range queries efficiently. Dates are represented as `std::tuple<int, int, int>` in the form `<year, month, day>`, so lexicographic comparison matches chronological order.
 
-| Module | Files | Description |
-| --- | --- | --- |
-| **Object** | `object.h/.cpp` | Basic record for wallets, income sources, and expense sources (`date`, `key`, `name`, `money`). `Trash()` returns a sentinel object (`"NOVALUE"`) for failed lookups. |
-| **Hash** | `hash.h/.cpp` | `HASH::Hash(name)` returns a triple of three independent string hashes, used as a unique key for each named entity. |
-| **BST_KEY** | `bst.h/.cpp` | BST ordered by key. Records with the same key are merged into one node holding the total balance and the date of the latest update. Each node owns a `BST_DATE`. |
-| **BST_DATE** | `bst.h/.cpp` | BST ordered by date that keeps cumulative sums, so `GetRange(date1, date2)` returns the total money in a time interval. Supports the time-based and annual statistics. |
-| **Stack** | `stack.h/.cpp` | Singly linked-list stack (`new_stack::Stack`) with `Push`, `Pop`, `TOP`, `Traverse`, `IsEmpty`, `Size`. Copying is disabled to prevent double-free errors. |
-| **Date** | `date.h/.cpp` | `DATE::NumDay`, `DATE::LastDay`, `DATE::NextDay` with leap-year handling. |
-| **Tuple helpers** | `use_tuple.h/.cpp` | Small debugging helpers (`TUPLE::Size`, `TUPLE::PrintTuple`). |
+| Module            | Files              | Description                                                                                                                                                            |
+| ----------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Object**        | `object.h/.cpp`    | Basic record for wallets, income sources, and expense sources (`date`, `key`, `name`, `money`). `Trash()` returns a sentinel object (`"NOVALUE"`) for failed lookups.  |
+| **Hash**          | `hash.h/.cpp`      | `HASH::Hash(name)` returns a triple of three independent string hashes, used as a unique key for each named entity.                                                    |
+| **BST_KEY**       | `bst.h/.cpp`       | BST ordered by key. Records with the same key are merged into one node holding the total balance and the date of the latest update. Each node owns a `BST_DATE`.       |
+| **BST_DATE**      | `bst.h/.cpp`       | BST ordered by date that keeps cumulative sums, so `GetRange(date1, date2)` returns the total money in a time interval. Supports the time-based and annual statistics. |
+| **Stack**         | `stack.h/.cpp`     | Singly linked-list stack (`STACK`) with `Push`, `Pop`, `TOP`, `IsEmpty`, `Size`, `copy`                                                                                |
+| **Date**          | `date.h/.cpp`      | `DATE::NumDay`, `DATE::LastDay`, `DATE::NextDay` with leap-year handling.                                                                                              |
+| **Tuple helpers** | `use_tuple.h/.cpp` | Small debugging helpers (`TUPLE::Size`, `TUPLE::PrintTuple`).                                                                                                          |
 
 ## Requirements
 

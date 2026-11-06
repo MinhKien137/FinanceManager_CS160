@@ -1,5 +1,7 @@
 #include "../include/stack.h"
 
+// AI02, AI04
+
 STACK::Node::Node(){
     Val.date = Val.key = std::make_tuple(0,0,0);
     Val.name = "";

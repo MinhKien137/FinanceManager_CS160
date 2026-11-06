@@ -1,6 +1,8 @@
 
 #include "../include/hash.h"
 
+// AI03
+
 int HASH::hash1(const std::string& s) const {
     const long long base = 2027;
     const long long MOD = 134627215;
