@@ -1,74 +1,53 @@
 #include "../include/stack.h"
 
-namespace new_stack {
-
-Node::Node(){
-    key = std::make_tuple(0, 0, 0);
-    name = "";
-    money = 0ll;
-    Next = nullptr;
+STACK::Node::Node(){
+    Val.date = Val.key = std::make_tuple(0,0,0);
+    Val.name = "";
+    Val.money = 0ll;
+    next = nullptr;
 }
 
-Node::Node(const std::tuple <int, int, int> &KEY, const std::string &NAME, const long long &MONEY){
-    key = KEY;
-    name = NAME;
-    money = MONEY;
-    Next = nullptr;
+STACK::Node::Node(const Object &VAL){
+    Val = VAL;
+    next = nullptr;
 }
 
-Stack::Stack(){
-    Top = nullptr;
-    count = 0;
+STACK::STACK(){
+    STACK::head = nullptr;
+    STACK::count = 0;
 }
 
-bool Stack::IsEmpty() const{
-    return Top == nullptr;
+bool STACK::IsEmpty() const{
+    return head==nullptr;
 }
 
-void Stack::Push(Node *NEW){
-    if(NEW==nullptr) return;
-    NEW->Next = Top;
-    Top = NEW;
-    count++;
+Object STACK::TOP() const{
+    if(head==nullptr) return Trash();
+    return head->Val;
 }
 
-void Stack::Push(const std::tuple <int, int, int> &KEY, const std::string &NAME,const long long &MONEY){
-    Node *NEW = new Node(KEY, NAME, MONEY);
-    NEW->Next = Top;
-    Top = NEW;
-    count++;
-}
 
-void Stack::Pop(){
-    if(Top==nullptr) return;
-    Node *tmp = Top;
-    Top = Top->Next;
-    delete tmp;
-    count--;
-}
-
-Node* Stack::TOP() const{
-    if(Top==nullptr) return nullptr;
-    return Top;
-}
-
-void Stack::Traverse() const{
-    if(IsEmpty()) return;
-    Node *cur = Top;
-    while(cur!=nullptr){
-        std::cout << std::get<0>(cur->key) << " " << std::get<1>(cur->key) << " " << std::get<2>(cur->key) << " " << cur->name << " " << cur->money << std::endl;
-        cur = cur->Next;
-    }
-}
-
-int Stack::Size() const{
+int STACK::Size() const{
     return count;
 }
 
-Stack::~Stack(){
+void STACK::Pop(){
+    if(head==nullptr) return;
+    Node *tmp=head;
+    head=head->next;
+    delete tmp;
+    --count;
+}
+
+void STACK::Push(const Object &Val){
+    Node* New = new Node(Val);
+    New->next=head;
+    head=New;
+    count++;
+}
+
+STACK::~STACK(){
     while(!IsEmpty()){
         Pop();
     }
-}
-
 }

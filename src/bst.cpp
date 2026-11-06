@@ -85,6 +85,11 @@ BST_KEY::BST_KEY() {
 }
 
 void BST_KEY::Add(node *cur, node *NEW) {
+    if (cur == nullptr) {
+        cur = NEW;
+        return;
+    }
+
     if (cur->KEY() == NEW->KEY()) {
         cur->val.date = NEW->val.date;
         cur->val.money += NEW->val.money;
@@ -112,7 +117,7 @@ void BST_KEY::ADD(const Object &obj) {
     if (root == nullptr) {
         root = NEW;
     } else {
-        Add(NEW, root);
+        Add(root, NEW);
     }
 }
 

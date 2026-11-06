@@ -5,34 +5,36 @@
 #include <string>
 #include <tuple>
 
-namespace new_stack {
+#include "object.h"
+#include "date.h"
+#include "use_tuple.h"
+#include "hash.h"
+#include "bst.h"
+class STACK {
+private:
+    struct Node{
+        Object Val;
+        Node *next;
 
-struct Node {
-    std::tuple <int, int, int> key;
-    std::string name;
-    long long money;
-    Node *Next;
+        Node();
+        Node(const Object &VAL);
+        Node(const Node&) = delete;  //Copy constructor 
+        Node& operator=(const Node&) = delete; //Copy assignment operator
+    };
 
-    Node ();
-    Node (const std::tuple <int, int, int> &KEY, const std::string &NAME, const long long &MONEY);
-};
+    Node* head;
+    int count;  //All important data members are private to prevent direct access from outside the class. 
 
-struct Stack{
-    Node *Top;
-    int count;
-    Stack();
-    ~Stack();
 
-    Stack(const Stack&) = delete; // double free error prevention
-    Stack& operator=(const Stack&) = delete;
+    STACK(const STACK&) = delete;  //Copy constructor
+    STACK& operator=(const STACK&) = delete; //Copy assignment operator
 
-    void Push(const std::tuple <int, int, int> &KEY, const std::string &NAME,const long long &MONEY);
-    void Push(Node *NEW);
-    void Pop();
-    Node* TOP() const;
-    void Traverse() const;
-    bool IsEmpty() const;
+public:
+     STACK();
+    ~STACK();
+    Object TOP() const;
     int Size() const;
+    bool IsEmpty() const;   //These functions are public to allow users to interact with the stack without exposing its internal structure.
+    void Push(const Object &Val);
+    void Pop();
 };
-
-}
