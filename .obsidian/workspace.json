@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "0d17fee23ac103f2",
+        "id": "1f55175070b49713",
         "type": "tabs",
         "children": [
           {
-            "id": "481d0d2286b0ff28",
+            "id": "d9e9e7293d509644",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -181,6 +181,10 @@
       "bases:Tạo cơ sở mới": false
     }
   },
-  "active": "481d0d2286b0ff28",
-  "lastOpenFiles": []
+  "active": "d9e9e7293d509644",
+  "lastOpenFiles": [
+    "README.md",
+    "docs/AI_Declaration.md",
+    "finance"
+  ]
 }
