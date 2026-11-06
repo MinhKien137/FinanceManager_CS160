@@ -7,19 +7,17 @@ A console-based **Personal Finance Manager** written in **C++17** for the *Intro
 ---
 
 ## Table of Contents
-## Table of Contents
-- [[#Team & Work Division]]
-- [[#Features]]
-- [[#Technical Constraints]]
-- [[#Project Structure]]
-- [[#Core Components]]
-- [[#Requirements]]
-- [[#Build & Run]]
-- [[#Usage]]
-- [[#Roadmap]]
-- [[#Demo Videos]]
-- [[#AI Usage Declaration]]
-- [[#Contributing / Git Workflow]]
+- [Team & Work Division](#team--work-division)
+- [Features](#features)
+- [Technical Constraints](#technical-constraints)
+- [Project Structure](#project-structure)
+- [Core Components](#core-components)
+- [Requirements](#requirements)
+- [Build & Run](#build--run)
+- [Usage](#usage)
+- [Roadmap](#roadmap)
+- [AI Usage Declaration](#ai-usage-declaration)
+- [Contributing / Git Workflow](#contributing--git-workflow)
 
 ---
 
