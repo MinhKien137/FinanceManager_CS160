@@ -12,6 +12,7 @@
 3. **Withdraw:** Input amount > 0 + valid date —> verify balance >= amount —> pack into Object (-amount)—> insert into BST_KEY —> push to DEQUE.  
 4. **History view:** Traverse the existing DEQUE and print recent transactions.  
 5. **Get Range Stats:** Input valid startDate and endDate —> call GetRange on BST_KEY with activeKey —> print total fluctuation.  
-6. **Switch / Exit:** Clear activeKey to return to Step 1, or exit loop.  
+6. **Recurring Transaction Management**  
+7. **Switch / Exit:** Clear activeKey to return to Step 1, or exit loop.  
    
    
