@@ -4,6 +4,7 @@
 
 #include "../include/use_tuple.h"
 #include "../include/object.h"
+#include "../include/Random.h"
 #include "../include/deque.h"
 #include "../include/date.h"
 #include "../include/hash.h"

@@ -2,15 +2,14 @@
 
 #include "object.h"
 
-
-class DEQUE{
+template <typename T> class DEQUE{
 private:
     struct Node{
-        Object Val;
+        T Val;
         Node *next;
         Node *prev;
         Node();
-        Node(const Object &VAL);
+        Node(const T &VAL);
         Node(const Node&) = delete;  //Copy constructor
         Node& operator=(const Node&) = delete; //Copy assignment operator
     };
@@ -24,13 +23,15 @@ private:
 public:
     DEQUE();
     ~DEQUE();
-    void PushFront(const Object &Val);
-    void PushBack(const Object &Val);
+    void PushFront(const T &Val);
+    void PushBack(const T &Val);
     void PopBack();
     void PopFront();
 
-    Object Front() const;
-    Object Back() const;
+    T Front() const;
+    T Back() const;
     int Size() const;
     bool IsEmpty() const;
 };
+
+#include "../src/deque.tpp"
