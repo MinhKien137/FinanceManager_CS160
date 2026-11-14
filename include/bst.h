@@ -4,7 +4,9 @@
 #include <tuple>
 
 #include "use_tuple.h"
+#include "Random.h"
 #include "object.h"
+#include "deque.h"
 #include "date.h"
 
 // This BST compares dates
@@ -14,7 +16,7 @@ private:
     struct node {
         // date: <year, month, day>
         std::tuple <int, int, int> date;
-        long long money;
+        long long money, sum;
 
         node *Left, *Right;
 
@@ -23,11 +25,18 @@ private:
     };
 
     node *root;
+    int num;
 
     void Add(node *cur, node *NEW);
 
     // To get sum of money <= date
     long long get(const std::tuple <int, int, int> target, node *cur);
+
+    // reconstruct BST_DATE to guarantee time complexity
+    // because they usually be added in ascending order
+    void BrowseAll(DEQUE < std::pair < std::tuple <int, int, int>, long long> > &q, node *cur);
+
+    void rebuild();
 
 public:
     BST_DATE ();

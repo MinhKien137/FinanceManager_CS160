@@ -2,18 +2,20 @@
 
 // node of BST_DATE
 BST_DATE::node::node() {
+    money = sum = 0;
     Left = Right = nullptr;
 }
 
 BST_DATE::node::node(const Object &VAL) {
     date = VAL.date;
-    money = VAL.money;
+    sum = money = VAL.money;
     Left = Right = nullptr;
 }
 
 // features of BST_DATE
 BST_DATE::BST_DATE() {
     root = nullptr;
+    num = 0;
 }
 
 void BST_DATE::Add(node *cur, node *NEW) {
@@ -22,19 +24,24 @@ void BST_DATE::Add(node *cur, node *NEW) {
         return;
     }
 
-    cur->money += NEW->money;
+    cur->sum += NEW->money;
 
-    if (cur->date == NEW->date) return;
+    if (cur->date == NEW->date) {
+        cur->money += NEW->money;
+        return;
+    }
 
     if (cur->date < NEW->date) {
         if (cur->Right == nullptr) {
             cur->Right = NEW;
+            ++num;
         } else {
             Add(cur->Right, NEW);
         }
     } else {
         if (cur->Left == nullptr) {
             cur->Left = NEW;
+            ++num;
         } else {
             Add(cur->Left, NEW);
         }
@@ -48,11 +55,15 @@ void BST_DATE::ADD(const Object &obj) {
     } else {
         Add(root, NEW);
     }
+
+    if (num == 1000) {
+        rebuild();
+        num = 0;
+    }
 }
 
 long long BST_DATE::get(const std::tuple <int, int, int> target, node *cur) {
     if (cur == nullptr) return 0ll;
-    if (cur->date <= target) return cur->money;
 
     if (cur->date > target) {
         return get(target, cur->Left);
@@ -64,6 +75,34 @@ long long BST_DATE::get(const std::tuple <int, int, int> target, node *cur) {
 long long BST_DATE::GetRange(const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
     return get(date2, root) - get(DATE::LastDay(date1), root);
 }
+
+void BST_DATE::BrowseAll(DEQUE < std::pair < std::tuple <int, int, int>, long long> > &q, node *cur) {
+    if (cur->Left != nullptr) BrowseAll(q, cur->Left);
+    if (cur->Right != nullptr) BrowseAll(q, cur->Right);
+    q.PushBack(std::make_pair(cur->date, cur->money));
+    delete cur;
+}
+
+void BST_DATE::rebuild() {
+    DEQUE < std::pair < std::tuple <int, int, int>, long long> > q;
+    BrowseAll(q, root);
+    root = nullptr;
+    while (!q.IsEmpty()) {
+        if (RAND() % 2 == 1) {
+            node *NEW = new node();
+            NEW->date = q.Front().first;
+            NEW->money = q.Front().second;
+            Add(root, NEW);
+        } else {
+            q.PushBack(q.Front());
+            q.PopFront();
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------------ //
+// ------------------------------------------------------------------------------------------------------------ //
+// ------------------------------------------------------------------------------------------------------------ //
 
 // node of BST_KEY
 BST_KEY::node::node() {

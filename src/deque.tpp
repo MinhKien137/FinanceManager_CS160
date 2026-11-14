@@ -1,20 +1,26 @@
-#include "../include/deque.h"
+// #include "../include/deque.h"
 
-DEQUE::Node::Node() : Val(), next(nullptr), prev(nullptr) {}
+template <typename T>
+DEQUE<T>::Node::Node() : Val(), next(nullptr), prev(nullptr) {}
 
-DEQUE::Node::Node(const Object &VAL) : Val(VAL), next(nullptr), prev(nullptr) {}
+template <typename T>
+DEQUE<T>::Node::Node(const T &VAL) : Val(VAL), next(nullptr), prev(nullptr) {}
 
-DEQUE::DEQUE() : head(nullptr), tail(nullptr), size(0) {}
+template <typename T>
+DEQUE<T>::DEQUE() : head(nullptr), tail(nullptr), size(0) {}
 
-bool DEQUE::IsEmpty() const{
+template <typename T>
+bool DEQUE<T>::IsEmpty() const{
     return head == nullptr;
 }
 
-int DEQUE::Size() const{
+template <typename T>
+int DEQUE<T>::Size() const{
     return size;
 }
 
-void DEQUE::PushBack(const Object &Val){
+template <typename T>
+void DEQUE<T>::PushBack(const T &Val){
     Node* New = new Node(Val);
     if(head == nullptr && tail == nullptr){
         head = tail = New;
@@ -27,7 +33,8 @@ void DEQUE::PushBack(const Object &Val){
     size++;
 }
 
-void DEQUE::PushFront(const Object &Val){
+template <typename T>
+void DEQUE<T>::PushFront(const T &Val){
     Node* New = new Node(Val);
     if(head == nullptr && tail == nullptr){
         head = tail = New;
@@ -40,17 +47,20 @@ void DEQUE::PushFront(const Object &Val){
     size++;
 }
 
-Object DEQUE::Front() const{
-    if(IsEmpty()) return Trash();
+template <typename T>
+T DEQUE<T>::Front() const{
+    if(IsEmpty()) return T();
     return head->Val;
 }
 
-Object DEQUE::Back() const{
-    if(IsEmpty()) return Trash();
+template <typename T>
+T DEQUE<T>::Back() const{
+    if(IsEmpty()) return T();
     return tail->Val;
 }
 
-void DEQUE::PopBack(){
+template <typename T>
+void DEQUE<T>::PopBack(){
     if(IsEmpty()) return;
     Node* tmp = tail;
     tail=tail->prev;
@@ -62,7 +72,8 @@ void DEQUE::PopBack(){
     size--;
 }
 
-void DEQUE::PopFront(){
+template <typename T>
+void DEQUE<T>::PopFront(){
     if(IsEmpty()) return;
     Node* tmp = head;
     head=head->next;
@@ -74,7 +85,8 @@ void DEQUE::PopFront(){
     size--;
 }
 
-DEQUE::~DEQUE(){
+template <typename T>
+DEQUE<T>::~DEQUE(){
     while(!IsEmpty()){
         PopBack();
     }
