@@ -174,7 +174,7 @@ BST_KEY::node *BST_KEY::TARGET(const std::tuple <int, int, int> target, node *cu
     }
 }
 
-Object BST_KEY::get(const std::tuple <int, int, int> target, node *cur) {
+Object BST_KEY::get(const std::tuple <int, int, int> target) {
     node *Node = TARGET(target, root);
     if (Node == nullptr) return Trash();
     else return Node->val;
