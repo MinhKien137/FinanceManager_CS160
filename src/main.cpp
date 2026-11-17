@@ -9,6 +9,7 @@
 #include "../include/date.h"
 #include "../include/hash.h"
 #include "../include/bst.h"
+#include "../include/TransactionManager.h"
 
 int main() {
     return 0;
