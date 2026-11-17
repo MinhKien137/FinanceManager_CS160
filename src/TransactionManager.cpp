@@ -3,21 +3,8 @@
 TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {
 }
 
-std::string TransactionManager::generateIncomeId() {
-    return "INC_" + std::to_string(++incomeCount);
-}
-
-std::string TransactionManager::generateExpenseId() {
-    return "EXP_" + std::to_string(++expenseCount);
-}
-
 void TransactionManager::initWallets(const std::string &walletName, long long initBalance, const std::tuple <int, int, int> &date) {
-    Object obj;
-    obj.name = walletName;
-    obj.money = initBalance;
-    obj.date = date;
-    obj.type = 0;
-    obj.key = hasher.Hash(walletName);
+    Object obj = Object(date, walletName, initBalance, walletName, "", 0);
     walletsTree.ADD(obj);
 }
 
@@ -28,16 +15,9 @@ bool TransactionManager::recordIncome(const std::tuple <int, int ,int> &date, lo
     if(amount < 0) {
         return false; 
     }
-    Object obj;
+    Object obj = Object(date, sourceName, amount, walletName, description, 1);
 
-    obj.id = generateIncomeId();
-    obj.name = sourceName;
-    obj.money = amount;
-    obj.date = date;
-    obj.walletId = walletName;
-    obj.SourceOrCategoryId = sourceName;
-    obj.description = description;
-    obj.type = 1;
+    incomeCount++;
 
     obj.key = hasher.Hash(walletName);
     walletsTree.ADD(obj);
@@ -57,16 +37,9 @@ bool TransactionManager::recordExpense(const std::tuple <int, int ,int> &date, l
     if(amount < 0 || walletsTree.get(hasher.Hash(walletName)).money < amount) {
         return false; 
     }
-    Object obj;
-    
-    obj.id = generateExpenseId();
-    obj.name = categoryName;
-    obj.money = -amount;
-    obj.date = date;
-    obj.walletId = walletName;
-    obj.SourceOrCategoryId = categoryName;
-    obj.description = description;
-    obj.type = 2;
+    Object obj = Object(date, categoryName, -amount, walletName, description, 2);
+
+    expenseCount++;
 
     obj.key = hasher.Hash(walletName);
     walletsTree.ADD(obj);

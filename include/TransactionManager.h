@@ -20,9 +20,6 @@ private:
     HASH hasher;
     int incomeCount, expenseCount;
 
-    std::string generateIncomeId();
-    std::string generateExpenseId();
-
 public:
     TransactionManager();
 
