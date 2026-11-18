@@ -174,7 +174,7 @@ BST_KEY::node *BST_KEY::TARGET(const std::tuple <int, int, int> target, node *cu
     }
 }
 
-Object BST_KEY::get(const std::tuple <int, int, int> target, node *cur) {
+Object BST_KEY::get(const std::tuple <int, int, int> target) {
     node *Node = TARGET(target, root);
     if (Node == nullptr) return Trash();
     else return Node->val;
@@ -182,5 +182,6 @@ Object BST_KEY::get(const std::tuple <int, int, int> target, node *cur) {
 
 long long BST_KEY::GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
     node *Node = TARGET(target, root);
+    if(Node == nullptr) return 0ll;
     return Node->DateTree.GetRange(date1, date2);
 }

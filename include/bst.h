@@ -80,7 +80,7 @@ public:
 
     // To get total money and latest update
     // of wallet, income/outcome source
-    Object get(const std::tuple <int, int, int> target, node *cur);
+    Object get(const std::tuple <int, int, int> target);
 
     // To get sum of money in time range of a wallet or income/outcome sorce
     // Time & wallet base / Annual Income/Expense Overview
