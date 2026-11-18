@@ -21,12 +21,11 @@ bool TransactionManager::recordIncome(const std::tuple <int, int ,int> &date, lo
 
     obj.key = hasher.Hash(walletName);
     walletsTree.ADD(obj);
+    allTransactionTree.ADD(obj);
+    history.PushBack(obj);
 
     obj.key = hasher.Hash(sourceName);
     incomeTree.ADD(obj);
-
-    allTransactionTree.ADD(obj);
-    history.PushBack(obj);
     return true;
 }
 
@@ -43,14 +42,12 @@ bool TransactionManager::recordExpense(const std::tuple <int, int ,int> &date, l
 
     obj.key = hasher.Hash(walletName);
     walletsTree.ADD(obj);
+    allTransactionTree.ADD(obj);
+    history.PushBack(obj);
 
     obj.money = amount;
     obj.key = hasher.Hash(categoryName);
-    expenseTree.ADD(obj);
-
-    obj.money = -amount;
-    allTransactionTree.ADD(obj);
-    history.PushBack(obj);
+    expenseTree.ADD(obj);    
     return true;
 }
 

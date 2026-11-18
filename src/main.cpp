@@ -11,8 +11,6 @@
 #include "../include/bst.h"
 #include "../include/TransactionManager.h"
 
- HASH hasher;
-
 int main() {
     return 0;
 }

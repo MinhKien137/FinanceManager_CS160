@@ -10,9 +10,8 @@ Object::Object() {
 }
 
 Object::Object(std::tuple <int, int, int> date, const std::string name, long long money, const std::string walletId, const std::string description, int type) {
-    HASH h;
     this->date = date;
-    this->key = h.Hash(name);
+    this->key = hasher.Hash(name);
     this->name = name;
     this->money = money;
     this->walletId = walletId;

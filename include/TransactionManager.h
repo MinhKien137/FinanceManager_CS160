@@ -17,7 +17,6 @@ private:
 
     DEQUE<Object> history;
 
-    HASH hasher;
     int incomeCount, expenseCount;
 
 public:

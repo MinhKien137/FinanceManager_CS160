@@ -36,3 +36,5 @@ int HASH::hash3(const std::string& s) const {
 std::tuple <int, int, int> HASH::Hash(const std::string &s) const {
     return std::make_tuple(hash1(s), hash2(s), hash3(s));
 }
+
+HASH hasher;

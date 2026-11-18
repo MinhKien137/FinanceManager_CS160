@@ -15,3 +15,5 @@ private:
 public:
     std::tuple <int, int, int> Hash(const std::string &s) const;
 };
+
+extern HASH hasher;
