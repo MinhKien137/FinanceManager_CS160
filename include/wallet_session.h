@@ -2,6 +2,7 @@
 
 #include <string>
 #include <tuple>
-#include <TransactionManager.h>
+#include "../include/TransactionManager.h"
 
-void promptInitWallet(TransactionManager& manager);
+std::tuple<int, int, int> promptDate();
+std::string promptWalletSession(TransactionManager& manager);
