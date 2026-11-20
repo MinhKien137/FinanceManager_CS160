@@ -27,6 +27,9 @@ public:
     void PushBack(const T &Val);
     void PopBack();
     void PopFront();
+    void deleteNode(Node* Node);
+    Node* GetHead();
+    Node* GetNextNode(Node*);
 
     T Front() const;
     T Back() const;
