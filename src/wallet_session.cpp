@@ -24,7 +24,7 @@ std::string promptWalletSession(TransactionManager& manager){
     while (true){
         int option;
         std::cout << "WALLET SESSION" << "\n";
-        std::cout << "1. Sign in (Create a new wallet)" << "\n";
+        std::cout << "1. Sign up (Create a new wallet)" << "\n";
         std::cout << "2. Log in (Use an existing wallet)" << "\n";
         std::cout << "Select option (1 or 2): ";
         while (!(std::cin >> option) || (option != 1 && option != 2)){
@@ -35,7 +35,7 @@ std::string promptWalletSession(TransactionManager& manager){
         std::cin.ignore(10000, '\n');
         std::string walletName;
         if (option == 1){
-            std::cout << "SIGN IN (NEW WALLET)" << "\n";
+            std::cout << "SIGN UP (NEW WALLET)" << "\n";
             bool cancelled = false;
             while (true){
                 std::cout << "Enter new wallet name (or type 'cancel' to go back): ";
@@ -84,4 +84,11 @@ std::string promptWalletSession(TransactionManager& manager){
         std::cout << "Logged in to wallet [" << walletName << "] successfully." << "\n";
         return walletName;
     }
+}
+
+void printBalanceInquiry(TransactionManager& manager, const std::string walletName){
+    long long balance = manager.getWalletBalance(walletName);
+    std::cout << "BALANCE INQUIRY" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    std::cout << "Current Balance: " << balance << "\n";
 }
