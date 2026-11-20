@@ -35,3 +35,42 @@ std::tuple <int, int, int> DATE::NextDay(const std::tuple <int, int, int> &date)
 
     return std::make_tuple(year, month, day + 1);
 }
+
+bool DATE::longerOneMonth(const std::tuple<int,int,int> &date1, const std::tuple<int,int,int> &date2){
+    return DATE::compareDate(date1, DATE::NextMonth(date2)) >= 0;
+}
+
+std::tuple <int, int, int> DATE::NextMonth(const std::tuple <int, int, int> &date) {
+    int day = std::get<2>(date), month = std::get<1>(date), year = std::get<0>(date);
+
+    month++;
+    if(month>12){
+        month =1;
+        year++;
+    }
+    if(day>DATE::NumDay(month,year)){
+        day = DATE::NumDay(month,year);
+    }
+
+    return std::make_tuple(year, month, day);
+}
+int DATE::compareDate(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2){
+    int day1 = std::get<2>(date1), month1 = std::get<1>(date1), year1 = std::get<0>(date1);
+    int day2 = std::get<2>(date2), month2 = std::get<1>(date2), year2 = std::get<0>(date2);
+    if(year1>year2){
+        return 1;
+    }else if(year1<year2){
+        return -1;
+    }
+    if(month1>month2){
+        return 1;
+    }else if(month1<month2){
+        return -1;
+    }
+    if(day1>day2){
+        return 1;
+    }else if(day1<day2){
+        return -1;
+    }
+    return 0;
+}

@@ -86,3 +86,5 @@ public:
     // Time & wallet base / Annual Income/Expense Overview
     long long GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2);
 };
+
+extern BST_DATE walletsTree;

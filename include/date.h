@@ -10,4 +10,10 @@ namespace DATE {
     std::tuple <int, int, int> LastDay(const std::tuple <int, int, int> &date);
 
     std::tuple <int, int, int> NextDay(const std::tuple <int, int, int> &date);
-};
+
+    bool longerOneMonth(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2);
+
+    std::tuple <int, int, int> NextMonth(const std::tuple <int, int, int> &date);
+
+    int compareDate(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2);
+}
