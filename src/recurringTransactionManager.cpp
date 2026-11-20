@@ -1,7 +1,6 @@
 #include "recurringTransactionManager.h" 
 
-bool recurringTransactionManager::addNewIncomeRecurring(std::tuple<int,int,int> &startDate, std::tuple<int,int,int> &endDate, std::tuple<int,int,int> currentDate, long long amount, std::string& sourceName,
-DEQUE<std::tuple<std::tuple<int,int,int>, std::tuple<int,int,int>, std::tuple<int,int,int>, long long, string, std::tuple<int,int,int>>> &recurringIncomeTransaction){
+bool recurringTransactionManager::addNewIncomeRecurring(std::tuple<int,int,int> &startDate, std::tuple<int,int,int> &endDate, std::tuple<int,int,int> currentDate, long long amount, std::string& sourceName, DEQUE<std::tuple<std::tuple<int,int,int>, std::tuple<int,int,int>, std::tuple<int,int,int>, long long, string, std::tuple<int,int,int>>> &recurringIncomeTransaction){
     if(amount<0){
         return false;
     }
@@ -9,8 +8,7 @@ DEQUE<std::tuple<std::tuple<int,int,int>, std::tuple<int,int,int>, std::tuple<in
     return true;
 }
 
-bool recurringTransactionManager::addNewExpenseRecurring(std::tuple<int,int,int> &startDate, std::tuple<int,int,int> &endDate, std::tuple<int,int,int> currentDate, long long amount, std::string& categoryName,
-DEQUE<std::tuple<std::tuple<int,int,int>, std::tuple<int,int,int>, std::tuple<int,int,int>, long long, string, std::tuple<int,int,int>>> &recurringExpenseTransaction){
+bool recurringTransactionManager::addNewExpenseRecurring(std::tuple<int,int,int> &startDate, std::tuple<int,int,int> &endDate, std::tuple<int,int,int> currentDate, long long amount, std::string& categoryName, DEQUE<std::tuple<std::tuple<int,int,int>, std::tuple<int,int,int>, std::tuple<int,int,int>, long long, string, std::tuple<int,int,int>>> &recurringExpenseTransaction){
     if(amount<0){
         return false;
     }
