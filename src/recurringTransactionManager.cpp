@@ -73,7 +73,7 @@ bool recurringTransactionManager::checkRecurringExpense(std::string &walletName,
             deleteRecurringExpense(node, recurringExpenseTransaction);
             return false;
         }
-        if(walletsTree.std::get(hasher.Hash(walletName)).money < amount) {
+        if(walletsTree.get(hasher.Hash(walletName)).money < amount) {
             return false; 
         }
         std::get<2>(node->Val) = previousTransactionDate;
