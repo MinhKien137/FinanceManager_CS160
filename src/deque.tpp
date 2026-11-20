@@ -84,30 +84,33 @@ void DEQUE<T>::PopFront(){
     delete tmp;
     size--;
 }
+
 template <typename T>
-void DEQUE<T>::deleteNode(Node* p){
+void DEQUE<T>::deleteNode(NodePtr p){
     if(p == nullptr) {
         return;
-    };
+    }
     if(p->prev){
         p->prev->next = p->next;
     }else{
         head = p->next;
-    };
+    }
     if(p->next){
         p->next->prev = p->prev;
     }else{
         tail = p->prev;
-    };
+    }
     delete p;
     size--;
 }
+
 template <typename T>
-void DEQUE<T>::Node* GetHead(){
+typename DEQUE<T>::NodePtr DEQUE<T>::GetHead(){
     return head;
 }
+
 template <typename T>
-void DEQUE<T>::Node* GetNextNode(Node* node){
+typename DEQUE<T>::NodePtr DEQUE<T>::GetNextNode(NodePtr node){
     return node->next;
 }
 

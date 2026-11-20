@@ -21,15 +21,17 @@ private:
 
 
 public:
+    using NodePtr = Node*; 
+
     DEQUE();
     ~DEQUE();
     void PushFront(const T &Val);
     void PushBack(const T &Val);
     void PopBack();
     void PopFront();
-    void deleteNode(Node* Node);
-    Node* GetHead();
-    Node* GetNextNode(Node*);
+    void deleteNode(NodePtr p);
+    NodePtr GetHead();
+    NodePtr GetNextNode(NodePtr node);
 
     T Front() const;
     T Back() const;
