@@ -86,9 +86,20 @@ std::string promptWalletSession(TransactionManager& manager){
     }
 }
 
-void printBalanceInquiry(TransactionManager& manager, const std::string walletName){
+void printBalanceInquiry(TransactionManager& manager, const std::string& walletName){
     long long balance = manager.getWalletBalance(walletName);
     std::cout << "BALANCE INQUIRY" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
     std::cout << "Current Balance: " << balance << "\n";
+}
+
+void promptDeposit(TransactionManager& manager, const std::string& walletName){
+    long long amount = 0;
+    std::cout << "DEPOSIT" << "\n";
+    std::cout << "Enter deposit amount: ";
+    while (!(std::cin >> amount) || amount <= 0){
+        std::cout << "\n";
+        std::cout << "Invalid amount. Enter deposit amount again: ";
+    }  
+    std::tuple<int, int, int> date = promptDate();
 }
