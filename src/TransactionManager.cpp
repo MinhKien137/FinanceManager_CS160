@@ -1,4 +1,4 @@
-#include "TransactionManager.h" 
+#include "TransactionManager.h"
 
 TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {
 }

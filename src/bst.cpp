@@ -3,101 +3,80 @@
 // node of BST_DATE
 BST_DATE::node::node() {
     money = sum = 0;
-    Left = Right = nullptr;
-}
-
-BST_DATE::node::node(const Object &VAL) {
-    date = VAL.date;
-    sum = money = VAL.money;
-    Left = Right = nullptr;
+    child[0] = child[1] = nullptr;
 }
 
 // features of BST_DATE
 BST_DATE::BST_DATE() {
-    root = nullptr;
+    root = new node();
     num = 0;
 }
 
-void BST_DATE::Add(node *cur, node *NEW) {
-    if (cur == nullptr) {
-        cur = NEW;
-        return;
+long long BST_DATE::SUM(node *t) {
+    if (t == nullptr) return 0ll;
+    return t->sum;
+}
+
+int BST_DATE::EncodeDate(tp date) {
+    int ret = 0;
+
+    for (int i = 4; i >= 0; ++i) {
+        ret = (ret << 1 | (std::get<2>(date) >> i & 1));
     }
 
-    cur->sum += NEW->money;
-
-    if (cur->date == NEW->date) {
-        cur->money += NEW->money;
-        return;
+    for (int i = 3; i >= 0; ++i) {
+        ret = (ret << 1 | (std::get<1>(date) >> i & 1));
     }
 
-    if (cur->date < NEW->date) {
-        if (cur->Right == nullptr) {
-            cur->Right = NEW;
-            ++num;
-        } else {
-            Add(cur->Right, NEW);
+    for (int i = 13; i >= 0; ++i) {
+        ret = (ret << 1 | (std::get<0>(date) >> i & 1));
+    }
+
+    return ret;
+}
+
+void BST_DATE::Add(int DateCode, long long money) {
+    node *cur = root;
+    for (int i = 22; i >= 0; --i) {
+        int c = DateCode >> i & 1;
+
+        if (cur->child[c] == nullptr) {
+            cur->child[c] = new node();
         }
-    } else {
-        if (cur->Left == nullptr) {
-            cur->Left = NEW;
-            ++num;
-        } else {
-            Add(cur->Left, NEW);
-        }
+
+        cur = cur->child[c];
+        cur->sum += money;
     }
+    cur->money += money;
 }
 
 void BST_DATE::ADD(const Object &obj) {
-    node *NEW = new node(obj);
-    if (root == nullptr) {
-        root = NEW;
-    } else {
-        Add(root, NEW);
-    }
-
-    if (num == 1000) {
-        rebuild();
-        num = 0;
-    }
+    Add(EncodeDate(obj.date), obj.money);
 }
 
-long long BST_DATE::get(const std::tuple <int, int, int> target, node *cur) {
-    if (cur == nullptr) return 0ll;
+long long BST_DATE::get(const tp target) {
+    long long ans = 0;
+    int code = EncodeDate(target);
+    node *cur = root;
 
-    if (cur->date > target) {
-        return get(target, cur->Left);
-    } else {
-        return cur->money + (cur->Left == nullptr ? 0ll : cur->Left->money) + get(target, cur->Right);
-    }
-}
+    for (int i = 22; i >= 0; --i) {
+        int c = code >> i & 1;
 
-long long BST_DATE::GetRange(const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
-    return get(date2, root) - get(DATE::LastDay(date1), root);
-}
-
-void BST_DATE::BrowseAll(DEQUE < std::pair < std::tuple <int, int, int>, long long> > &q, node *cur) {
-    if (cur->Left != nullptr) BrowseAll(q, cur->Left);
-    if (cur->Right != nullptr) BrowseAll(q, cur->Right);
-    q.PushBack(std::make_pair(cur->date, cur->money));
-    delete cur;
-}
-
-void BST_DATE::rebuild() {
-    DEQUE < std::pair < std::tuple <int, int, int>, long long> > q;
-    BrowseAll(q, root);
-    root = nullptr;
-    while (!q.IsEmpty()) {
-        if (RAND() % 2 == 1) {
-            node *NEW = new node();
-            NEW->date = q.Front().first;
-            NEW->money = q.Front().second;
-            Add(root, NEW);
-        } else {
-            q.PushBack(q.Front());
-            q.PopFront();
+        if (c == 1) {
+            ans += SUM(cur->child[0]);
         }
+
+        cur = cur->child[c];
+
+        if (cur == nullptr) break;
     }
+    ans += SUM(cur);
+
+    return ans;
+}
+
+long long BST_DATE::GetRange(const tp date1, const tp date2) {
+    return get(date2) - get(DATE::LastDay(date1));
 }
 
 // ------------------------------------------------------------------------------------------------------------ //
@@ -114,7 +93,7 @@ BST_KEY::node::node(const Object &VAL) {
     Left = Right = nullptr;
 }
 
-std::tuple <int, int, int> BST_KEY::node::KEY () {
+tp BST_KEY::node::KEY () {
     return val.key;
 }
 
@@ -160,7 +139,7 @@ void BST_KEY::ADD(const Object &obj) {
     }
 }
 
-BST_KEY::node *BST_KEY::TARGET(const std::tuple <int, int, int> target, node *cur) {
+BST_KEY::node *BST_KEY::TARGET(const tp target, node *cur) {
     if (cur == nullptr) return nullptr;
 
     if (cur->KEY() == target) {
@@ -174,13 +153,13 @@ BST_KEY::node *BST_KEY::TARGET(const std::tuple <int, int, int> target, node *cu
     }
 }
 
-Object BST_KEY::get(const std::tuple <int, int, int> target) {
+Object BST_KEY::get(const tp target) {
     node *Node = TARGET(target, root);
     if (Node == nullptr) return Trash();
     else return Node->val;
 }
 
-long long BST_KEY::GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2) {
+long long BST_KEY::GetRange(const tp target, const tp date1, const tp date2) {
     node *Node = TARGET(target, root);
     if(Node == nullptr) return 0ll;
     return Node->DateTree.GetRange(date1, date2);
