@@ -12,9 +12,9 @@
 
 class recurringTransactionManager {
 public:
-    using Date = std::tuple<int, int, int>;
+    using tripleTuple = std::tuple<int, int, int>;
     //StartDate, EndDate, lastTransactionDate, amount, name (source/category), key
-    using RecurringRecord = std::tuple<Date, Date, Date, long long, std::string, long long>;
+    using RecurringRecord = std::tuple<tripleTuple, tripleTuple, tripleTuple, long long, std::string, tripleTuple>;
     using RecurringDeque = DEQUE<RecurringRecord>;
 
 private:
@@ -30,21 +30,21 @@ private:
 public:
     explicit recurringTransactionManager(TransactionManager &transactionManager);
 
-    bool addNewIncomeRecurring(const Date &startDate, const Date &endDate, const Date &currentDate, long long amount, const std::string &sourceName);
-    bool addNewExpenseRecurring(const Date &startDate, const Date &endDate, const Date &currentDate, long long amount, const std::string &categoryName);
+    bool addNewIncomeRecurring(const tripleTuple &startDate, const tripleTuple &endDate, const tripleTuple &currentDate, long long amount, const std::string &sourceName);
+    bool addNewExpenseRecurring(const tripleTuple &startDate, const tripleTuple &endDate, const tripleTuple &currentDate, long long amount, const std::string &categoryName);
 
     void deleteRecurringIncome(RecurringDeque::NodePtr node);
     void deleteRecurringExpense(RecurringDeque::NodePtr node);
 
-    bool checkRecurringIncome(const std::string &walletName, RecurringDeque::NodePtr node, const Date &currentDate, const std::string &description);
-    bool checkRecurringExpense(const std::string &walletName, RecurringDeque::NodePtr node, const Date &currentDate, const std::string &description);
+    bool checkRecurringIncome(const std::string &walletName, RecurringDeque::NodePtr node, const tripleTuple &currentDate, const std::string &description);
+    bool checkRecurringExpense(const std::string &walletName, RecurringDeque::NodePtr node, const tripleTuple &currentDate, const std::string &description);
 
-    bool checkAllIncomeTransaction(const std::string &walletName, const Date &currentDate, const std::string &description);
-    bool checkAllExpenseTransaction(const std::string &walletName, const Date &currentDate, const std::string &description);
+    bool checkAllIncomeTransaction(const std::string &walletName, const tripleTuple &currentDate, const std::string &description);
+    bool checkAllExpenseTransaction(const std::string &walletName, const tripleTuple &currentDate, const std::string &description);
 
-    long long getRecurringIncomeBySource(const std::string &sourceName, const Date &startDate, const Date &endDate);
-    long long getRecurringExpenseByCategory(const std::string &categoryName, const Date &startDate, const Date &endDate);
-    long long getTotalRecurringFlow(const Date &startDate, const Date &endDate);
+    long long getRecurringIncomeBySource(const std::string &sourceName, const tripleTuple &startDate, const tripleTuple &endDate);
+    long long getRecurringExpenseByCategory(const std::string &categoryName, const tripleTuple &startDate, const tripleTuple &endDate);
+    long long getTotalRecurringFlow(const tripleTuple &startDate, const tripleTuple &endDate);
 
     void displayHistory();   // after UI include
 };
