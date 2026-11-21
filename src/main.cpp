@@ -12,9 +12,6 @@
 #include "../include/TransactionManager.h"
 #include "../include/recurringTransactionManager.h"
 
-BST_KEY walletsTree, incomeTree, expenseTree;
-BST_DATE allTransactionTree;
-
 int main() {
     return 0;
 }
