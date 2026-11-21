@@ -10,6 +10,7 @@
 #include "../include/hash.h"
 #include "../include/bst.h"
 #include "../include/TransactionManager.h"
+#include "../include/recurringTransactionManager.h"
 
 int main() {
     return 0;
