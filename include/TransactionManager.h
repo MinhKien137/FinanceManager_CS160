@@ -4,17 +4,12 @@
 #include <tuple>
 
 #include "object.h"
-#include "hash.h"
 #include "deque.h"
+#include "hash.h"
 #include "bst.h"
-
-
 
 class TransactionManager {
 private:
-    BST_KEY walletsTree, incomeTree, expenseTree;
-    BST_DATE allTransactionTree;
-
     DEQUE<Object> history;
 
     int incomeCount, expenseCount;

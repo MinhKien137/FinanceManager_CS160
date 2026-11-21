@@ -9,34 +9,33 @@
 #include "deque.h"
 #include "date.h"
 
+using tp = std::tuple <int, int, int>;
+
 // This BST compares dates
 
 class BST_DATE {
 private:
     struct node {
         // date: <year, month, day>
-        std::tuple <int, int, int> date;
+        tp date;
         long long money, sum;
-
-        node *Left, *Right;
+        node *child[2];
 
         node ();
-        node (const Object &VAL);
     };
 
     node *root;
     int num;
 
-    void Add(node *cur, node *NEW);
+    long long SUM(node *t);
+
+    // just use for a year <= 9999
+    int EncodeDate(tp date);
+
+    void Add(int DateCode, long long money);
 
     // To get sum of money <= date
-    long long get(const std::tuple <int, int, int> target, node *cur);
-
-    // reconstruct BST_DATE to guarantee time complexity
-    // because they usually be added in ascending order
-    void BrowseAll(DEQUE < std::pair < std::tuple <int, int, int>, long long> > &q, node *cur);
-
-    void rebuild();
+    long long get(const tp target);
 
 public:
     BST_DATE ();
@@ -44,7 +43,7 @@ public:
     void ADD(const Object &obj);
 
     // To get sum of money int time range
-    long long GetRange(const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2);
+    long long GetRange(const tp date1, const tp date2);
 };
 
 // This BST compare keys
@@ -63,7 +62,7 @@ private:
         node ();
         node (const Object &VAL);
 
-        std::tuple <int, int, int> KEY();
+        tp KEY();
     };
 
     node *root;
@@ -71,7 +70,7 @@ private:
     void Add(node *cur, node *NEW);
 
     // To Find the target node
-    node *TARGET(const std::tuple <int, int, int> target, node *cur);
+    node *TARGET(const tp target, node *cur);
 
 public:
     BST_KEY ();
@@ -80,11 +79,12 @@ public:
 
     // To get total money and latest update
     // of wallet, income/outcome source
-    Object get(const std::tuple <int, int, int> target);
+    Object get(const tp target);
 
     // To get sum of money in time range of a wallet or income/outcome sorce
     // Time & wallet base / Annual Income/Expense Overview
-    long long GetRange(const std::tuple <int, int, int> target, const std::tuple <int, int, int> date1, const std::tuple <int, int, int> date2);
+    long long GetRange(const tp target, const tp date1, const tp date2);
 };
 
-extern BST_DATE walletsTree;
+extern BST_KEY walletsTree, incomeTree, expenseTree;
+extern BST_DATE allTransactionTree;
