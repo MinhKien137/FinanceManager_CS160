@@ -20,16 +20,17 @@ long long BST_DATE::SUM(node *t) {
 int BST_DATE::EncodeDate(tp date) {
     int ret = 0;
 
-    for (int i = 4; i >= 0; ++i) {
-        ret = (ret << 1 | (std::get<2>(date) >> i & 1));
+
+    for (int i = 13; i >= 0; --i) {
+        ret = (ret << 1 | (std::get<0>(date) >> i & 1));
     }
 
-    for (int i = 3; i >= 0; ++i) {
+    for (int i = 3; i >= 0; --i) {
         ret = (ret << 1 | (std::get<1>(date) >> i & 1));
     }
 
-    for (int i = 13; i >= 0; ++i) {
-        ret = (ret << 1 | (std::get<0>(date) >> i & 1));
+    for (int i = 4; i >= 0; --i) {
+        ret = (ret << 1 | (std::get<2>(date) >> i & 1));
     }
 
     return ret;
@@ -90,6 +91,7 @@ BST_KEY::node::node() {
 
 BST_KEY::node::node(const Object &VAL) {
     val = VAL;
+    DateTree.ADD(VAL);
     Left = Right = nullptr;
 }
 
@@ -102,7 +104,7 @@ BST_KEY::BST_KEY() {
     root = nullptr;
 }
 
-void BST_KEY::Add(node *cur, node *NEW) {
+void BST_KEY::Add(node *&cur, node *NEW) {
     if (cur == nullptr) {
         cur = NEW;
         return;
@@ -112,6 +114,7 @@ void BST_KEY::Add(node *cur, node *NEW) {
         cur->val.date = NEW->val.date;
         cur->val.money += NEW->val.money;
         cur->DateTree.ADD(NEW->val);
+        delete NEW;
         return;
     }
 
