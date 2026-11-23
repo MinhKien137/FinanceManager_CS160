@@ -6,6 +6,8 @@ TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {
 void TransactionManager::initWallets(const std::string &walletName, long long initBalance, const std::tuple <int, int, int> &date) {
     Object obj = Object(date, walletName, initBalance, walletName, "", 0);
     walletsTree.ADD(obj);
+    allTransactionTree.ADD(obj);
+    history.PushBack(obj);
 }
 
 bool TransactionManager::recordIncome(const std::tuple <int, int ,int> &date, long long amount, const std::string &walletName, const std::string &sourceName, const std::string &description) {

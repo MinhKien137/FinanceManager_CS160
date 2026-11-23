@@ -67,7 +67,7 @@ private:
 
     node *root;
 
-    void Add(node *cur, node *NEW);
+    void Add(node *&cur, node *NEW);
 
     // To Find the target node
     node *TARGET(const tp target, node *cur);
