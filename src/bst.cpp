@@ -92,6 +92,17 @@ long long BST_DATE::GetRange(const tp date1, const tp date2, bool type) {
     return get(date2, type) - get(DATE::LastDay(date1), type);
 }
 
+void BST_DATE::DELETEALL(node *cur) {
+    if (cur == nullptr) return;
+    DELETEALL(cur->child[0]);
+    DELETEALL(cur->child[1]);
+    delete cur;
+}
+
+void BST_DATE::DeleteAll() {
+    DELETEALL(root);
+}
+
 // ------------------------------------------------------------------------------------------------------------ //
 // ------------------------------------------------------------------------------------------------------------ //
 // ------------------------------------------------------------------------------------------------------------ //
@@ -183,4 +194,20 @@ long long BST_KEY::GetRange(const tp target, const tp date1, const tp date2, con
     node *Node = TARGET(target, root);
     if(Node == nullptr) return 0ll;
     return Node->DateTree.GetRange(date1, date2, type);
+}
+
+void BST_KEY::DeleteNode(const tp target) {
+    node *cur = TARGET(target, root);
+    delete cur;
+}
+
+void BST_KEY::DELETEALL(node *cur) {
+    if (cur == nullptr) return;
+    DELETEALL(cur->Left);
+    DELETEALL(cur->Right);
+    delete cur;
+}
+
+void BST_KEY::DeleteAll() {
+    DELETEALL(root);
 }
