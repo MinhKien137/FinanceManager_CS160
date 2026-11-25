@@ -1,24 +1,17 @@
 #include "../include/wallet_session.h"
 #include <iostream>
 #include <limits>
-#include "../include/date.h"
+#include <ctime>
 
-std::tuple<int, int, int> promptDate(){
-    int year, month, day;
-    std::cout << "Enter date (Year Month Day): ";
-    while(true){
-        if (std::cin >> year >> month >> day){
-            if (month >= 1 && month <= 12 && day >= 1 && day <= DATE::NumDay(month, year)){
-                return std::make_tuple(year, month, day);
-            }
-        }
-        else{
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-        }
-        std::cout << "Invalid date. Please enter (Year Month Day) again: ";
-    }
-}
+//Automatically update year, month, day
+std::tuple<int, int, int> getCurrentDate(){
+    std::time_t now = std::time(nullptr);
+    std::tm* local = std::localtime(&now);
+    int year = local -> tm_year + 1900;
+    int month = local -> tm_mon + 1;
+    int day = local -> tm_mday;
+    return std::make_tuple(year, month, day);
+}   
 
 std::string promptWalletSession(TransactionManager& manager){
     while (true){
@@ -65,7 +58,7 @@ std::string promptWalletSession(TransactionManager& manager){
                 std::cout << "Invalid balance. Please enter initial balance again (>= 0): ";
             }
             std::cin.ignore(10000, '\n');
-            std::tuple<int, int, int> initDate = promptDate();
+            std::tuple<int, int, int> initDate = getCurrentDate();
             manager.initWallets(walletName, initBalance, initDate);
             std::cout << "Wallet [" << walletName << "] created. Logged in successfully." << "\n"; 
             return walletName;
@@ -102,10 +95,31 @@ void promptDeposit(TransactionManager& manager, const std::string& walletName){
         std::cin.clear();
         std::cin.ignore(10000, '\n');
         std::cout << "Invalid amount. Enter deposit amount again: ";
-    }  
+    }
     std::cin.ignore(10000, '\n');
-    std::tuple<int, int, int> date = promptDate();
+    std::tuple<int, int, int> date = getCurrentDate();
     bool ok = manager.recordIncome(date, amount, walletName, "", "");
     if (ok) std::cout << "Deposit recorded successfully." << "\n";
     else std::cout << "Failed to record deposit." << "\n";
+}
+
+void promptWithdraw(TransactionManager& manager, const std::string& walletName){
+    long long amount = 0;
+    std::cout << "WITHDRAW" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    std::cout << "Enter withdraw amount: ";
+    while (!(std::cin >> amount) || amount <= 0){
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+        std::cout << "Invalid withdraw amount. Enter withdraw amount again: ";
+    }
+    std::cin.ignore(10000, '\n');
+    std::tuple<int, int, int> date = getCurrentDate();
+    bool ok = manager.recordExpense(date, amount, walletName, "", "");
+    if (ok){
+        std::cout << "Withdraw recorded successfully." << "\n";
+    }
+    else{
+        std::cout << "Failed to record withdraw. Insufficient balance or wallet not found." << "\n";
+    }
 }
