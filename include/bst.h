@@ -3,8 +3,6 @@
 #include <string>
 #include <tuple>
 
-#include "use_tuple.h"
-#include "Random.h"
 #include "object.h"
 #include "deque.h"
 #include "date.h"
@@ -39,6 +37,8 @@ private:
     // define type = TRUE --> Income, type = FALSE --> Expense
     long long get(const tp target, bool type);
 
+    void DELETEALL(node *cur);
+
 public:
     BST_DATE ();
 
@@ -46,6 +46,8 @@ public:
 
     // To get sum of money int time range
     long long GetRange(const tp date1, const tp date2, const bool type);
+
+    void DeleteAll();
 };
 
 // This BST compare keys
@@ -75,6 +77,8 @@ private:
     // To Find the target node
     node *TARGET(const tp target, node *cur);
 
+    void DELETEALL(node *cur);
+
 public:
     BST_KEY ();
 
@@ -88,6 +92,10 @@ public:
     // Time & wallet base / Annual Income/Expense Overview
     // define type = TRUE --> Income, type = FALSE --> Expense
     long long GetRange(const tp target, const tp date1, const tp date2, const bool type);
+
+    void DeleteNode(const tp target);
+
+    void DeleteAll();
 };
 
 extern BST_KEY walletsTree, incomeTree, expenseTree;
