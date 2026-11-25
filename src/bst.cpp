@@ -106,6 +106,7 @@ BST_KEY::node::node(const Object &VAL) {
     val = VAL;
     DateTree.ADD(VAL);
     Left = Right = nullptr;
+    TotalExpense = TotalIncome = 0ll;
     if (VAL.money > 0) TotalIncome += VAL.money;
     else TotalExpense -= VAL.money;
 }
