@@ -18,7 +18,7 @@ private:
     struct node {
         // date: <year, month, day>
         tp date;
-        long long money, sum;
+        long long TotalInc, TotalExp;
         node *child[2];
 
         node ();
@@ -27,7 +27,8 @@ private:
     node *root;
     int num;
 
-    long long SUM(node *t);
+    long long INC(node *t);
+    long long EXP(node *t);
 
     // just use for a year <= 9999
     int EncodeDate(tp date);
@@ -35,7 +36,8 @@ private:
     void Add(int DateCode, long long money);
 
     // To get sum of money <= date
-    long long get(const tp target);
+    // define type = TRUE --> Income, type = FALSE --> Expense
+    long long get(const tp target, bool type);
 
 public:
     BST_DATE ();
@@ -43,7 +45,7 @@ public:
     void ADD(const Object &obj);
 
     // To get sum of money int time range
-    long long GetRange(const tp date1, const tp date2);
+    long long GetRange(const tp date1, const tp date2, const bool type);
 };
 
 // This BST compare keys
@@ -56,6 +58,7 @@ private:
         // this wallet or income/outcome source
 
         Object val;
+        long long TotalIncome, TotalExpense;
         node *Left, *Right;
         BST_DATE DateTree;
 
@@ -83,7 +86,8 @@ public:
 
     // To get sum of money in time range of a wallet or income/outcome sorce
     // Time & wallet base / Annual Income/Expense Overview
-    long long GetRange(const tp target, const tp date1, const tp date2);
+    // define type = TRUE --> Income, type = FALSE --> Expense
+    long long GetRange(const tp target, const tp date1, const tp date2, const bool type);
 };
 
 extern BST_KEY walletsTree, incomeTree, expenseTree;

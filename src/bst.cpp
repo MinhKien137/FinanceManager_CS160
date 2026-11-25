@@ -2,7 +2,7 @@
 
 // node of BST_DATE
 BST_DATE::node::node() {
-    money = sum = 0;
+    TotalInc = TotalExp = 0ll;
     child[0] = child[1] = nullptr;
 }
 
@@ -12,9 +12,14 @@ BST_DATE::BST_DATE() {
     num = 0;
 }
 
-long long BST_DATE::SUM(node *t) {
+long long BST_DATE::INC(node *t) {
     if (t == nullptr) return 0ll;
-    return t->sum;
+    return t->TotalInc;
+}
+
+long long BST_DATE::EXP(node *t) {
+    if (t == nullptr) return 0ll;
+    return t->TotalExp;
 }
 
 int BST_DATE::EncodeDate(tp date) {
@@ -46,16 +51,20 @@ void BST_DATE::Add(int DateCode, long long money) {
         }
 
         cur = cur->child[c];
-        cur->sum += money;
+        
+        if (money > 0) {
+            cur->TotalInc += money;
+        } else {
+            cur->TotalExp -= money;
+        }
     }
-    cur->money += money;
 }
 
 void BST_DATE::ADD(const Object &obj) {
     Add(EncodeDate(obj.date), obj.money);
 }
 
-long long BST_DATE::get(const tp target) {
+long long BST_DATE::get(const tp target, bool type) {
     long long ans = 0;
     int code = EncodeDate(target);
     node *cur = root;
@@ -64,20 +73,23 @@ long long BST_DATE::get(const tp target) {
         int c = code >> i & 1;
 
         if (c == 1) {
-            ans += SUM(cur->child[0]);
+            if (type) ans += INC(cur->child[0]);
+            else ans += EXP(cur->child[0]);
         }
 
         cur = cur->child[c];
 
         if (cur == nullptr) break;
     }
-    ans += SUM(cur);
+    
+    if (type) ans += INC(cur);
+    else ans += EXP(cur);
 
     return ans;
 }
 
-long long BST_DATE::GetRange(const tp date1, const tp date2) {
-    return get(date2) - get(DATE::LastDay(date1));
+long long BST_DATE::GetRange(const tp date1, const tp date2, bool type) {
+    return get(date2, type) - get(DATE::LastDay(date1), type);
 }
 
 // ------------------------------------------------------------------------------------------------------------ //
@@ -87,12 +99,15 @@ long long BST_DATE::GetRange(const tp date1, const tp date2) {
 // node of BST_KEY
 BST_KEY::node::node() {
     Left = Right = nullptr;
+    TotalExpense = TotalIncome = 0ll;
 }
 
 BST_KEY::node::node(const Object &VAL) {
     val = VAL;
     DateTree.ADD(VAL);
     Left = Right = nullptr;
+    if (VAL.money > 0) TotalIncome += VAL.money;
+    else TotalExpense -= VAL.money;
 }
 
 tp BST_KEY::node::KEY () {
@@ -113,6 +128,8 @@ void BST_KEY::Add(node *&cur, node *NEW) {
     if (cur->KEY() == NEW->KEY()) {
         cur->val.date = NEW->val.date;
         cur->val.money += NEW->val.money;
+        cur->TotalIncome += NEW->TotalIncome;
+        cur->TotalExpense += NEW->TotalExpense;
         cur->DateTree.ADD(NEW->val);
         delete NEW;
         return;
@@ -162,8 +179,8 @@ Object BST_KEY::get(const tp target) {
     else return Node->val;
 }
 
-long long BST_KEY::GetRange(const tp target, const tp date1, const tp date2) {
+long long BST_KEY::GetRange(const tp target, const tp date1, const tp date2, const bool type) {
     node *Node = TARGET(target, root);
     if(Node == nullptr) return 0ll;
-    return Node->DateTree.GetRange(date1, date2);
+    return Node->DateTree.GetRange(date1, date2, type);
 }
