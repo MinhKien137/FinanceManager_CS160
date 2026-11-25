@@ -13,6 +13,13 @@ std::tuple<int, int, int> getCurrentDate(){
     return std::make_tuple(year, month, day);
 }   
 
+std::string promptOptionalText(const std::string& label){
+    std::string input;
+    std::cout << "Enter " << label << " (Optional, press Enter to skip): ";
+    std::getline(std::cin, input);
+    return input;
+}
+
 std::string promptWalletSession(TransactionManager& manager){
     while (true){
         int option;
@@ -51,11 +58,11 @@ std::string promptWalletSession(TransactionManager& manager){
                 continue;
             }
             long long initBalance;
-            std::cout << "Enter initial balance: ";
-            while (!(std::cin >> initBalance) || initBalance < 0){
+            std::cout << "Enter initial balance (negative allowed for debt): ";
+            while (!(std::cin >> initBalance) || initBalance <= std::numeric_limits<long long>::min()){
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << "Invalid balance. Please enter initial balance again (>= 0): ";
+                std::cout << "Invalid balance. Please enter initial balance again: ";
             }
             std::cin.ignore(10000, '\n');
             std::tuple<int, int, int> initDate = getCurrentDate();
@@ -98,7 +105,9 @@ void promptDeposit(TransactionManager& manager, const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = getCurrentDate();
-    bool ok = manager.recordIncome(date, amount, walletName, "", "");
+    std::string sourceName = promptOptionalText("source");
+    std::string description = promptOptionalText("description");
+    bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
     if (ok) std::cout << "Deposit recorded successfully." << "\n";
     else std::cout << "Failed to record deposit." << "\n";
 }
@@ -115,7 +124,9 @@ void promptWithdraw(TransactionManager& manager, const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = getCurrentDate();
-    bool ok = manager.recordExpense(date, amount, walletName, "", "");
+    std::string categoryName = promptOptionalText("category");
+    std::string description = promptOptionalText("description");
+    bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
     if (ok){
         std::cout << "Withdraw recorded successfully." << "\n";
     }

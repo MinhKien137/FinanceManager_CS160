@@ -4,7 +4,10 @@
 #include <tuple>
 #include "../include/TransactionManager.h"
 
+//Extra function
 std::tuple<int, int, int> promptDate();
+std::string promptOptionalText(const std::string& label);
+
 std::string promptWalletSession(TransactionManager& manager);
 void printBalanceInquiry(TransactionManager& manager, const std::string& walletName);
 void promptDeposit(TransactionManager& manager, const std::string& walletName);
