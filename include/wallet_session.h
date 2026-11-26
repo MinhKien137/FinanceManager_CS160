@@ -2,7 +2,13 @@
 
 #include <string>
 #include <tuple>
+
 #include "../include/TransactionManager.h"
+
+struct ACCOUNT {
+    std::string name;
+    std::string password;
+};
 
 std::tuple<int, int, int> promptDate();
 std::string promptWalletSession(TransactionManager& manager);
