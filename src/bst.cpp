@@ -12,6 +12,10 @@ BST_DATE::BST_DATE() {
     num = 0;
 }
 
+BST_DATE::~BST_DATE() {
+    DELETEALL(root);
+}
+
 long long BST_DATE::INC(node *t) {
     if (t == nullptr) return 0ll;
     return t->TotalInc;
@@ -129,6 +133,10 @@ tp BST_KEY::node::KEY () {
 // feature of BST_KEY
 BST_KEY::BST_KEY() {
     root = nullptr;
+}
+
+BST_KEY::~BST_KEY() {
+    DELETEALL(root);
 }
 
 void BST_KEY::Add(node *&cur, node *NEW) {

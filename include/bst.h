@@ -41,7 +41,7 @@ private:
 
 public:
     BST_DATE ();
-
+    ~BST_DATE ();
     void ADD(const Object &obj);
 
     // To get sum of money int time range
@@ -81,7 +81,7 @@ private:
 
 public:
     BST_KEY ();
-
+    ~BST_KEY ();
     void ADD(const Object &obj);
 
     // To get total money and latest update

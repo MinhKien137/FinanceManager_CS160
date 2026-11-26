@@ -17,10 +17,10 @@ private:
 public:
     TransactionManager();
 
-    bool initWallets(const std::string &walletName, long long initBalance, const std::tuple <int, int, int> &date);
+    bool initWallets(const std::string &walletName, long long initBalance, const tp &date);
 
-    bool recordIncome(const std::tuple <int, int ,int> &date, long long amount, const std::string &walletName, const std::string &sourceName, const std::string &description);
-    bool recordExpense(const std::tuple <int, int ,int> &date, long long amount, const std::string &walletName, const std::string &categoryName, const std::string &description);
+    bool recordIncome(const tp &date, long long amount, const std::string &walletName, const std::string &sourceName, const std::string &description);
+    bool recordExpense(const tp &date, long long amount, const std::string &walletName, const std::string &categoryName, const std::string &description);
 
     long long getIncomeBySource(const std::string &sourceName, const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate);
     long long getExpenseByCategory(const std::string &categoryName, const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate);  
@@ -38,8 +38,8 @@ public:
 
     void displayHistory();
 
-    bool EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription);
-
     bool DeleteWallet(const std::string &walletName);
+
+    int EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription);
 
 };
