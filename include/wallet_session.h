@@ -5,6 +5,10 @@
 
 #include "../include/TransactionManager.h"
 
+struct ACCOUNT {
+    std::string name, password;
+};
+
 //Extra function
 std::tuple<int, int, int> promptDate();
 std::string promptOptionalText(const std::string& label);
