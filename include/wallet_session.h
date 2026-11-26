@@ -10,9 +10,10 @@ struct ACCOUNT {
 };
 
 //Extra function
-std::tuple<int, int, int> promptDate();
+std::tuple<int, int, int> getCurrentDate();
 std::string promptOptionalText(const std::string& label);
 
+//Session and transaction console prompts
 std::string promptWalletSession(TransactionManager& manager);
 void printBalanceInquiry(TransactionManager& manager, const std::string& walletName);
 void promptDeposit(TransactionManager& manager, const std::string& walletName);
