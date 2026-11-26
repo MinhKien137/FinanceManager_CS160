@@ -38,6 +38,8 @@ public:
 
     void displayHistory();
 
+    long long getWalletBalance(const std::string &walletName);
+
     bool DeleteWallet(const std::string &walletName);
 
     int EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription);

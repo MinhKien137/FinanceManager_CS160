@@ -2,10 +2,13 @@
 
 TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {};
 
-void TransactionManager::initWallets(const std::string &walletName, long long initBalance, const tp &date) {
+bool TransactionManager::initWallets(const std::string &walletName, long long initBalance, const tp &date) {
     Object obj = Object(date, walletName, initBalance, walletName, "", 0);
     if(walletsTree.get(hasher.Hash(walletName)).money != std::numeric_limits<long long>::min()) {
         return false; // Wallet already exists
+    }
+    if(initBalance < 0) {
+        return false; 
     }
     walletsTree.ADD(obj);
     allTransactionTree.ADD(obj);
@@ -86,25 +89,49 @@ long long TransactionManager::getTotalFlow(const tp &startDate, const tp &endDat
 void TransactionManager::displayHistory() {
     // Added after UI is included
 }
-bool deleteWallet(const std::string &walletName){
+
+long long TransactionManager::getWalletBalance(const std::string &walletName) {
+    return walletsTree.get(hasher.Hash(walletName)).money;
+}
+
+bool TransactionManager::DeleteWallet(const std::string &walletName){
     if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
         return false; 
     }
-    walletTree.DeleteNode(hasher.Hash(walletName));
+    walletsTree.DeleteNode(hasher.Hash(walletName));
     return true;
 }
 
-int EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription){
+int TransactionManager::EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription){
     if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
         return 1; // Wallet does not exist
     }
     if(walletsTree.get(hasher.Hash(newWalletName)).money != std::numeric_limits<long long>::min()) {
         return 2; // New wallet name already exists
     }
-    BST_DATE dateTree = walletsTree.get(hasher.Hash(walletName)).DateTree;
-    initWallets(newWalletName, walletsTree.get(hasher.Hash(walletName)).money, walletsTree.get(hasher.Hash(walletName)).date);
-    walletsTree.get(hasher.Hash(newWalletName)).DateTree = dateTree;
-    deleteWallet(walletName);
+    if(newWalletName.empty()) {
+       DEQUE<Object>::NodePtr node = history.GetHead();
+        while(node != nullptr) {
+            if(node->Val.walletName == walletName) {
+                node->Val.description = newDescription;
+            }
+            node = history.GetNextNode(node);
+        }
+        return 3; //Change description only
+    }
+    
+    Object old = walletsTree.get(hasher.Hash(walletName));
+    Object newObj = Object(old.date, newWalletName, old.money, newWalletName, newDescription, old.type)
+    DeleteWallet(walletName);
+    DEQUE<Object>::NodePtr node = history.GetHead();
+    while(node != nullptr) {
+        if(node->Val.walletName == walletName) {
+            node->Val.walletName = newWalletName;
+            node->Val.description = newDescription;
+        }
+        node = history.GetNextNode(node);
+    }
+    // Edit name by deleting node and adding new node with new name, add later
     return 0; // Edit successfully
 }   
 
