@@ -4,6 +4,7 @@
 #include <tuple>
 
 #include "../include/TransactionManager.h"
+#include "../include/recurringTransactionManager.h"
 
 struct ACCOUNT {
     std::string name, password;
@@ -20,3 +21,4 @@ void printBalanceInquiry(TransactionManager& manager, const std::string& walletN
 void promptDeposit(TransactionManager& manager, const std::string& walletName);
 void promptWithdraw(TransactionManager& manager, const std::string& walletName);
 void promptRangeStats(TransactionManager& manager, const std::string& walletName);
+void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName);
