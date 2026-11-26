@@ -1,6 +1,7 @@
 #include "../include/wallet_session.h"
 #include "../include/deque.h"
 #include "../include/data.h"
+#include "../include/date.h"
 #include <iostream>
 #include <fstream>
 #include <limits>
@@ -176,6 +177,55 @@ std::string promptWalletSession(TransactionManager& manager){
     }
 }
 
+bool promptWalletMenu(TransactionManager& manager, const std::string& walletName){
+    while (true){
+        int option{};
+        std::cout << "WALLET MENU [" << walletName << "]" << "\n";
+        std::cout << "1. Balance inquiry" << "\n";
+        std::cout << "2. Deposit" << "\n";
+        std::cout << "3. Withdraw" << "\n";
+        std::cout << "4. History view" << "\n";
+        std::cout << "5. Get range stats" << "\n";
+        std::cout << "6. Recurring transaction management" << "\n";
+        std::cout << "7. Switch wallet" << "\n";
+        std::cout << "8. EXIT" << "\n\n";
+        std::cout << "Select option (1-8): ";
+        while (!(std::cin >> option) || option < 1 || option > 8){
+            if (std::cin.eof() || std::cin.bad()){
+                return false;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid option. Please enter 1 to 8: ";
+        }
+        std::cin.ignore(10000, '\n');
+        if (option == 1){
+            printBalanceInquiry(manager, walletName);
+        }
+        else if (option == 2){
+            promptDeposit(manager, walletName);
+        }
+        else if (option == 3){
+            promptWithdraw(manager, walletName);
+        }
+        else if (option == 4){
+
+        }
+        else if (option == 5){
+
+        }
+        else if (option == 6){
+
+        }
+        else if (option == 7){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+}
+
 void printBalanceInquiry(TransactionManager& manager, const std::string& walletName){
     long long balance = manager.getWalletBalance(walletName);
     std::cout << "BALANCE INQUIRY" << "\n";
@@ -225,4 +275,45 @@ void promptWithdraw(TransactionManager& manager, const std::string& walletName){
     else{
         std::cout << "Failed to record withdraw. Insufficient balance or wallet not found." << "\n";
     }
+}
+
+void promptRangeStats(TransactionManager& manager, const std::string& walletName){
+    int sYear{}, sMonth{}, sDay{};
+    int eYear{}, eMonth{}, eDay{};
+    std::tuple<int, int, int> startDate;
+    std::tuple<int, int, int> endDate;
+    std::cout << "GET RANGE STATS" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    while (true){
+        std::cout << "Enter start date (YYYY MM DD): ";
+        while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        std::cout << "Enter end date (YYYY MM DD): ";
+        while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        startDate = std::make_tuple(sYear, sMonth, sDay);
+        endDate = std::make_tuple(eYear, eMonth, eDay);
+        if (DATE::compareDate(startDate, endDate) <= 0){
+            break;
+        }
+        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n";
+    }
+    std::cout << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
+    std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
+    std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
+    std::cout << "Net Balance Change: " << manager.getNetBlanceByWallet(walletName, startDate, endDate) << "\n";
 }
