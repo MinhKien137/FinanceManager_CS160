@@ -317,3 +317,45 @@ void promptRangeStats(TransactionManager& manager, const std::string& walletName
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
     std::cout << "Net Balance Change: " << manager.getNetBlanceByWallet(walletName, startDate, endDate) << "\n";
 }
+
+void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
+    while(true){
+        int option = 0;
+        std::cout << "RECURRING TRANSACTION MANAGEMENT" << "\n";
+        std::cout << "Wallet [" << walletName << "]" << "\n";
+        std::cout << "1. Add recurring income" << "\n";
+        std::cout << "2. Add recurring expense" << "\n";
+        std::cout << "3. Check & apply recurring transactions" << "\n";
+        std::cout << "4. Back to wallet menu" << "\n";
+        std::cout << "Select option (1-4): ";
+        while (!(std::cin >> option) || option < 1 || option > 4){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid option. Please enter 1 to 4: ";
+        }
+        std::cin.ignore(10000, '\n');
+        if (option == 4){
+            return;
+        }
+        if (option == 1 || option == 2){
+            bool isIncome = (option == 1);
+            long long amount{};
+            int sYear{}, sMonth{}, sDay{};
+            int eYear{}, eMonth{}, eDay{};
+            int hasEnd{};
+            std::cout << (isIncome ? "Enter recurring income amount: " : "Enter recurring expense amount: ");
+            while (!(std::cin >> amount) || amount <= 0){
+                if (std::cin.eof() ||std::cin.bad()){
+                    return;
+                }
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid amount. Enter amount again: ";
+            }
+            std::cin.ignore(10000, '\n');
+        }
+    }
+}
