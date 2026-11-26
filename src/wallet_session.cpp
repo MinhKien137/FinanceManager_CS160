@@ -78,7 +78,7 @@ std::string promptWalletSession(TransactionManager& manager){
             continue;
         }
         if (walletName.empty() || manager.getWalletBalance(walletName) == std::numeric_limits<long long>::min()){
-            std::cout << "Wallet [" << walletName << "] not found. Please try again or Sign in." << "\n";
+            std::cout << "Wallet [" << walletName << "] not found. Please try again or Sign up." << "\n";
             continue;
         }
         std::cout << "Logged in to wallet [" << walletName << "] successfully." << "\n";

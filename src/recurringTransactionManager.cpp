@@ -5,7 +5,7 @@ recurringTransactionManager::recurringTransactionManager(TransactionManager &tra
     : transactionManager(transactionManager) {
 }
 
-bool recurringTransactionManager::addNewIncomeRecurring(const tripleTuple &startDate, const tripleTuple &endDate, const tripleTuple &currentDate, long long amount, const std::string &sourceName) {
+bool recurringTransactionManager::addNewIncomeRecurring(const tp &startDate, const tp &endDate, const tp &currentDate, long long amount, const std::string &sourceName) {
     if (amount < 0) {
         return false;
     }
@@ -13,7 +13,7 @@ bool recurringTransactionManager::addNewIncomeRecurring(const tripleTuple &start
     return true;
 }
 
-bool recurringTransactionManager::addNewExpenseRecurring(const tripleTuple &startDate, const tripleTuple &endDate, const tripleTuple &currentDate, long long amount, const std::string &categoryName) {
+bool recurringTransactionManager::addNewExpenseRecurring(const tp &startDate, const tp &endDate, const tp &currentDate, long long amount, const std::string &categoryName) {
     if (amount < 0) {
         return false;
     }
@@ -29,12 +29,12 @@ void recurringTransactionManager::deleteRecurringExpense(RecurringDeque::NodePtr
     recurringExpenseTransaction.deleteNode(node);
 }
 
-bool recurringTransactionManager::checkRecurringIncome(const std::string &walletName, RecurringDeque::NodePtr node, const tripleTuple &currentDate, const std::string &description) {
-    tripleTuple previousTransactionDate = std::get<2>(node->Val);
-    tripleTuple startDate = std::get<0>(node->Val);
-    tripleTuple endDate = std::get<1>(node->Val);
-    long long amount = std::get<3>(node->Val);
-    std::string sourceName = std::get<4>(node->Val);
+bool recurringTransactionManager::checkRecurringIncome(const std::string &walletName, RecurringDeque::NodePtr node, const tp &currentDate, const std::string &description) {
+    tp previousTransactionDate = node->Val.LastDate;
+    tp startDate = node->Val.StartDate;
+    tp endDate = node->Val.EndDate;
+    long long amount = node->Val.amount;
+    std::string sourceName = node->Val.name;
 
     if (!DATE::longerOneMonth(currentDate, previousTransactionDate)) {
         return false;
@@ -53,7 +53,7 @@ bool recurringTransactionManager::checkRecurringIncome(const std::string &wallet
         if (!transactionManager.recordIncome(previousTransactionDate, amount, walletName, sourceName, description)) {
             return false;
         }
-        std::get<2>(node->Val) = previousTransactionDate;
+        node->Val.LastDate = previousTransactionDate;
 
         Object obj = Object(previousTransactionDate, sourceName, amount, walletName, description, 3);
         obj.key = hasher.Hash(walletName);
@@ -66,12 +66,12 @@ bool recurringTransactionManager::checkRecurringIncome(const std::string &wallet
     return true;
 }
 
-bool recurringTransactionManager::checkRecurringExpense(const std::string &walletName, RecurringDeque::NodePtr node, const tripleTuple &currentDate, const std::string &description) {
-    tripleTuple previousTransactionDate = std::get<2>(node->Val);
-    tripleTuple startDate = std::get<0>(node->Val);
-    tripleTuple endDate = std::get<1>(node->Val);
-    long long amount = std::get<3>(node->Val);
-    std::string categoryName = std::get<4>(node->Val);
+bool recurringTransactionManager::checkRecurringExpense(const std::string &walletName, RecurringDeque::NodePtr node, const tp &currentDate, const std::string &description) {
+    tp previousTransactionDate = node->Val.LastDate;
+    tp startDate = node->Val.StartDate;
+    tp endDate = node->Val.EndDate;
+    long long amount = node->Val.amount;
+    std::string categoryName = node->Val.name;
 
     if (!DATE::longerOneMonth(currentDate, previousTransactionDate)) {
         return false;
@@ -90,7 +90,7 @@ bool recurringTransactionManager::checkRecurringExpense(const std::string &walle
         if (!transactionManager.recordExpense(previousTransactionDate, amount, walletName, categoryName, description)) {
             return false;
         }
-        std::get<2>(node->Val) = previousTransactionDate;
+        node->Val.LastDate = previousTransactionDate;
 
         Object obj = Object(previousTransactionDate, categoryName, -amount, walletName, description, 4);
         obj.key = hasher.Hash(walletName);
@@ -104,7 +104,7 @@ bool recurringTransactionManager::checkRecurringExpense(const std::string &walle
     return true;
 }
 
-bool recurringTransactionManager::checkAllIncomeTransaction(const std::string &walletName, const tripleTuple &currentDate, const std::string &description) {
+bool recurringTransactionManager::checkAllIncomeTransaction(const std::string &walletName, const tp &currentDate, const std::string &description) {
     RecurringDeque::NodePtr currentNode = recurringIncomeTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringIncomeTransaction.GetNextNode(currentNode);  
@@ -114,7 +114,7 @@ bool recurringTransactionManager::checkAllIncomeTransaction(const std::string &w
     return true;
 }
 
-bool recurringTransactionManager::checkAllExpenseTransaction(const std::string &walletName, const tripleTuple &currentDate, const std::string &description) {
+bool recurringTransactionManager::checkAllExpenseTransaction(const std::string &walletName, const tp &currentDate, const std::string &description) {
     RecurringDeque::NodePtr currentNode = recurringExpenseTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringExpenseTransaction.GetNextNode(currentNode);
@@ -124,15 +124,15 @@ bool recurringTransactionManager::checkAllExpenseTransaction(const std::string &
     return true;
 }
 
-long long recurringTransactionManager::getRecurringIncomeBySource(const std::string &sourceName, const tripleTuple &startDate, const tripleTuple &endDate) {
+long long recurringTransactionManager::getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate) {
     return recurringIncomeTree.GetRange(hasher.Hash(sourceName), startDate, endDate);
 }
 
-long long recurringTransactionManager::getRecurringExpenseByCategory(const std::string &categoryName, const tripleTuple &startDate, const tripleTuple &endDate) {
+long long recurringTransactionManager::getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate) {
     return recurringExpenseTree.GetRange(hasher.Hash(categoryName), startDate, endDate);
 }
 
-long long recurringTransactionManager::getTotalRecurringFlow(const tripleTuple &startDate, const tripleTuple &endDate) {
+long long recurringTransactionManager::getTotalRecurringFlow(const tp &startDate, const tp &endDate) {
     return recurringTransactionTree.GetRange(startDate, endDate);
 }
 
