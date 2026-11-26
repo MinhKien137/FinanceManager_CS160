@@ -44,4 +44,12 @@ public:
 
     int EditWallet(const std::string &walletName, const std::string &newWalletName, const std::string &newDescription);
 
+    bool addIncomeSource(const std::string &sourceName, const std::string &description, const tp &date);
+    bool addExpenseCategory(const std::string &categoryName, const std::string &description, const tp &date);
+
+    bool DeleteIncomeSource(const std::string &sourceName);
+    bool DeleteExpenseCategory(const std::string &categoryName);
+
+    int EditIncomeSource(const std::string &sourceName, const std::string &newSourceName);
+    int EditExpenseCategory(const std::string &categoryName, const std::string &newCategoryName);
 };
