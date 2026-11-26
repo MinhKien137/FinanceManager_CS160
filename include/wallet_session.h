@@ -2,7 +2,12 @@
 
 #include <string>
 #include <tuple>
+
 #include "../include/TransactionManager.h"
+
+struct ACCOUNT {
+    std::string name, password;
+};
 
 //Extra function
 std::tuple<int, int, int> promptDate();

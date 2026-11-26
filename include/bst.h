@@ -79,6 +79,10 @@ private:
 
     void DELETEALL(node *cur);
 
+    void DELNODE(node *cur, node *par);
+
+    void DELETENODE(const tp target, node *cur);
+
 public:
     BST_KEY ();
     ~BST_KEY ();

@@ -1,5 +1,3 @@
-// #include "../include/deque.h"
-
 template <typename T>
 DEQUE<T>::Node::Node() : Val(), next(nullptr), prev(nullptr) {}
 

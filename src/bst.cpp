@@ -105,6 +105,7 @@ void BST_DATE::DELETEALL(node *cur) {
 
 void BST_DATE::DeleteAll() {
     DELETEALL(root);
+    root = nullptr;
 }
 
 // ------------------------------------------------------------------------------------------------------------ //
@@ -121,7 +122,10 @@ BST_KEY::node::node(const Object &VAL) {
     val = VAL;
     DateTree.ADD(VAL);
     Left = Right = nullptr;
-    TotalExpense = TotalIncome = 0ll;
+<<<<<<< HEAD
+=======
+    TotalIncome = TotalExpense = 0ll;
+>>>>>>> 9c0a81fc127100870e4a925efc491ff68b91b6a7
     if (VAL.money > 0) TotalIncome += VAL.money;
     else TotalExpense -= VAL.money;
 }
@@ -151,6 +155,7 @@ void BST_KEY::Add(node *&cur, node *NEW) {
         cur->TotalIncome += NEW->TotalIncome;
         cur->TotalExpense += NEW->TotalExpense;
         cur->DateTree.ADD(NEW->val);
+        NEW->DateTree.DeleteAll();
         delete NEW;
         return;
     }
@@ -205,18 +210,54 @@ long long BST_KEY::GetRange(const tp target, const tp date1, const tp date2, con
     return Node->DateTree.GetRange(date1, date2, type);
 }
 
-void BST_KEY::DeleteNode(const tp target) {
-    node *cur = TARGET(target, root);
+void BST_KEY::DELNODE(node *cur, node *par) {
+    cur->DateTree.DeleteAll();
+    if (par->Left == cur) par->Left = nullptr;
+    else par->Right = nullptr;
+    if (cur->Left != nullptr) Add(root, cur->Left);
+    if (cur->Right != nullptr) Add(root, cur->Right);
     delete cur;
+}
+
+void BST_KEY::DELETENODE(const tp target, node *cur) {
+    if (cur == nullptr) return;
+
+    if (cur->Left != nullptr && cur->Left->KEY() == target) {
+        DELNODE(cur->Left, cur);
+        return;
+    } else if (cur->Right != nullptr && cur->Right->KEY() == target) {
+        DELNODE(cur->Right, cur);
+        return;
+    } else {
+        if (cur->KEY() == target) {
+            root = nullptr;
+            Add(root, cur->Left);
+            Add(root, cur->Right);
+            delete root;
+            return;
+        }
+    }
+
+    if (cur->KEY() > target) {
+        DELETENODE(target, cur->Left);
+    } else {
+        DELETENODE(target, cur->Right);
+    }
+}
+
+void BST_KEY::DeleteNode(const tp target) {
+    DELETENODE(target, root);
 }
 
 void BST_KEY::DELETEALL(node *cur) {
     if (cur == nullptr) return;
     DELETEALL(cur->Left);
     DELETEALL(cur->Right);
+    cur->DateTree.DeleteAll();
     delete cur;
 }
 
 void BST_KEY::DeleteAll() {
     DELETEALL(root);
+    root = nullptr;
 }
