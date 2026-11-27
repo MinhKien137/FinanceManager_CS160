@@ -315,7 +315,7 @@ void promptRangeStats(TransactionManager& manager, const std::string& walletName
     std::cout << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
-    std::cout << "Net Balance Change: " << manager.getNetBlanceByWallet(walletName, startDate, endDate) << "\n";
+    std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n";
 }
 
 void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
