@@ -4,7 +4,7 @@ TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {};
 
 bool TransactionManager::initWallets(const std::string &walletName, long long initBalance, const tp &date) {
     Object obj = Object(date, walletName, initBalance, walletName, "", 0);
-    if(walletsTree.get(hasher.Hash(walletName)).money != std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(walletName)).type != -1) {
         return false; // Wallet already exists
     }
     walletsTree.ADD(obj);
@@ -14,7 +14,7 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
 }
 
 bool TransactionManager::recordIncome(const tp &date, long long amount, const std::string &walletName, const std::string &sourceName, const std::string &description) {
-    if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
         return false; 
     }
     if(amount <= 0) {
@@ -35,7 +35,7 @@ bool TransactionManager::recordIncome(const tp &date, long long amount, const st
 }
 
 bool TransactionManager::recordExpense(const tp &date, long long amount, const std::string &walletName, const std::string &categoryName, const std::string &description) {
-    if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
         return false; 
     }
     if(amount <= 0 || walletsTree.get(hasher.Hash(walletName)).money < amount) {
@@ -113,7 +113,7 @@ long long TransactionManager::getWalletBalance(const std::string &walletName) {
 }
 
 bool TransactionManager::DeleteWallet(const std::string &walletName){
-    if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
         return false; 
     }
     walletsTree.DeleteNode(hasher.Hash(walletName));
@@ -125,7 +125,7 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
         return 1; // Wallet name cannot be empty
     }
 
-    if(walletsTree.get(hasher.Hash(walletName)).money == std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
         return 2; // Wallet does not exist
     }
 
@@ -140,7 +140,7 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
         return 3; //Change description only
     }
     
-    if(walletsTree.get(hasher.Hash(newWalletName)).money != std::numeric_limits<long long>::min()) {
+    if(walletsTree.get(hasher.Hash(newWalletName)).type != -1) {
         return 4; // New wallet name already exists
     }
     
@@ -167,7 +167,7 @@ bool TransactionManager::addIncomeSource(const std::string &sourceName, const st
     if(sourceName.empty()) {
         return false; 
     }
-    if(incomeTree.get(hasher.Hash(sourceName)).money != std::numeric_limits<long long>::min()) {
+    if(incomeTree.get(hasher.Hash(sourceName)).type != -1) {
         return false; 
     }
     Object obj = Object(date, sourceName, 0, "", description, 1);
@@ -179,7 +179,7 @@ bool TransactionManager::addExpenseCategory(const std::string &categoryName, con
     if(categoryName.empty()) {
         return false; 
     }
-    if(expenseTree.get(hasher.Hash(categoryName)).money != std::numeric_limits<long long>::min()) {
+    if(expenseTree.get(hasher.Hash(categoryName)).type != -1) {
         return false; 
     }
     Object obj = Object(date, categoryName, 0, "", description, 2);
@@ -188,7 +188,7 @@ bool TransactionManager::addExpenseCategory(const std::string &categoryName, con
 }
 
 bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
-    if(incomeTree.get(hasher.Hash(sourceName)).money == std::numeric_limits<long long>::min()) {
+    if(incomeTree.get(hasher.Hash(sourceName)).type == -1) {
         return false; 
     }
     incomeTree.DeleteNode(hasher.Hash(sourceName));
@@ -196,7 +196,7 @@ bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
 }
 
 bool TransactionManager::DeleteExpenseCategory(const std::string &categoryName) {
-    if(expenseTree.get(hasher.Hash(categoryName)).money == std::numeric_limits<long long>::min()) {
+    if(expenseTree.get(hasher.Hash(categoryName)).type == -1) {
         return false; 
     }
     expenseTree.DeleteNode(hasher.Hash(categoryName));
@@ -208,7 +208,7 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
         return 1; 
     }
 
-    if(incomeTree.get(hasher.Hash(sourceName)).money == std::numeric_limits<long long>::min()) {
+    if(incomeTree.get(hasher.Hash(sourceName)).type == -1) {
         return 2; 
     }
 
@@ -216,7 +216,7 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
         return 3; 
     }
     
-    if(incomeTree.get(hasher.Hash(newSourceName)).money != std::numeric_limits<long long>::min()) {
+    if(incomeTree.get(hasher.Hash(newSourceName)).type != -1) {
         return 4; 
     }
     
@@ -250,7 +250,7 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
         return 1; 
     }
 
-    if(expenseTree.get(hasher.Hash(categoryName)).money == std::numeric_limits<long long>::min()) {
+    if(expenseTree.get(hasher.Hash(categoryName)).type == -1) {
         return 2; 
     }
 
@@ -258,7 +258,7 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
         return 3; 
     }
     
-    if(expenseTree.get(hasher.Hash(newCategoryName)).money != std::numeric_limits<long long>::min()) {
+    if(expenseTree.get(hasher.Hash(newCategoryName)).type != -1) {
         return 4; 
     }
     
