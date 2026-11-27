@@ -16,7 +16,7 @@ std::string promptOptionalText(const std::string& label);
 
 //Session and transaction console prompts
 std::string promptWalletSession(TransactionManager& manager);
-bool promptWalletMenu(TransactionManager& manager, const std::string& walletName);
+bool promptWalletMenu(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName);
 void printBalanceInquiry(TransactionManager& manager, const std::string& walletName);
 void promptDeposit(TransactionManager& manager, const std::string& walletName);
 void promptWithdraw(TransactionManager& manager, const std::string& walletName);

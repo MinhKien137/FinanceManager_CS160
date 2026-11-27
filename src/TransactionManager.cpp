@@ -7,9 +7,6 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
     if(walletsTree.get(hasher.Hash(walletName)).money != std::numeric_limits<long long>::min()) {
         return false; // Wallet already exists
     }
-    if(initBalance < 0) {
-        return false; 
-    }
     walletsTree.ADD(obj);
     allTransactionTree.ADD(obj);
     history.PushBack(obj);

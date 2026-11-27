@@ -227,11 +227,12 @@ void BST_KEY::DELETENODE(const tp target, node *cur) {
         return;
     } else {
         if (cur->KEY() == target) {
+            node* tempLeft  = cur->Left;
+            node* tempRight = cur->Right;
+            delete cur;
             root = nullptr;
-            Add(root, cur->Left);
-            Add(root, cur->Right);
-            delete root;
-            return;
+            if (tempLeft)  Add(root, tempLeft);
+            if (tempRight) Add(root, tempRight);
         }
     }
 

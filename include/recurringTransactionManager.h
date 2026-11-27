@@ -12,7 +12,6 @@
 
 using tp = std::tuple <int, int, int>;
 
-//StartDate, EndDate, lastTransactionDate, amount, name (source/category), key
 struct RecurringRecord {
     tp StartDate, EndDate, LastDate, key;
     long long amount;
@@ -23,19 +22,23 @@ struct RecurringRecord {
 
     int originDay;
 
-    RecurringRecord () {}
-    RecurringRecord (const tp &StartDate, const tp &EndDate, const long long &MONEY,
-                     const std::string &NAME, const tp &KEY,
-                     const std::string &WALLET, const std::string &DESC) {
-        StartDate   = StartDate;
-        EndDate     = EndDate;
-        LastDate    = StartDate;  
+    int doneMonths;
+
+    RecurringRecord() : amount(0), originDay(0), doneMonths(0) {}
+
+    RecurringRecord(const tp &SD, const tp &ED, const long long &MONEY,
+                    const std::string &NAME, const tp &KEY,
+                    const std::string &WALLET, const std::string &DESC) {
+        StartDate   = SD;
+        EndDate     = ED;
+        LastDate    = SD;         // kept for display / history only
         amount      = MONEY;
         name        = NAME;
         key         = KEY;
         walletName  = WALLET;
         description = DESC;
-        originDay   = std::get<2>(StartDate); 
+        originDay   = std::get<2>(SD);
+        doneMonths  = 0;          // no transactions issued yet
     }
 };
 
@@ -62,8 +65,8 @@ public:
     void deleteRecurringIncome(RecurringDeque::NodePtr node);
     void deleteRecurringExpense(RecurringDeque::NodePtr node);
     
-    bool deleteRecurringIncomeByUser(const std:: string &walletName, const std::string &sourceName);
-    bool deleteRecurringExpenseByUser(const std:: string &walletName, const std::string &categoryName);
+    bool deleteRecurringIncomeByUser(const std::string &walletName, const std::string &sourceName);
+    bool deleteRecurringExpenseByUser(const std::string &walletName, const std::string &categoryName);
     
     bool checkRecurringIncome(RecurringDeque::NodePtr node, const tp &currentDate);
     bool checkRecurringExpense(RecurringDeque::NodePtr node, const tp &currentDate);
@@ -73,7 +76,6 @@ public:
 
     long long getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate);
     long long getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate);
-    long long getTotalRecurringFlow(const tp &startDate, const tp &endDate);
 
     void displayHistory();   // after UI include
 };
