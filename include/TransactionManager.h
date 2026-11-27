@@ -54,3 +54,5 @@ public:
     int EditIncomeSource(const std::string &sourceName, const std::string &newSourceName);
     int EditExpenseCategory(const std::string &categoryName, const std::string &newCategoryName);
 };
+
+extern TransactionManager manager;

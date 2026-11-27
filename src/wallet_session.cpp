@@ -8,7 +8,7 @@
 #include <ctime>
 
 //Append account to binary file
-const char* ACCOUNT_FILE_PATH = "accounts.bin";
+const char* ACCOUNT_FILE_PATH = "data/account.bin";
 DEQUE<ACCOUNT> accountDeque;
 bool accountsLoaded = false;
 
@@ -52,16 +52,6 @@ ACCOUNT* findAccountInDeque(const std::string& name){
     return nullptr;
 }
 
-//Automatically update year, month, day
-std::tuple<int, int, int> getCurrentDate(){
-    std::time_t now = std::time(nullptr);
-    std::tm* local = std::localtime(&now);
-    int year = local -> tm_year + 1900;
-    int month = local -> tm_mon + 1;
-    int day = local -> tm_mday;
-    return std::make_tuple(year, month, day);
-}   
-
 std::string promptOptionalText(const std::string& label){
     std::string input;
     std::cout << "Enter " << label << " (Optional, press Enter to skip): ";
@@ -69,7 +59,7 @@ std::string promptOptionalText(const std::string& label){
     return input;
 }
 
-std::string promptWalletSession(TransactionManager& manager){
+std::string promptWalletSession(){
     ensureAccountsLoaded();
     while (true){
         int option;
@@ -126,7 +116,7 @@ std::string promptWalletSession(TransactionManager& manager){
                 std::cout << "Invalid balance. Please enter initial balance again: ";
             }
             std::cin.ignore(10000, '\n');
-            std::tuple<int, int, int> initDate = getCurrentDate();
+            std::tuple<int, int, int> initDate = DATE::getCurrentDate();
             manager.initWallets(walletName, initBalance, initDate);
             ACCOUNT newAcc;
             newAcc.name = walletName;
@@ -181,7 +171,7 @@ std::string promptWalletSession(TransactionManager& manager){
     }
 }
 
-bool promptWalletMenu(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
+bool promptWalletMenu(recurringTransactionManager& recurring, const std::string& walletName){
     while (true){
         int option{};
         std::cout << "WALLET MENU [" << walletName << "]" << "\n";
@@ -204,22 +194,22 @@ bool promptWalletMenu(TransactionManager& manager, recurringTransactionManager& 
         }
         std::cin.ignore(10000, '\n');
         if (option == 1){
-            printBalanceInquiry(manager, walletName);
+            printBalanceInquiry(walletName);
         }
         else if (option == 2){
-            promptDeposit(manager, walletName);
+            promptDeposit(walletName);
         }
         else if (option == 3){
-            promptWithdraw(manager, walletName);
+            promptWithdraw(walletName);
         }
         else if (option == 4){
 
         }
         else if (option == 5){
-            promptRangeStats(manager, walletName);
+            promptRangeStats(walletName);
         }
         else if (option == 6){
-            promptRecurringTransactions(manager, recurring, walletName);
+            promptRecurringTransactions(recurring, walletName);
         }
         else if (option == 7){
             return true;
@@ -230,14 +220,14 @@ bool promptWalletMenu(TransactionManager& manager, recurringTransactionManager& 
     }
 }
 
-void printBalanceInquiry(TransactionManager& manager, const std::string& walletName){
+void printBalanceInquiry(const std::string& walletName){
     long long balance = manager.getWalletBalance(walletName);
     std::cout << "BALANCE INQUIRY" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
     std::cout << "Current Balance: " << balance << "\n";
 }
 
-void promptDeposit(TransactionManager& manager, const std::string& walletName){
+void promptDeposit(const std::string& walletName){
     long long amount = 0;
     std::cout << "DEPOSIT" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
@@ -249,7 +239,7 @@ void promptDeposit(TransactionManager& manager, const std::string& walletName){
         std::cout << "Invalid amount. Enter deposit amount again: ";
     }
     std::cin.ignore(10000, '\n');
-    std::tuple<int, int, int> date = getCurrentDate();
+    std::tuple<int, int, int> date = DATE::getCurrentDate();
     std::string sourceName = promptOptionalText("source");
     std::string description = promptOptionalText("description");
     bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
@@ -257,7 +247,7 @@ void promptDeposit(TransactionManager& manager, const std::string& walletName){
     else std::cout << "Failed to record deposit." << "\n";
 }
 
-void promptWithdraw(TransactionManager& manager, const std::string& walletName){
+void promptWithdraw(const std::string& walletName){
     long long amount = 0;
     std::cout << "WITHDRAW" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
@@ -269,7 +259,7 @@ void promptWithdraw(TransactionManager& manager, const std::string& walletName){
         std::cout << "Invalid withdraw amount. Enter withdraw amount again: ";
     }
     std::cin.ignore(10000, '\n');
-    std::tuple<int, int, int> date = getCurrentDate();
+    std::tuple<int, int, int> date = DATE::getCurrentDate();
     std::string categoryName = promptOptionalText("category");
     std::string description = promptOptionalText("description");
     bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
@@ -281,7 +271,7 @@ void promptWithdraw(TransactionManager& manager, const std::string& walletName){
     }
 }
 
-void promptRangeStats(TransactionManager& manager, const std::string& walletName){
+void promptRangeStats(const std::string& walletName){
     int sYear{}, sMonth{}, sDay{};
     int eYear{}, eMonth{}, eDay{};
     std::tuple<int, int, int> startDate;
@@ -322,7 +312,7 @@ void promptRangeStats(TransactionManager& manager, const std::string& walletName
     std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n";
 }
 
-void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
+void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName){
     while(true){
         int option = 0;
         std::cout << "RECURRING TRANSACTION MANAGEMENT" << "\n";
@@ -413,7 +403,7 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
             }
         }
         else if (option == 3){
-            std::tuple<int, int, int> curDate = getCurrentDate();
+            std::tuple<int, int, int> curDate = DATE::getCurrentDate();
             bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
             bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
             if (incomeOk && expenseOk){

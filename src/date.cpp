@@ -22,6 +22,16 @@ std::tuple <int, int, int> DATE::LastDay(const std::tuple <int, int, int> &date)
     return std::make_tuple(year, month, day - 1);
 }
 
+//Automatically update year, month, day
+std::tuple<int, int, int> DATE::getCurrentDate(){
+    std::time_t now = std::time(nullptr);
+    std::tm* local = std::localtime(&now);
+    int year = local -> tm_year + 1900;
+    int month = local -> tm_mon + 1;
+    int day = local -> tm_mday;
+    return std::make_tuple(year, month, day);
+}
+
 std::tuple <int, int, int> DATE::NextDay(const std::tuple <int, int, int> &date) {
     int day = std::get<2>(date), month = std::get<1>(date), year = std::get<0>(date);
 
