@@ -148,6 +148,10 @@ std::string promptWalletSession(TransactionManager& manager){
             continue;
         }
         ACCOUNT* acc = findAccountInDeque(walletName);
+        if (acc == nullptr) {
+            std::cout << "Account data not found. Please sign up again.\n";
+            continue;
+        }
         if (acc != nullptr){
             const int maxAttempts = 5;
             int attempts = 0;
@@ -394,7 +398,7 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
                     if (DATE::compareDate(startDate, endDate) <= 0){
                         break;
                     }
-                    std::cout << "End date cannot be after start date. Please enter end date again." << "\n";
+                    std::cout << "End date cannot be before start date. Please enter end date again." << "\n";
                 }
             }
             std::string label = promptOptionalText(isIncome ? "source" : "category");
