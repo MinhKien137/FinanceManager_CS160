@@ -54,6 +54,21 @@ std::tuple <int, int, int> DATE::NextMonth(const std::tuple <int, int, int> &dat
 
     return std::make_tuple(year, month, day);
 }
+std::tuple<int,int,int> DATE::AddMonths(const std::tuple<int,int,int> &base, int k, int originDay) {
+    int year  = std::get<0>(base);
+    int month = std::get<1>(base);
+
+    month += k;
+    year  += (month - 1) / 12;
+    month  = (month - 1) % 12 + 1;
+
+    int day = originDay;
+    int maxDay = DATE::NumDay(month, year);
+    if (day > maxDay) day = maxDay;
+
+    return std::make_tuple(year, month, day);
+}
+
 int DATE::compareDate(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2){
     int day1 = std::get<2>(date1), month1 = std::get<1>(date1), year1 = std::get<0>(date1);
     int day2 = std::get<2>(date2), month2 = std::get<1>(date2), year2 = std::get<0>(date2);
