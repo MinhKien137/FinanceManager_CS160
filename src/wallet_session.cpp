@@ -148,6 +148,10 @@ std::string promptWalletSession(TransactionManager& manager){
             continue;
         }
         ACCOUNT* acc = findAccountInDeque(walletName);
+        if (acc == nullptr) {
+            std::cout << "Account data not found. Please sign up again.\n";
+            continue;
+        }
         if (acc != nullptr){
             const int maxAttempts = 5;
             int attempts = 0;
@@ -315,7 +319,7 @@ void promptRangeStats(TransactionManager& manager, const std::string& walletName
     std::cout << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
-    std::cout << "Net Balance Change: " << manager.getNetBlanceByWallet(walletName, startDate, endDate) << "\n";
+    std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n";
 }
 
 void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
@@ -381,7 +385,7 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
             if (hasEnd == 1){
                 while(true){
                     std::cout << "Enter end date (YYYY MM DD): ";
-                    while (!(std::cin >> eYear, eMonth, eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+                    while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
                         if (std::cin.eof() || std::cin.bad()){
                             return;
                         }
@@ -394,11 +398,19 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
                     if (DATE::compareDate(startDate, endDate) <= 0){
                         break;
                     }
-                    std::cout << "End date cannot be after start date. Please enter end date again." << "\n";
+                    std::cout << "End date cannot be before start date. Please enter end date again." << "\n";
                 }
             }
             std::string label = promptOptionalText(isIncome ? "source" : "category");
             std::tuple<int, int, int> curDate = getCurrentDate();
+            std::string description = promptOptionalText("description");
+            bool addNew = isIncome ? recurring.addNewIncomeRecurring(startDate, endDate, amount, label, walletName, description) : recurring.addNewExpenseRecurring(startDate, endDate, amount, label, walletName, description);
+            if (addNew){
+                std::cout << "Recurring rule added.\n";
+            }
+            else{
+                std::cout << "Failed to add recurring rule.\n";
+            }
         }
     }
 }

@@ -40,6 +40,10 @@ void WRITE::WriteReccuring(const RecurringRecord &record, std::ofstream &out) {
     DATA::WriteData(record.amount, out);
     DATA::WriteString(record.name, out);
     DATA::WriteData(record.key, out);
+    DATA::WriteString(record.walletName, out);   // new
+    DATA::WriteString(record.description, out);  // new
+    DATA::WriteData(record.originDay, out);       // new
+    DATA::WriteData(record.doneMonths, out);      // new
 }
 
 void WRITE::WriteAccount(const ACCOUNT &acc, std::ofstream &out) {
@@ -64,6 +68,10 @@ void READ::ReadReccuring(RecurringRecord &record, std::ifstream &inp) {
     DATA::ReadData(record.amount, inp);
     DATA::ReadString(record.name, inp);
     DATA::ReadData(record.key, inp);
+    DATA::ReadString(record.walletName, inp);   // new
+    DATA::ReadString(record.description, inp);  // new
+    DATA::ReadData(record.originDay, inp);       // new
+    DATA::ReadData(record.doneMonths, inp);      // new
 }
 
 void READ::ReadAccount(ACCOUNT &acc, std::ifstream &inp) {
