@@ -177,7 +177,7 @@ std::string promptWalletSession(TransactionManager& manager){
     }
 }
 
-bool promptWalletMenu(TransactionManager& manager, const std::string& walletName){
+bool promptWalletMenu(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
     while (true){
         int option{};
         std::cout << "WALLET MENU [" << walletName << "]" << "\n";
@@ -212,10 +212,10 @@ bool promptWalletMenu(TransactionManager& manager, const std::string& walletName
 
         }
         else if (option == 5){
-
+            promptRangeStats(manager, walletName);
         }
         else if (option == 6){
-
+            promptRecurringTransactions(manager, recurring, walletName);
         }
         else if (option == 7){
             return true;
@@ -315,7 +315,7 @@ void promptRangeStats(TransactionManager& manager, const std::string& walletName
     std::cout << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
-    std::cout << "Net Balance Change: " << manager.getNetBlanceByWallet(walletName, startDate, endDate) << "\n";
+    std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n";
 }
 
 void promptRecurringTransactions(TransactionManager& manager, recurringTransactionManager& recurring, const std::string& walletName){
@@ -367,7 +367,7 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
             }
             std::cin.ignore(10000, '\n');
             std::cout << "Does it have end date? (1 = Yes, 0 = No): ";
-            while (!(std::cin >> hasEnd) || hasEnd != 0 && hasEnd != 1){
+            while (!(std::cin >> hasEnd) || (hasEnd != 0 && hasEnd != 1)){
                 if (std::cin.eof() || std::cin.bad()){
                     return;
                 }
@@ -381,7 +381,7 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
             if (hasEnd == 1){
                 while(true){
                     std::cout << "Enter end date (YYYY MM DD): ";
-                    while (!(std::cin >> eYear, eMonth, eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+                    while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
                         if (std::cin.eof() || std::cin.bad()){
                             return;
                         }
@@ -398,7 +398,26 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
                 }
             }
             std::string label = promptOptionalText(isIncome ? "source" : "category");
+            std::string description = promptOptionalText("description");
+            bool ok = isIncome ? recurring.addNewIncomeRecurring(startDate, endDate, amount, label, walletName, description)
+                                : recurring.addNewExpenseRecurring(startDate, endDate, amount, label, walletName, description);
+            if (ok){
+                std::cout << "Recurring " << (isIncome ? "income" : "expense") << " added successfully." << "\n";
+            }
+            else{
+                std::cout << "Failed to add recurring " << (isIncome ? "income" : "expense") << "." << "\n";
+            }
+        }
+        else if (option == 3){
             std::tuple<int, int, int> curDate = getCurrentDate();
+            bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
+            bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
+            if (incomeOk && expenseOk){
+                std::cout << "Recurring transaction checked successfully." << "\n";
+            }
+            else{
+                std::cout << "Failed while checking recurring transactions." << "\n";
+            }
         }
     }
 }
