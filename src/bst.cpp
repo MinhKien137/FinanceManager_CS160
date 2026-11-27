@@ -233,6 +233,7 @@ void BST_KEY::DELETENODE(const tp target, node *cur) {
             root = nullptr;
             if (tempLeft)  Add(root, tempLeft);
             if (tempRight) Add(root, tempRight);
+            return;
         }
     }
 
@@ -257,5 +258,5 @@ void BST_KEY::DELETEALL(node *cur) {
 
 void BST_KEY::DeleteAll() {
     DELETEALL(root);
-    root = nullptr;
+    root = new node();
 }
