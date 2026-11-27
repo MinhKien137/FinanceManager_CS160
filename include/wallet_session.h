@@ -4,9 +4,20 @@
 #include <tuple>
 
 #include "../include/TransactionManager.h"
+#include "../include/recurringTransactionManager.h"
 
-std::tuple<int, int, int> promptDate();
-std::string promptWalletSession(TransactionManager& manager);
-void printBalanceInquiry(TransactionManager& manager, const std::string& walletName);
-void promptDeposit(TransactionManager& manager, const std::string& walletName);
-void promptWithdraw(TransactionManager& manager, const std::string& walletName);
+struct ACCOUNT {
+    std::string name, password;
+};
+
+//Extra function
+std::string promptOptionalText(const std::string& label);
+
+//Session and transaction console prompts
+std::string promptWalletSession();
+bool promptWalletMenu(recurringTransactionManager& recurring, const std::string& walletName);
+void printBalanceInquiry(const std::string& walletName);
+void promptDeposit(const std::string& walletName);
+void promptWithdraw(const std::string& walletName);
+void promptRangeStats(const std::string& walletName);
+void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName);

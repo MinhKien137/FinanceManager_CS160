@@ -12,6 +12,10 @@ BST_DATE::BST_DATE() {
     num = 0;
 }
 
+BST_DATE::~BST_DATE() {
+    DELETEALL(root);
+}
+
 long long BST_DATE::INC(node *t) {
     if (t == nullptr) return 0ll;
     return t->TotalInc;
@@ -132,6 +136,10 @@ BST_KEY::BST_KEY() {
     root = nullptr;
 }
 
+BST_KEY::~BST_KEY() {
+    DELETEALL(root);
+}
+
 void BST_KEY::Add(node *&cur, node *NEW) {
     if (cur == nullptr) {
         cur = NEW;
@@ -219,11 +227,12 @@ void BST_KEY::DELETENODE(const tp target, node *cur) {
         return;
     } else {
         if (cur->KEY() == target) {
+            node* tempLeft  = cur->Left;
+            node* tempRight = cur->Right;
+            delete cur;
             root = nullptr;
-            Add(root, cur->Left);
-            Add(root, cur->Right);
-            delete root;
-            return;
+            if (tempLeft)  Add(root, tempLeft);
+            if (tempRight) Add(root, tempRight);
         }
     }
 
