@@ -356,6 +356,49 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
                 std::cout << "Invalid amount. Enter amount again: ";
             }
             std::cin.ignore(10000, '\n');
+            std::cout << "Enter start date (YYYY MM DD): ";
+            while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
+                if (std::cin.eof() || std::cin.bad()){
+                    return;
+                }
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+            }
+            std::cin.ignore(10000, '\n');
+            std::cout << "Does it have end date? (1 = Yes, 0 = No): ";
+            while (!(std::cin >> hasEnd) || hasEnd != 0 && hasEnd != 1){
+                if (std::cin.eof() || std::cin.bad()){
+                    return;
+                }
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid option. Enter 1 (Yes) or 0 (No): ";
+            }
+            std::cin.ignore(10000, '\n');
+            std::tuple<int, int, int> startDate = std::make_tuple(sYear, sMonth, sDay);
+            std::tuple<int, int, int> endDate = std::make_tuple(0, 0, 0);
+            if (hasEnd == 1){
+                while(true){
+                    std::cout << "Enter end date (YYYY MM DD): ";
+                    while (!(std::cin >> eYear, eMonth, eDay) || eYear < 1 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+                        if (std::cin.eof() || std::cin.bad()){
+                            return;
+                        }
+                        std::cin.clear();
+                        std::cin.ignore(10000, '\n');
+                        std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+                    }
+                    std::cin.ignore(10000, '\n');
+                    endDate = std::make_tuple(eYear, eMonth, eDay);
+                    if (DATE::compareDate(startDate, endDate) <= 0){
+                        break;
+                    }
+                    std::cout << "End date cannot be after start date. Please enter end date again." << "\n";
+                }
+            }
+            std::string label = promptOptionalText(isIncome ? "source" : "category");
+            std::tuple<int, int, int> curDate = getCurrentDate();
         }
     }
 }
