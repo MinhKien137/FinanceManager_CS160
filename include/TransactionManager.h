@@ -28,7 +28,8 @@ public:
     long long getTransactionByWallet(const std::string &walletName, const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate,const bool &type);
 
 
-    long long getNetBlanceByWallet(const std::string &walletName, const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate);
+
+    long long getNetBalanceByWallet(const std::string &walletName, const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate);
 
     long long getTotalIncome(const std::tuple <int, int, int> &startDate, const std::tuple <int, int, int> &endDate);
 

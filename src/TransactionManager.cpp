@@ -79,7 +79,7 @@ long long TransactionManager::getTransactionByWallet(const std::string &walletNa
     return walletsTree.GetRange(hasher.Hash(walletName), startDate, endDate, type); // type = 1 -> income, type = 0 -> expense
 }
 
-long long TransactionManager::getNetBlanceByWallet(const std::string &walletName, const tp &startDate, const tp &endDate) {
+long long TransactionManager::getNetBalanceByWallet(const std::string &walletName, const tp &startDate, const tp &endDate) {
     if(DATE::compareDate(startDate, endDate) > 0) {
         return 0ll;
     }
@@ -133,7 +133,6 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
     }
 
     if(newWalletName.empty() || newWalletName == walletName) {
-        walletsTree.get(hasher.Hash(walletName)).description = newDescription;
         DEQUE<Object>::NodePtr node = history.GetHead();
         while(node != nullptr) {
             if(node->Val.walletId == walletName && node->Val.type == 0) {
@@ -148,10 +147,8 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
         return 4; // New wallet name already exists
     }
     
-    Object old = walletsTree.get(hasher.Hash(walletName));
     DeleteWallet(walletName);
 
-    bool rebuild = false;
     DEQUE<Object>::NodePtr node = history.GetHead();
     while(node != nullptr) {
         if(node->Val.walletId == walletName) {
@@ -162,19 +159,10 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
             }
             node->Val.key = hasher.Hash(newWalletName);
             walletsTree.ADD(node->Val);
-            rebuild = true;
         }
         node = history.GetNextNode(node);
     }
-    // Using history to rebuild wallet 
-    if(!rebuild) { //To avoid the case that user only change the wallet name and description without any transaction
-        old.name = newWalletName;
-        old.walletId = newWalletName;
-        old.description = newDescription;
-        old.key = hasher.Hash(newWalletName);
-        walletsTree.ADD(old);
-    }
-
+    
     return 0; // Edit successfully
 }   
 
