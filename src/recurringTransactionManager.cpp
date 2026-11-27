@@ -141,7 +141,6 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
 
-        obj.money = amount;
         obj.key   = hasher.Hash(categoryName);
         recurringExpenseTree.ADD(obj);
         anyDone = true;
