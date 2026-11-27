@@ -140,7 +140,6 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
         obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
-
         obj.key   = hasher.Hash(categoryName);
         recurringExpenseTree.ADD(obj);
         anyDone = true;
