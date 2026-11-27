@@ -414,15 +414,6 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
         }
         else if (option == 3){
             std::tuple<int, int, int> curDate = getCurrentDate();
-<<<<<<< HEAD
-            std::string description = promptOptionalText("description");
-            bool addNew = isIncome ? recurring.addNewIncomeRecurring(startDate, endDate, amount, label, walletName, description) : recurring.addNewExpenseRecurring(startDate, endDate, amount, label, walletName, description);
-            if (addNew){
-                std::cout << "Recurring rule added.\n";
-            }
-            else{
-                std::cout << "Failed to add recurring rule.\n";
-=======
             bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
             bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
             if (incomeOk && expenseOk){
@@ -430,7 +421,6 @@ void promptRecurringTransactions(TransactionManager& manager, recurringTransacti
             }
             else{
                 std::cout << "Failed while checking recurring transactions." << "\n";
->>>>>>> origin/BaoBranch
             }
         }
     }
