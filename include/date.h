@@ -15,5 +15,8 @@ namespace DATE {
 
     std::tuple <int, int, int> NextMonth(const std::tuple <int, int, int> &date);
 
+    // This avoids day-drift when originDay > days in the target month.
+    std::tuple <int, int, int> AddMonths(const std::tuple <int, int, int> &base, int k, int originDay);
+
     int compareDate(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2);
 }
