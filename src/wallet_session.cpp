@@ -7,10 +7,12 @@
 #include <limits>
 #include <ctime>
 
-//Append account to binary file
+//Append account and wallet init records to binary files
 const char* ACCOUNT_FILE_PATH = "data/account.bin";
+const char* WALLET_FILE_PATH = "data/wallet.bin";
 DEQUE<ACCOUNT> accountDeque;
 bool accountsLoaded = false;
+bool walletsLoaded = false;
 
 void ensureAccountsLoaded(){
     if (accountsLoaded){
@@ -31,13 +33,45 @@ void ensureAccountsLoaded(){
     }
 }
 
-void appendAccountToFile(const ACCOUNT& acc){
+void ensureWalletsLoaded(){
+    if (walletsLoaded){
+        return;
+    }
+    walletsLoaded = true;
+    std::ifstream inFile(WALLET_FILE_PATH, std::ios::binary);
+    if (!inFile.is_open()){
+        return;
+    }
+    while (inFile.peek() != std::ifstream::traits_type::eof()){
+        Object walletObject;
+        READ::ReadObject(walletObject, inFile);
+        if (!inFile){
+            break;
+        }
+        if (manager.initWallets(walletObject.walletId, walletObject.money, walletObject.date) && !walletObject.description.empty()){
+            manager.EditWallet(walletObject.walletId, walletObject.walletId, walletObject.description);
+        }
+    }
+}
+
+bool appendAccountToFile(const ACCOUNT& acc){
     std::ofstream outFile(ACCOUNT_FILE_PATH, std::ios::binary | std::ios::app);
     if (!outFile.is_open()){
         std::cout << "Unable to save account to file." << "\n";
-        return;
+        return false;
     }
     WRITE::WriteAccount(acc, outFile);
+    return (bool)outFile;
+}
+
+bool appendWalletToFile(const Object& walletObject){
+    std::ofstream outFile(WALLET_FILE_PATH, std::ios::binary | std::ios::app);
+    if (!outFile.is_open()){
+        std::cout << "Unable to save wallet to file" << "\n";
+        return false;
+    }
+    WRITE::WriteObject(walletObject, outFile);
+    return (bool)outFile;
 }
 
 ACCOUNT* findAccountInDeque(const std::string& name){
@@ -59,8 +93,10 @@ std::string promptOptionalText(const std::string& label){
     return input;
 }
 
+//UI function
 std::string promptWalletSession(){
     ensureAccountsLoaded();
+    ensureWalletsLoaded();
     while (true){
         int option;
         std::cout << "WALLET SESSION" << "\n";
@@ -116,25 +152,58 @@ std::string promptWalletSession(){
                 std::cout << "Invalid balance. Please enter initial balance again: ";
             }
             std::cin.ignore(10000, '\n');
+            std::string description = promptOptionalText("description");
             std::tuple<int, int, int> initDate = DATE::getCurrentDate();
-            manager.initWallets(walletName, initBalance, initDate);
+            if (!manager.initWallets(walletName, initBalance, initDate)){
+                std::cout << "Failed to initialize wallet [" << walletName << "]. Returning to session menu." << "\n";
+                continue;
+            }
+            if (!description.empty()){
+                manager.EditWallet(walletName, walletName, description);
+            }
+            Object walletObject(initDate, walletName, initBalance, walletName, description, 0);
+            if (!appendWalletToFile(walletObject)){
+                manager.DeleteWallet(walletName);
+                std::cout << "Returning to session menu." << "\n";
+                continue;
+            }
             ACCOUNT newAcc;
             newAcc.name = walletName;
             newAcc.password = password;
+            if (!appendAccountToFile(newAcc)){
+                std::cout << "Returning to session menu." << "\n";
+                continue;
+            }
             accountDeque.PushBack(newAcc);
-            appendAccountToFile(newAcc);
             std::cout << "Wallet [" << walletName << "] created. Logged in successfully." << "\n"; 
             return walletName;
         }
         std::cout << "LOG IN" << "\n";
-        std::cout << "Enter wallet name (or type 'cancel' to go back): ";
-        if(!std::getline(std::cin, walletName)) return "";
-        if (walletName == "cancel"){
-            std::cout << "Returning to session menu" << "\n";
-            continue;
+        const int maxWalletAttempts = 5;
+        int walletAttempts = 0;
+        bool foundWallet = false;
+        while (walletAttempts < maxWalletAttempts){
+            std::cout << "Enter wallet name (or type 'cancel' to go back): ";
+            if(!std::getline(std::cin, walletName)) return "";
+            if (walletName == "cancel"){
+                std::cout << "Returning to session menu" << "\n";
+                break;
+            }
+            if (!walletName.empty() && manager.getWalletBalance(walletName) != std::numeric_limits<long long>::min()){
+                foundWallet = true;
+                break;
+            }
+            walletAttempts++;
+            std::cout << "Wallet [" << walletName << "] not found.";
+            if (walletAttempts < maxWalletAttempts){
+                std::cout << " (" << maxWalletAttempts - walletAttempts << " attempt(s) left). Please try again or Sign up." << "\n";
+            }
+            else{
+                std::cout << "\n" << "Too many failed attempts." <<  "\n";
+            }
         }
-        if (walletName.empty() || manager.getWalletBalance(walletName) == std::numeric_limits<long long>::min()){
-            std::cout << "Wallet [" << walletName << "] not found. Please try again or Sign up." << "\n";
+        if (walletName == "cancel" || !foundWallet){
+            std::cout << "Returning to session menu" << "\n";
             continue;
         }
         ACCOUNT* acc = findAccountInDeque(walletName);
