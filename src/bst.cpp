@@ -105,7 +105,8 @@ void BST_DATE::DELETEALL(node *cur) {
 
 void BST_DATE::DeleteAll() {
     DELETEALL(root);
-    root = nullptr;
+    root = new node();
+    num = 0;
 }
 
 // ------------------------------------------------------------------------------------------------------------ //
@@ -233,6 +234,7 @@ void BST_KEY::DELETENODE(const tp target, node *cur) {
             root = nullptr;
             if (tempLeft)  Add(root, tempLeft);
             if (tempRight) Add(root, tempRight);
+            return;
         }
     }
 

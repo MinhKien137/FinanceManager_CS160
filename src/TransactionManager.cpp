@@ -117,6 +117,16 @@ bool TransactionManager::DeleteWallet(const std::string &walletName){
         return false; 
     }
     walletsTree.DeleteNode(hasher.Hash(walletName));
+    DEQUE<Object>::NodePtr node = history.GetHead();
+    while(node != nullptr) {
+        if(node->Val.walletId == walletName) {
+            DEQUE<Object>::NodePtr temp = node;
+            node->next = history.GetNextNode(node);
+            history.deleteNode(temp);
+        } else {
+            node = history.GetNextNode(node);
+        }
+    }
     return true;
 }
 
