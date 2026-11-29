@@ -373,7 +373,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptWithdraw(walletName);
         }
         else if (option == 4){
-
+            
         }
         else if (option == 5){
             promptRangeStats(walletName);
