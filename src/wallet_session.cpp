@@ -110,7 +110,7 @@ bool appendAccountToFile(const ACCOUNT& acc){
     ensureDataDirectoryExists();
     std::ofstream outFile(ACCOUNT_FILE_PATH, std::ios::binary | std::ios::app);
     if (!outFile.is_open()){
-        std::cout << "\n" << "Unable to save account to file." << "\n";
+        std::cout << "Unable to save account to file." << "\n";
         return false;
     }
     WRITE::WriteAccount(acc, outFile);
@@ -121,7 +121,7 @@ bool appendWalletToFile(const Object& walletObject){
     ensureDataDirectoryExists();
     std::ofstream outFile(WALLET_FILE_PATH, std::ios::binary | std::ios::app);
     if (!outFile.is_open()){
-        std::cout << "\n" << "Unable to save wallet to file" << "\n";
+        std::cout << "Unable to save wallet to file" << "\n";
         return false;
     }
     WRITE::WriteObject(walletObject, outFile);
@@ -209,7 +209,7 @@ std::string promptWalletSession(){
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid option. Please enter (1-3): ";
+            std::cout << "Invalid option. Please enter 1 or 2: ";
         }
         std::cin.ignore(10000, '\n');
         if (option == 3){
@@ -217,7 +217,7 @@ std::string promptWalletSession(){
         }
         std::string walletName;
         if (option == 1){
-            std::cout << "\n" << "SIGN UP (NEW WALLET)" << "\n";
+            std::cout << "SIGN UP (NEW WALLET)" << "\n";
             bool cancelled = false;
             while (true){
                 std::cout << "Enter new wallet name (or type 'cancel' to go back): ";
@@ -236,7 +236,7 @@ std::string promptWalletSession(){
                 std::cout << "Wallet [" << walletName << "] is already taken. Try another name" << "\n\n";
             }
             if (cancelled){
-                std::cout << "\n" << "Returning to session menu" << "\n";
+                std::cout << "Returning to session menu" << "\n";
                 continue;
             }
             std::string password;
@@ -244,7 +244,7 @@ std::string promptWalletSession(){
                 std::cout << "Enter password: ";
                 if (!std::getline(std::cin, password)) return "";
                 if (!password.empty()) break;
-                std::cout << "Password cannot be empty. Try again." << "\n\n";
+                std::cout << "Password cannot be empty. Try again." << "\n";
             }
             long long initBalance;
             std::cout << "Enter initial balance (negative allowed for debt): ";
@@ -258,7 +258,7 @@ std::string promptWalletSession(){
             std::string description = promptOptionalText("description");
             std::tuple<int, int, int> initDate = DATE::getCurrentDate();
             if (!manager.initWallets(walletName, initBalance, initDate)){
-                std::cout << "\n" << "Failed to initialize wallet [" << walletName << "]. Returning to session menu." << "\n";
+                std::cout << "Failed to initialize wallet [" << walletName << "]. Returning to session menu." << "\n";
                 continue;
             }
             if (!description.empty()){
@@ -267,7 +267,7 @@ std::string promptWalletSession(){
             Object walletObject(initDate, walletName, initBalance, walletName, description, 0);
             if (!appendWalletToFile(walletObject)){
                 manager.DeleteWallet(walletName);
-                std::cout << "\n" << "Returning to session menu." << "\n";
+                std::cout << "Returning to session menu." << "\n";
                 continue;
             }
             ACCOUNT newAcc;
@@ -276,14 +276,14 @@ std::string promptWalletSession(){
             if (!appendAccountToFile(newAcc)){
                 manager.DeleteWallet(walletName);
                 removeWalletFromFile(walletName);
-                std::cout << "\n" << "Returning to session menu." << "\n";
+                std::cout << "Returning to session menu." << "\n";
                 continue;
             }
             accountDeque.PushBack(newAcc);
-            std::cout << "\n" << "Wallet [" << walletName << "] created. Logged in successfully." << "\n"; 
+            std::cout << "Wallet [" << walletName << "] created. Logged in successfully." << "\n"; 
             return walletName;
         }
-        std::cout << "\n" << "LOG IN" << "\n";
+        std::cout << "LOG IN" << "\n";
         const int maxWalletAttempts = 5;
         int walletAttempts = 0;
         bool foundWallet = false;
@@ -303,16 +303,16 @@ std::string promptWalletSession(){
                 std::cout << " (" << maxWalletAttempts - walletAttempts << " attempt(s) left). Please try again or Sign up." << "\n\n";
             }
             else{
-                std::cout << "\n" << "Too many failed attempts." << "\n";
+                std::cout << "\n" << "Too many failed attempts." <<  "\n";
             }
         }
         if (walletName == "cancel" || !foundWallet){
-            std::cout << "\n" << "Returning to session menu." << "\n";
+            std::cout << "Returning to session menu" << "\n";
             continue;
         }
         ACCOUNT* acc = findAccountInDeque(walletName);
         if (acc == nullptr) {
-            std::cout << "\n" << "Account data not found. Please sign up again.\n";
+            std::cout << "Account data not found. Please sign up again.\n";
             continue;
         }
         if (acc != nullptr){
@@ -331,15 +331,15 @@ std::string promptWalletSession(){
                 }
                 attempts++;
                 if (attempts < maxAttempts){
-                    std::cout << "Incorrect password (" << maxAttempts - attempts << " attempt(s) left). Please try again." << "\n\n";
+                    std::cout << "Incorrect password (" << maxAttempts - attempts << " attempt(s) left). Please try again." << "\n";
                 }
             }
             if (!check){
-                std::cout << "\n" << "Too many failed attempts. Returning to session menu." << "\n";
+                std::cout << "Too many failed attempts. Returning to session menu." << "\n";
                 continue;
             }
         }
-        std::cout << "\n" << "Logged in to wallet [" << walletName << "] successfully." << "\n";
+        std::cout << "Logged in to wallet [" << walletName << "] successfully." << "\n";
         return walletName;
     }
 }
@@ -347,7 +347,7 @@ std::string promptWalletSession(){
 bool promptWalletMenu(recurringTransactionManager& recurring, const std::string& walletName){
     while (true){
         int option{};
-        std::cout << "\n" << "WALLET MENU [" << walletName << "]" << "\n";
+        std::cout << "WALLET MENU [" << walletName << "]" << "\n";
         std::cout << "1. Balance inquiry" << "\n";
         std::cout << "2. Deposit" << "\n";
         std::cout << "3. Withdraw" << "\n";
@@ -385,7 +385,6 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptRecurringTransactions(recurring, walletName);
         }
         else if (option == 7){
-            std::cout << "\n" << "Switching wallet. Returning to wallet session." << "\n";
             return true;
         }
         else{
@@ -396,21 +395,21 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
 
 void printBalanceInquiry(const std::string& walletName){
     long long balance = manager.getWalletBalance(walletName);
-    std::cout << "\n" << "BALANCE INQUIRY" << "\n";
+    std::cout << "BALANCE INQUIRY" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
-    std::cout << "Current Balance: " << balance << "\n";
+    std::cout << "Current Balance: " << balance << "\n\n";
 }
 
 void promptDeposit(const std::string& walletName){
     long long amount = 0;
-    std::cout << "\n" << "DEPOSIT" << "\n";
+    std::cout << "DEPOSIT" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
     std::cout << "Enter deposit amount: ";
     while (!(std::cin >> amount) || amount <= 0){
         if (std::cin.eof() || std::cin.bad()) return;
         std::cin.clear();
         std::cin.ignore(10000, '\n');
-        std::cout << "Invalid amount. Enter deposit amount again: ";
+        std::cout << "\n" << "Invalid amount. Enter deposit amount again: ";
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
@@ -419,21 +418,21 @@ void promptDeposit(const std::string& walletName){
     bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
     if (ok){
         appendTransactionToFile(Object(date, sourceName, amount, walletName, description, 1));
-        std::cout << "\n" << "Deposit recorded successfully." << "\n";
+        std::cout << "Deposit recorded successfully." << "\n";
     }
-    else std::cout << "\n" << "Failed to record deposit." << "\n";
+    else std::cout << "Failed to record deposit." << "\n";
 }
 
 void promptWithdraw(const std::string& walletName){
     long long amount = 0;
-    std::cout << "\n" << "WITHDRAW" << "\n";
+    std::cout << "WITHDRAW" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
     std::cout << "Enter withdraw amount: ";
     while (!(std::cin >> amount) || amount <= 0){
         if (std::cin.eof() || std::cin.bad()) return;
         std::cin.clear();
         std::cin.ignore(10000, '\n');
-        std::cout << "Invalid withdraw amount. Enter withdraw amount again: ";
+        std::cout << "\n" << "Invalid withdraw amount. Enter withdraw amount again: ";
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
@@ -442,10 +441,10 @@ void promptWithdraw(const std::string& walletName){
     bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
     if (ok){
         appendTransactionToFile(Object(date, categoryName, -amount, walletName, description, 2));
-        std::cout << "\n" << "Withdraw recorded successfully." << "\n";
+        std::cout << "Withdraw recorded successfully." << "\n";
     }
     else{
-        std::cout << "\n" << "Failed to record withdraw. Insufficient balance or wallet not found." << "\n";
+        std::cout << "Failed to record withdraw. Insufficient balance or wallet not found." << "\n";
     }
 }
 
@@ -454,7 +453,7 @@ void promptRangeStats(const std::string& walletName){
     int eYear{}, eMonth{}, eDay{};
     std::tuple<int, int, int> startDate;
     std::tuple<int, int, int> endDate;
-    std::cout << "\n" << "GET RANGE STATS" << "\n";
+    std::cout << "GET RANGE STATS" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
     while (true){
         std::cout << "Enter start date (YYYY MM DD): ";
@@ -464,7 +463,7 @@ void promptRangeStats(const std::string& walletName){
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+            std::cout << "\n" << "Invalid start date. Enter start date again (YYYY MM DD): ";
         }
         std::cin.ignore(10000, '\n');
         std::cout << "Enter end date (YYYY MM DD): ";
@@ -474,7 +473,7 @@ void promptRangeStats(const std::string& walletName){
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+            std::cout << "\n" << "Invalid end date. Enter end date again (YYYY MM DD): ";
         }
         std::cin.ignore(10000, '\n');
         startDate = std::make_tuple(sYear, sMonth, sDay);
@@ -482,18 +481,18 @@ void promptRangeStats(const std::string& walletName){
         if (DATE::compareDate(startDate, endDate) <= 0){
             break;
         }
-        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
+        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n";
     }
     std::cout << "\n" << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
-    std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n";
+    std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n\n";
 }
 
 void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName){
     while(true){
         int option = 0;
-        std::cout << "\n" << "RECURRING TRANSACTION MANAGEMENT" << "\n";
+        std::cout << "RECURRING TRANSACTION MANAGEMENT" << "\n";
         std::cout << "Wallet [" << walletName << "]" << "\n";
         std::cout << "1. Add recurring income" << "\n";
         std::cout << "2. Add recurring expense" << "\n";
@@ -507,11 +506,10 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid option. Please enter 1 to 5: ";
+            std::cout << "\n" << "Invalid option. Please enter 1 to 5: ";
         }
         std::cin.ignore(10000, '\n');
         if (option == 5){
-            std::cout << "\n" << "Returning to wallet menu." << "\n";
             return;
         }
         if (option == 1 || option == 2){
@@ -520,7 +518,6 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             int sYear{}, sMonth{}, sDay{};
             int eYear{}, eMonth{}, eDay{};
             int hasEnd{};
-            std::cout << (isIncome ? "\nADD RECURRING INCOME\n" : "\nADD RECURRING EXPENSE\n");
             std::cout << (isIncome ? "Enter recurring income amount: " : "Enter recurring expense amount: ");
             while (!(std::cin >> amount) || amount <= 0){
                 if (std::cin.eof() ||std::cin.bad()){
@@ -538,7 +535,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                 }
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+                std::cout << "\n" << "Invalid start date. Enter start date again (YYYY MM DD): ";
             }
             std::cin.ignore(10000, '\n');
             std::cout << "Does it have end date? (1 = Yes, 0 = No): ";
@@ -548,7 +545,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                 }
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << "Invalid option. Enter 1 (Yes) or 0 (No): ";
+                std::cout << "\n" << "Invalid option. Enter 1 (Yes) or 0 (No): ";
             }
             std::cin.ignore(10000, '\n');
             std::tuple<int, int, int> startDate = std::make_tuple(sYear, sMonth, sDay);
@@ -562,14 +559,14 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                         }
                         std::cin.clear();
                         std::cin.ignore(10000, '\n');
-                        std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+                        std::cout << "\n" << "Invalid end date. Enter end date again (YYYY MM DD): ";
                     }
                     std::cin.ignore(10000, '\n');
                     endDate = std::make_tuple(eYear, eMonth, eDay);
                     if (DATE::compareDate(startDate, endDate) <= 0){
                         break;
                     }
-                    std::cout << "End date cannot be before start date. Please enter end date again." << "\n\n";
+                    std::cout << "End date cannot be before start date. Please enter end date again." << "\n";
                 }
             }
             std::string label = promptOptionalText(isIncome ? "source" : "category");
@@ -577,10 +574,10 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             bool ok = isIncome ? recurring.addNewIncomeRecurring(startDate, endDate, amount, label, walletName, description)
                                 : recurring.addNewExpenseRecurring(startDate, endDate, amount, label, walletName, description);
             if (ok){
-                std::cout << "\n" << "Recurring " << (isIncome ? "income" : "expense") << " added successfully." << "\n";
+                std::cout << "Recurring " << (isIncome ? "income" : "expense") << " added successfully." << "\n";
             }
             else{
-                std::cout << "\n" << "Failed to add recurring " << (isIncome ? "income" : "expense") << "." << "\n";
+                std::cout << "Failed to add recurring " << (isIncome ? "income" : "expense") << "." << "\n";
             }
         }
         else if (option == 3){
@@ -588,15 +585,14 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
             bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
             if (incomeOk && expenseOk){
-                std::cout << "\n" << "Recurring transaction checked successfully." << "\n";
+                std::cout << "Recurring transaction checked successfully." << "\n";
             }
             else{
-                std::cout << "\n" << "Failed while checking recurring transactions." << "\n";
+                std::cout << "Failed while checking recurring transactions." << "\n";
             }
         }
         else if (option == 4){
             int choice{};
-            std::cout << "\n" << "DELETING RECURRING TRANSACTION" << "\n";
             std::cout << "1. Delete recurring income by source" << "\n";
             std::cout << "2. Delete recurring expense by category" << "\n";
             std::cout << "Select type (1 or 2): ";
@@ -606,7 +602,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                 }
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << "Invalid option. Please enter 1 or 2: ";
+                std::cout << "\n" << "Invalid option. Please enter 1 or 2: ";
             }
             std::cin.ignore(10000, '\n');
             const int maxNameAttempts = 5;
@@ -620,12 +616,12 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                 }
                 if (targetName.empty()){
                     nameAttempts++;
-                    std::cout << "Name cannot be empty.";
+                    std::cout << "\n" << "Name cannot be empty.";
                     if (nameAttempts < maxNameAttempts){
                         std::cout << " (" << maxNameAttempts - nameAttempts << " attempt(s) left). Try again." << "\n\n";
                     }
                     else{
-                        std::cout << "\n" << "Too many failed attempts. Returning to recurring menu." << "\n";
+                        std::cout << "\n" << "Too many failed attempts. Returning to recurring menu." << "\n\n";
                     }
                     continue;
                 }
@@ -634,16 +630,16 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                     break;
                 }
                 nameAttempts++; 
-                std::cout << "Recurring transaction not found for wallet [" << walletName << "].";
+                std::cout << "\n" << "Recurring transaction not found for wallet [" << walletName << "].";
                 if (nameAttempts < maxNameAttempts){
                     std::cout << " (" << maxNameAttempts - nameAttempts << " attempt(s) left). Try again." << "\n\n";
                 }
                 else{
-                    std::cout << "\n" << "Too many failed attempts. Returning to recurring menu." << "\n";
+                    std::cout << "\n" << "Too many failed attempts. Returning to recurring menu." << "\n\n";
                 }
             }
             if (deleted){
-                std::cout << "\n" << "Deleting recurring transaction successfully." << "\n";
+                std::cout << "Deleting recurring transaction successfully." << "\n";
             }
         }
     }
