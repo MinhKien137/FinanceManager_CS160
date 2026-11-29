@@ -213,12 +213,11 @@ std::string promptWalletSession(){
         }
         std::cin.ignore(10000, '\n');
         if (option == 3){
-            std::cout << "\n" << "Exiting transaction session." << "\n";
             return"";
         }
         std::string walletName;
         if (option == 1){
-            std::cout << "\n" << "SIGN UP (NEW WALLET)" << "\n";
+            std::cout << "\n" << "SIGN UP (NEW WALLET)" << "\n\n";
             bool cancelled = false;
             while (true){
                 std::cout << "Enter new wallet name (or type 'cancel' to go back): ";
@@ -284,7 +283,7 @@ std::string promptWalletSession(){
             std::cout << "\n" << "Wallet [" << walletName << "] created. Logged in successfully." << "\n\n"; 
             return walletName;
         }
-        std::cout << "LOG IN" << "\n";
+        std::cout << "LOG IN" << "\n\n";
         const int maxWalletAttempts = 5;
         int walletAttempts = 0;
         bool foundWallet = false;
@@ -348,7 +347,7 @@ std::string promptWalletSession(){
 bool promptWalletMenu(recurringTransactionManager& recurring, const std::string& walletName){
     while (true){
         int option{};
-        std::cout << "\n" << "WALLET MENU [" << walletName << "]" << "\n";
+        std::cout << "\n" << "WALLET MENU [" << walletName << "]" << "\n\n";
         std::cout << "1. Balance inquiry" << "\n";
         std::cout << "2. Deposit" << "\n";
         std::cout << "3. Withdraw" << "\n";
