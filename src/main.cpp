@@ -17,5 +17,16 @@ BST_DATE allTransactionTree;
 TransactionManager manager;
 
 int main() {
+    recurringTransactionManager recurring(manager);
+    while (true){
+        std::string currentWallet = promptWalletSession();
+        if (currentWallet.empty()){
+            break;
+        }
+        bool switchWallet = promptWalletMenu(recurring, currentWallet);
+        if (!switchWallet){
+            break;
+        }
+    }
     return 0;
 }
