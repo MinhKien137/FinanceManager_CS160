@@ -21,7 +21,7 @@ int main() {
     bool isFirst = true;
     while (true){
         if (!isFirst){
-            std::cout << "Returning to wallet menu. Enter 8 to end the transaction session." << "\n";
+            std::cout << "\n" << "Returning to wallet menu. Enter 8 to end the transaction session." << "\n\n";
         }
         std::string currentWallet = promptWalletSession();
         if (currentWallet.empty()){
@@ -30,7 +30,7 @@ int main() {
         }
         bool switchWallet = promptWalletMenu(recurring, currentWallet);
         if (!switchWallet){
-            std::cout << "Ending transaction session." << "\n";
+            std::cout << "\n" << "Ending transaction session." << "\n\n";
             break;
         }
         isFirst = false;
