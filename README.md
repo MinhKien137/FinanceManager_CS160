@@ -2,23 +2,23 @@
 
 A console-based **Personal Finance Manager** written in **C++17** for the _Introduction to Programming_ final project (Department of Software Engineering, FIT – VNU-HCMUS). The application lets users record daily income and expenses, automate monthly recurring transactions, manage shared master data (wallets, income sources, expense categories), and view aggregated statistics. All data is persisted to disk between sessions.
 
-> **Project status:** work in progress. The backend is largely complete (custom BSTs, a generic deque, hashing, date utilities, the transaction manager, the recurring-transaction manager and a binary serialization module). The console wallet session is implemented end to end: sign up (with password) / log in, wallet menu, balance inquiry, deposit, withdraw, per-wallet range statistics and the recurring-transaction menu. Accounts and wallets are already saved to and loaded from binary files. Still to be done: the main application loop and Dashboard in `main.cpp` (currently a stub), history view, annual reports, master-data menus, and persistence for transactions and recurring rules. See the [Roadmap](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#roadmap) for the full checklist.
+> **Project status:** work in progress. The backend is largely complete (custom BSTs, a generic deque, hashing, date utilities, the transaction manager, the recurring-transaction manager and a binary serialization module). The console wallet session is implemented end to end: sign up (with password) / log in, wallet menu, balance inquiry, deposit, withdraw, per-wallet range statistics and the recurring-transaction menu. Accounts and wallets are already saved to and loaded from binary files. Still to be done: the main application loop and Dashboard in `main.cpp` (currently a stub), history view, annual reports, master-data menus, and persistence for transactions and recurring rules. See the [Roadmap](#roadmap) for the full checklist.
 
 ---
 
 ## Table of Contents
 
-- [Team & Work Division](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#team--work-division)
-- [Features](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#features)
-- [Technical Constraints](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#technical-constraints)
-- [Project Structure](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#project-structure)
-- [Core Components](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#core-components)
-- [Requirements](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#requirements)
-- [Build & Run](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#build--run)
-- [Usage](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#usage)
-- [Roadmap](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#roadmap)
-- [AI Usage Declaration](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#ai-usage-declaration)
-- [Contributing / Git Workflow](https://claude.ai/chat/252c477c-4913-451f-abc5-87f44b929ce9#contributing--git-workflow)
+- [Team & Work Division](#team--work-division)
+- [Features](#features)
+- [Technical Constraints](#technical-constraints)
+- [Project Structure](#project-structure)
+- [Core Components](#core-components)
+- [Requirements](#requirements)
+- [Build & Run](#build--run)
+- [Usage](#usage)
+- [Roadmap](#roadmap)
+- [AI Usage Declaration](#ai-usage-declaration)
+- [Contributing / Git Workflow](#contributing--git-workflow)
 
 ---
 
@@ -90,7 +90,7 @@ Users work inside a **wallet session**:
 - Inputs are guarded: numeric input is validated and the input buffer is cleared on bad text, dates are validated against real month lengths (including leap years), and amounts must be positive.
 - **Wallet menu:** Balance inquiry · Deposit · Withdraw · History view _(placeholder)_ · Get range stats · Recurring transaction management · Switch wallet · Exit.
 - **Recurring menu:** Add recurring income · Add recurring expense · Check & apply recurring transactions · Back.
-- The menu flow and input guards are described in [`ATM_Function.md`](https://claude.ai/chat/ATM_Function.md).
+- The menu flow and input guards are described in [`ATM_Function.md`](ATM_Function.md).
 
 ## Technical Constraints
 
@@ -277,7 +277,7 @@ g++ -Iinclude -std=c++17 src/*.cpp -o finance
 
 ## AI Usage Declaration
 
-This project made use of AI tools. Every usage is recorded in [`docs/AI_Declaration.md`](https://claude.ai/chat/docs/AI_Declaration.md).
+This project made use of AI tools. Every usage is recorded in [`docs/AI_Declaration.md`](docs/AI_Declaration.md).
 
 ## Contributing / Git Workflow
 
