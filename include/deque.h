@@ -31,7 +31,9 @@ public:
     void PopFront();
     void deleteNode(NodePtr p);
     NodePtr GetHead();
+    NodePtr GetTail();
     NodePtr GetNextNode(NodePtr node);
+    NodePtr GetPrevNode(NodePtr node);
 
     T Front() const;
     T Back() const;

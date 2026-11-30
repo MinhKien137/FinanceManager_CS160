@@ -2,6 +2,7 @@
 
 #include <string>
 #include <tuple>
+#include <utility>
 
 #include "object.h"
 #include "deque.h"
@@ -39,6 +40,10 @@ private:
 
     void DELETEALL(node *cur);
 
+    void Remove(int DateCode, long long money);
+
+    std::pair<long long, long long> getTotal();
+
 public:
     BST_DATE ();
     ~BST_DATE ();
@@ -48,6 +53,10 @@ public:
     long long GetRange(const tp date1, const tp date2, const bool type);
 
     void DeleteAll();
+
+    void REMOVE(const Object &obj);
+
+    std::pair<long long, long long> GETTOTAL();
 };
 
 // This BST compare keys
@@ -83,6 +92,8 @@ private:
 
     void DELETENODE(const tp target, node *cur);
 
+    void CollectAll(node *cur, DEQUE<Object> &List);
+
 public:
     BST_KEY ();
     ~BST_KEY ();
@@ -100,6 +111,12 @@ public:
     void DeleteNode(const tp target);
 
     void DeleteAll();
+
+    void RemoveTransaction(const tp &target, const Object &obj);
+
+    bool UpdateInfo(const tp &target, const std::string &newDescription);
+
+    void GetAll(DEQUE<Object> &List);
 };
 
 extern BST_KEY walletsTree, incomeTree, expenseTree;

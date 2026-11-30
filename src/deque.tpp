@@ -108,8 +108,18 @@ typename DEQUE<T>::NodePtr DEQUE<T>::GetHead(){
 }
 
 template <typename T>
+typename DEQUE<T>::NodePtr DEQUE<T>::GetTail(){
+    return tail;
+}
+
+template <typename T>
 typename DEQUE<T>::NodePtr DEQUE<T>::GetNextNode(NodePtr node){
     return node->next;
+}
+
+template <typename T>
+typename DEQUE<T>::NodePtr DEQUE<T>::GetPrevNode(NodePtr node){
+    return node->prev;
 }
 
 template <typename T>
