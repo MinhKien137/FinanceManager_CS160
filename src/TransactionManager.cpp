@@ -1,14 +1,41 @@
 #include "../include/TransactionManager.h"
 
+#include <iostream>
+#include <iomanip>
+#include <sstream>
+
 TransactionManager::TransactionManager() : incomeCount(0), expenseCount(0) {};
+
+std::string format(const std::string &str, size_t maxLen){
+    if(str.empty()) {
+        return "N/A";
+    }
+    if(str.length() > maxLen) {
+        return (maxLen <= 3 ) ? str.substr(0, maxLen) : str.substr(0, maxLen - 3) + "...";
+    }
+    return str;
+
+}
+std::string formatDate(const tp &date) {
+    std::ostringstream oss;
+    oss << std::setw(4) << std::setfill('0') << std::get<0>(date) << "-"
+        << std::setw(2) << std::setfill('0') << std::get<1>(date) << "-"
+        << std::setw(2) << std::setfill('0') << std::get<2>(date);
+    return oss.str();
+}
 
 bool TransactionManager::initWallets(const std::string &walletName, long long initBalance, const tp &date) {
     Object obj = Object(date, walletName, initBalance, walletName, "", 0);
+    if(walletName.empty()) {
+        return false; // Wallet name cannot be empty
+    }
+    if(initBalance == std::numeric_limits<long long>::min()) {
+        return false; 
+    }
     if(walletsTree.get(hasher.Hash(walletName)).type != -1) {
         return false; // Wallet already exists
     }
     walletsTree.ADD(obj);
-    allTransactionTree.ADD(obj);
     history.PushBack(obj);
     return true;
 }
@@ -18,6 +45,9 @@ bool TransactionManager::recordIncome(const tp &date, long long amount, const st
         return false; 
     }
     if(amount <= 0) {
+        return false; 
+    }
+    if(sourceName.empty()) {
         return false; 
     }
     Object obj = Object(date, sourceName, amount, walletName, description, 1);
@@ -39,6 +69,9 @@ bool TransactionManager::recordExpense(const tp &date, long long amount, const s
         return false; 
     }
     if(amount <= 0 || walletsTree.get(hasher.Hash(walletName)).money < amount) {
+        return false; 
+    }
+    if(categoryName.empty()) {
         return false; 
     }
     Object obj = Object(date, categoryName, -amount, walletName, description, 2);
@@ -104,8 +137,66 @@ long long TransactionManager::getTotalFlow(const tp &startDate, const tp &endDat
     return allTransactionTree.GetRange(startDate, endDate, 1) - allTransactionTree.GetRange(startDate, endDate, 0);
 }
 
-void TransactionManager::displayHistory() {
-    // Added after UI is included
+long long TransactionManager::getTotalBalanceAllWallets() {
+    DEQUE<Object> List;
+    walletsTree.GetAll(List);
+    long long total = 0;
+    DEQUE<Object>::NodePtr node = List.GetHead();
+    while(node != nullptr) {
+        total += node->Val.money;
+        node = List.GetNextNode(node);
+    }
+    return total;
+}
+
+void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) {
+    if(DATE::compareDate(startDate, endDate) > 0) {
+        std::cout << "Invalid date range" << std::endl;
+        return;
+    }
+    std::string doubleLine(100, '=');
+    std::string Line = "----+------------+---------+--------------+-------------------+-----------------+-----------------";
+    std::cout << doubleLine << "\n";
+    std::cout << "TRANSACTION HISTORY FROM " << formatDate(startDate) << " to " << formatDate(endDate) << "\n";
+    std::cout << doubleLine << "\n";
+    if(history.IsEmpty()) {
+        std::cout << " No transactions recorded yet." << std::endl;
+        std::cout << doubleLine << "\n";
+        return;
+    }
+    std::cout << doubleLine << "\n";
+    std::cout << "No. | Date       | Type    | Wallet       | Source / Category |          Amount | Note\n";
+    std::cout << Line << "\n";
+    int count = 0,init = 0;
+    DEQUE<Object>::NodePtr node = history.GetTail();
+    while(node != nullptr) {
+        if(DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
+            count++;
+            std::string type, Date = formatDate(node->Val.date);
+            if(node->Val.type == 1) {
+                type = "Income";
+            } else if(node->Val.type == 2) {
+                type = "Expense";
+            } else {
+                type = "Wallet";
+                init++;
+            }
+            std::cout << std::right << std::setw(3) << count << " | "
+                  << std::left << std::setw(10) << Date << " | "
+                  << std::left << std::setw(7) << type << " | "
+                  << std::left << std::setw(12) << format(node->Val.walletId, 12) << " | "
+                  << std::left << std::setw(17) << format(node->Val.name, 17) << " | "
+                  << std::right << std::setw(15) << std::showpos << node->Val.money << std::noshowpos << " | "
+                  << format(node->Val.description, 15) << "\n";
+        }
+        node = history.GetPrevNode(node);
+    }
+    long long exp = getTotalExpense(startDate, endDate);
+    std::cout << doubleLine << "\n";
+    std::cout << "Summary: " << count << " record(s) | Income: " << std::showpos << getTotalIncome(startDate, endDate) << std::noshowpos
+              << " | Expense: " << std::showpos << (exp > 0 ? -exp : 0) << std::noshowpos
+              << " | Net Flow: " << std::showpos << getTotalFlow(startDate, endDate) << std::noshowpos << " | Init: " << init << std::noshowpos << "\n";
+    std::cout << doubleLine << "\n";
 }
 
 long long TransactionManager::getWalletBalance(const std::string &walletName) {
@@ -117,6 +208,24 @@ bool TransactionManager::DeleteWallet(const std::string &walletName){
         return false; 
     }
     walletsTree.DeleteNode(hasher.Hash(walletName));
+    DEQUE<Object>::NodePtr node = history.GetHead();
+    while(node != nullptr) {
+        DEQUE<Object>::NodePtr next = history.GetNextNode(node);
+        if(node->Val.walletId == walletName) {
+            if(node->Val.type == 1) {
+                allTransactionTree.REMOVE(node->Val);
+                incomeTree.RemoveTransaction(hasher.Hash(node->Val.name), node->Val);
+                incomeCount--;
+            } 
+            else if(node->Val.type == 2) {
+                allTransactionTree.REMOVE(node->Val);
+                expenseTree.RemoveTransaction(hasher.Hash(node->Val.name), node->Val);
+                expenseCount--;
+            }
+            history.deleteNode(node);
+        }
+        node = next;
+    }
     return true;
 }
 
@@ -137,6 +246,7 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
             }
             node = history.GetNextNode(node);
         }
+        walletsTree.UpdateInfo(hasher.Hash(walletName), newDescription);
         return 3; //Change description only
     }
     
@@ -144,7 +254,7 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
         return 4; // New wallet name already exists
     }
     
-    DeleteWallet(walletName);
+    walletsTree.DeleteNode(hasher.Hash(walletName));
 
     DEQUE<Object>::NodePtr node = history.GetHead();
     while(node != nullptr) {
@@ -191,7 +301,21 @@ bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
     if(incomeTree.get(hasher.Hash(sourceName)).type == -1) {
         return false; 
     }
+    if(sourceName.empty() || sourceName == Trash().name) {
+        return false; 
+    }
     incomeTree.DeleteNode(hasher.Hash(sourceName));
+    DEQUE<Object>::NodePtr node = history.GetHead();
+    while(node != nullptr) {
+        if(node->Val.name == sourceName && node->Val.type == 1) {
+            node->Val.name = Trash().name;
+            Object tmp = node->Val;
+            tmp.key = hasher.Hash(Trash().name);
+            incomeTree.ADD(tmp);
+        }
+        node = history.GetNextNode(node);
+    }
+    
     return true;
 }
 
@@ -199,7 +323,20 @@ bool TransactionManager::DeleteExpenseCategory(const std::string &categoryName) 
     if(expenseTree.get(hasher.Hash(categoryName)).type == -1) {
         return false; 
     }
+    if(categoryName.empty() || categoryName == Trash().name) {
+        return false; 
+    }
     expenseTree.DeleteNode(hasher.Hash(categoryName));
+    DEQUE<Object>::NodePtr node = history.GetHead();
+    while(node != nullptr) {
+        if(node->Val.name == categoryName && node->Val.type == 2) {
+            node->Val.name = Trash().name;
+            Object tmp = node->Val;
+            tmp.key = hasher.Hash(Trash().name);
+            expenseTree.ADD(tmp);
+        }
+        node = history.GetNextNode(node);
+    }
     return true;
 }
 
@@ -221,7 +358,7 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
     }
     
     Object old = incomeTree.get(hasher.Hash(sourceName));
-    DeleteIncomeSource(sourceName);
+    incomeTree.DeleteNode(hasher.Hash(sourceName));
 
     bool rebuild = false;
     DEQUE<Object>::NodePtr node = history.GetHead();
@@ -235,8 +372,10 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
         }
         node = history.GetNextNode(node);
     }
-
-    if(!rebuild) { 
+    if(rebuild){
+        incomeTree.UpdateInfo(hasher.Hash(newSourceName), old.description);
+    }
+    else {
         old.name = newSourceName;
         old.key = hasher.Hash(newSourceName);
         incomeTree.ADD(old);
@@ -263,7 +402,7 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
     }
     
     Object old = expenseTree.get(hasher.Hash(categoryName));
-    DeleteExpenseCategory(categoryName);
+    expenseTree.DeleteNode(hasher.Hash(categoryName));
 
     bool rebuild = false;
     DEQUE<Object>::NodePtr node = history.GetHead();
@@ -278,13 +417,24 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
         node = history.GetNextNode(node);
     }
 
-    if(!rebuild) { 
+    if(rebuild) { 
+        expenseTree.UpdateInfo(hasher.Hash(newCategoryName), old.description);
+    }
+    else{
         old.name = newCategoryName;
         old.key = hasher.Hash(newCategoryName);
         expenseTree.ADD(old);
     }
 
     return 0; // Edit successfully
+}
+
+int TransactionManager::getIncomeCount() const {
+    return incomeCount;
+}
+
+int TransactionManager::getExpenseCount() const {
+    return expenseCount;
 }
 
 

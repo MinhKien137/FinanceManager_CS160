@@ -93,6 +93,12 @@ long long BST_DATE::get(const tp target, bool type) {
 }
 
 long long BST_DATE::GetRange(const tp date1, const tp date2, bool type) {
+    if(DATE::compareDate(date1, date2) > 0) {
+        return 0ll;
+    }
+    if(DATE::compareDate(date1, std::make_tuple(0,1,1)) <= 0 ) {
+        return get(date2, type); // Check if the start date is before 1/1/0
+    }
     return get(date2, type) - get(DATE::LastDay(date1), type);
 }
 
@@ -106,7 +112,45 @@ void BST_DATE::DELETEALL(node *cur) {
 void BST_DATE::DeleteAll() {
     DELETEALL(root);
     root = new node();
+    num = 0;
 }
+
+void BST_DATE::Remove(int DateCode, long long money) {
+    if(root == nullptr) return;
+    node *check = root;
+    for (int i = 22; i >= 0; --i) {
+        int c = DateCode >> i & 1;
+        if(check->child[c] == nullptr) return;
+        check = check->child[c]; // Check to ensure that dont delete to the ancestor node 
+    }
+    node *cur = root;
+    for (int i = 22; i >= 0; --i){
+        int c = DateCode >> i & 1;
+
+        cur = cur->child[c];
+
+        if (money > 0) {
+            cur->TotalInc -= money;
+        } else {
+            cur->TotalExp += money;
+        }
+    }
+}
+
+void BST_DATE::REMOVE(const Object &obj) {
+    Remove(EncodeDate(obj.date), obj.money);
+}
+
+std::pair<long long, long long> BST_DATE::getTotal() {
+    long long inc = INC(root->child[0]) + INC(root->child[1]);
+    long long exp = EXP(root->child[0]) + EXP(root->child[1]);
+    return {inc, exp}; //Get income and expense of all wallets or income/outcome sources
+}
+
+std::pair<long long, long long> BST_DATE::GETTOTAL() {
+    return getTotal();
+}
+
 
 // ------------------------------------------------------------------------------------------------------------ //
 // ------------------------------------------------------------------------------------------------------------ //
@@ -120,11 +164,12 @@ BST_KEY::node::node() {
 
 BST_KEY::node::node(const Object &VAL) {
     val = VAL;
-    DateTree.ADD(VAL);
     Left = Right = nullptr;
     TotalIncome = TotalExpense = 0ll;
+    DateTree.ADD(val);
     if (VAL.money > 0) TotalIncome += VAL.money;
     else TotalExpense -= VAL.money;
+    
 }
 
 tp BST_KEY::node::KEY () {
@@ -259,4 +304,34 @@ void BST_KEY::DELETEALL(node *cur) {
 void BST_KEY::DeleteAll() {
     DELETEALL(root);
     root = nullptr;
+}
+
+void BST_KEY::RemoveTransaction(const tp &target, const Object &obj) {
+    node *Node = TARGET(target, root);
+    if(Node == nullptr) return;
+    Node->val.money -= obj.money;
+    if (obj.money > 0) {
+        Node->TotalIncome -= obj.money;
+    } else {
+        Node->TotalExpense += obj.money;
+    }
+    Node->DateTree.REMOVE(obj);
+}
+
+bool BST_KEY::UpdateInfo(const tp &target, const std::string &newDescription) {
+    node *Node = TARGET(target, root);
+    if(Node == nullptr) return false;
+    Node->val.description = newDescription;
+    return true;
+}
+
+void BST_KEY::CollectAll(node *cur, DEQUE<Object> &List) {
+    if (cur == nullptr) return;
+    CollectAll(cur->Left, List);
+    List.PushBack(cur->val);
+    CollectAll(cur->Right, List);
+}
+
+void BST_KEY::GetAll(DEQUE<Object> &List) {
+    CollectAll(root, List); // Get the list of all wallets or income/outcome sources 
 }
