@@ -142,7 +142,6 @@ void BST_DATE::REMOVE(const Object &obj) {
 }
 
 std::pair<long long, long long> BST_DATE::getTotal() {
-    if(root == nullptr) return {0ll , 0ll};
     long long inc = INC(root->child[0]) + INC(root->child[1]);
     long long exp = EXP(root->child[0]) + EXP(root->child[1]);
     return {inc, exp}; //Get income and expense of all wallets or income/outcome sources
@@ -167,11 +166,9 @@ BST_KEY::node::node(const Object &VAL) {
     val = VAL;
     Left = Right = nullptr;
     TotalIncome = TotalExpense = 0ll;
-    if(val.type!=0){
-        DateTree.ADD(val);
-        if (VAL.money > 0) TotalIncome += VAL.money;
-        else TotalExpense -= VAL.money;
-    }
+    DateTree.ADD(val);
+    if (VAL.money > 0) TotalIncome += VAL.money;
+    else TotalExpense -= VAL.money;
     
 }
 
@@ -199,7 +196,7 @@ void BST_KEY::Add(node *&cur, node *NEW) {
         cur->val.money += NEW->val.money;
         cur->TotalIncome += NEW->TotalIncome;
         cur->TotalExpense += NEW->TotalExpense;
-        if(NEW->val.type != 0) cur->DateTree.ADD(NEW->val);
+        cur->DateTree.ADD(NEW->val);
         NEW->DateTree.DeleteAll();
         delete NEW;
         return;
