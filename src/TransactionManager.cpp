@@ -149,7 +149,7 @@ long long TransactionManager::getTotalBalanceAllWallets() {
     return total;
 }
 
-void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) {
+void TransactionManager::displayHistory(const tp &startDate, const tp &endDate, const std::string &walletName) {
     if(DATE::compareDate(startDate, endDate) > 0) {
         std::cout << "Invalid date range" << std::endl;
         return;
@@ -164,13 +164,14 @@ void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) 
         std::cout << doubleLine << "\n";
         return;
     }
-    std::cout << doubleLine << "\n";
     std::cout << "No. | Date       | Type    | Wallet       | Source / Category |          Amount | Note\n";
     std::cout << Line << "\n";
     int count = 0,init = 0;
     DEQUE<Object>::NodePtr node = history.GetTail();
     while(node != nullptr) {
-        if(DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
+        if(node->Val.walletId == walletName
+           && DATE::compareDate(node->Val.date, startDate) >= 0
+           && DATE::compareDate(node->Val.date, endDate) <= 0) {
             count++;
             std::string type, Date = formatDate(node->Val.date);
             if(node->Val.type == 1) {
@@ -191,11 +192,12 @@ void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) 
         }
         node = history.GetPrevNode(node);
     }
-    long long exp = getTotalExpense(startDate, endDate);
+    long long inc = getTransactionByWallet(walletName, startDate, endDate, true);
+    long long exp = getTransactionByWallet(walletName, startDate, endDate, false);
     std::cout << doubleLine << "\n";
-    std::cout << "Summary: " << count << " record(s) | Income: " << std::showpos << getTotalIncome(startDate, endDate) << std::noshowpos
-              << " | Expense: " << std::showpos << (exp > 0 ? -exp : 0) << std::noshowpos
-              << " | Net Flow: " << std::showpos << getTotalFlow(startDate, endDate) << std::noshowpos << " | Init: " << init << std::noshowpos << "\n";
+    std::cout << "Summary: " << count << " record(s) | Income: " << std::showpos << inc << std::noshowpos
+              << " | Expense: " << std::showpos << -exp << std::noshowpos
+              << " | Net Flow: " << std::showpos << (inc - exp) << std::noshowpos << " | Init: " << init << "\n";
     std::cout << doubleLine << "\n";
 }
 
