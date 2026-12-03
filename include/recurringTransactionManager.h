@@ -71,11 +71,14 @@ public:
     bool checkRecurringIncome(RecurringDeque::NodePtr node, const tp &currentDate);
     bool checkRecurringExpense(RecurringDeque::NodePtr node, const tp &currentDate);
 
-    bool checkAllIncomeTransaction(const tp &currentDate);
-    bool checkAllExpenseTransaction(const tp &currentDate);
+    bool checkAllIncomeTransaction(const tp &currentDate, const std::string &walletName = "");
+    bool checkAllExpenseTransaction(const tp &currentDate, const std::string &walletName = "");
 
     long long getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate);
     long long getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate);
 
     void displayHistory();   // after UI include
+
+    void saveRecurringRules();
+    void loadRecurringRules();
 };
