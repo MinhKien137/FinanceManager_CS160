@@ -123,7 +123,7 @@ bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr n
         node->Val.doneMonths = ++k;
         node->Val.LastDate   = txDate;   // kept for display only
 
-        Object obj = Object(txDate, sourceName, amount, walletName, description, 3);
+        Object obj = Object(txDate, sourceName, amount, walletName, description, 1);
         obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
@@ -175,7 +175,7 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
         node->Val.doneMonths = ++k;
         node->Val.LastDate   = txDate;   // kept for display only
 
-        Object obj = Object(txDate, categoryName, -amount, walletName, description, 4);
+        Object obj = Object(txDate, categoryName, -amount, walletName, description, 2);
         obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
@@ -225,10 +225,6 @@ long long recurringTransactionManager::getRecurringExpenseByCategory(const std::
         return 0ll;
     }
     return recurringExpenseTree.GetRange(hasher.Hash(categoryName), startDate, endDate, false);
-}
-
-void recurringTransactionManager::displayHistory() {
-    // Added after UI is included
 }
 
 void recurringTransactionManager::saveRecurringRules() {

@@ -77,8 +77,6 @@ public:
     long long getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate);
     long long getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate);
 
-    void displayHistory();   // after UI include
-
     void saveRecurringRules();
     void loadRecurringRules();
 };
