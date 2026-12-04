@@ -376,7 +376,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptWithdraw(walletName);
         }
         else if (option == 4){
-            
+            promptHistoryView(walletName);
         }
         else if (option == 5){
             promptRangeStats(walletName);
@@ -447,6 +447,44 @@ void promptWithdraw(const std::string& walletName){
     else{
         std::cout << "\n" << "Failed to record withdraw. Insufficient balance or wallet not found." << "\n";
     }
+}
+
+void promptHistoryView(const std::string& walletName){
+    int sYear{}, sMonth{}, sDay{};
+    int eYear{}, eMonth{}, eDay{};
+    std::tuple<int, int, int> startDate;
+    std::tuple<int, int, int> endDate;
+    std::cout << "\n" << "HISTORY VIEW" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    while (true){
+        std::cout << "Enter start date (YYYY MM DD): ";
+        while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sYear > 16383 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        std::cout << "Enter end date (YYYY MM DD): ";
+        while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        startDate = std::make_tuple(sYear, sMonth, sDay);
+        endDate = std::make_tuple(eYear, eMonth, eDay);
+        if (DATE::compareDate(startDate, endDate) <= 0){
+            break;
+        }
+        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
+    }
+    manager.displayHistory(startDate, endDate);
 }
 
 void promptRangeStats(const std::string& walletName){

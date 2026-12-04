@@ -19,5 +19,6 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
 void printBalanceInquiry(const std::string& walletName);
 void promptDeposit(const std::string& walletName);
 void promptWithdraw(const std::string& walletName);
+void promptHistoryView(const std::string& walletName);
 void promptRangeStats(const std::string& walletName);
 void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName);
