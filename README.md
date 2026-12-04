@@ -2,7 +2,7 @@
 
 A console-based **Personal Finance Manager** written in **C++17** for the _Introduction to Programming_ final project (Department of Software Engineering, FIT – VNU-HCMUS). The application lets users record daily income and expenses, automate monthly recurring transactions, manage shared master data (wallets, income sources, expense categories), and view aggregated statistics. All data is persisted to disk between sessions.
 
-> **Project status:** work in progress. The backend is largely complete (custom BSTs, a generic deque, hashing, date utilities, the transaction manager, the recurring-transaction manager and a binary serialization module). The console wallet session is implemented end to end: sign up (with password) / log in, wallet menu, balance inquiry, deposit, withdraw, per-wallet range statistics and the recurring-transaction menu. Accounts and wallets are already saved to and loaded from binary files. Still to be done: the main application loop and Dashboard in `main.cpp` (currently a stub), history view, annual reports, master-data menus, and persistence for transactions and recurring rules. See the [Roadmap](#roadmap) for the full checklist.
+> **Project status:** work in progress. The backend is largely complete (custom BSTs, a generic deque, hashing, date utilities, the transaction manager, the recurring-transaction manager and a binary serialization module). The console wallet session is implemented end to end: sign up (with password) / log in, wallet menu, balance inquiry, deposit, withdraw, history view, per-wallet range statistics, the recurring-transaction menu (add / delete) and a menu to delete income sources and expense categories. `main.cpp` now runs the application loop (log in / sign up, apply due recurring transactions, wallet menu, switch wallet / exit). Accounts, wallets, transactions and recurring rules are saved to and loaded from binary files. Still to be done: the Dashboard, annual reports, the remaining master-data menus (add / edit), and persistence of master-data changes.
 
 ---
 
@@ -16,7 +16,6 @@ A console-based **Personal Finance Manager** written in **C++17** for the _Intro
 - [Requirements](#requirements)
 - [Build & Run](#build--run)
 - [Usage](#usage)
-- [Roadmap](#roadmap)
 - [AI Usage Declaration](#ai-usage-declaration)
 - [Contributing / Git Workflow](#contributing--git-workflow)
 
@@ -28,8 +27,8 @@ A console-based **Personal Finance Manager** written in **C++17** for the _Intro
 |---|---|---|---|
 |Nguyen Ngoc Minh Kien|26125043|[@MinhKien137](https://github.com/MinhKien137)|Main developer of `bst` (`BST_KEY`, `BST_DATE`) and `data` (binary serialization). Wrote the initial versions of `date` and `object`. Generalized `DEQUE` into a template so it can store any element type. Reviewed all modules and fixed bugs in the remaining files.|
 |Huynh Phat Tai|26125067|[@TaiVN2k8](https://github.com/TaiVN2k8)|Implemented `deque` (the original doubly linked list) and `TransactionManager` (wallets, income sources, expense categories, transactions, range queries). Extended `object` with the features the managers need.|
-|Phan Hoang Huy Thinh|26125077|[@HuyThinh2009](https://github.com/HuyThinh2009)|Implemented `hash` and `recurringTransactionManager` (monthly rules, due-transaction checks, no duplicates). Extended `date` with the required features (month arithmetic, date comparison).|
-|Pham Nguyen Gia Bao|26125008|[@eugen-4808](https://github.com/eugen-4808)|Implemented `wallet_session`: the console I/O layer (sign up / log in, wallet menu, balance inquiry, deposit, withdraw, range statistics, recurring-transaction menu) with input validation.|
+|Phan Hoang Huy Thinh|26125077|[@HuyThinh2009](https://github.com/HuyThinh2009)|Implemented `hash` and `recurringTransactionManager` (monthly rules, due-transaction checks, no duplicates). Extended `date` with the required features (month arithmetic, date comparison). Added persistence for recurring rules (`data/recurring.bin`) and automatic application of due recurring transactions.|
+|Pham Nguyen Gia Bao|26125008|[@eugen-4808](https://github.com/eugen-4808)|Implemented `wallet_session`: the console I/O layer (sign up / log in, wallet menu, balance inquiry, deposit, withdraw, history view, range statistics, recurring-transaction menu, source & category menu) with input validation, and the binary files for accounts, wallets and transactions.|
 
 **Collaboration tools:** GitHub (version control, mandatory).
 
@@ -58,7 +57,7 @@ Add, edit, and delete the shared lists used during data entry, so input stays co
 - **Income Sources** – e.g. Salary, Bonus, Savings Interest (Source Code/ID + Source Name)
 - **Wallets** – e.g. Cash, Bank Account, Credit Card (Wallet Code/ID + Wallet Name)
 
-The add / edit / delete operations are implemented in `TransactionManager`; the console menus for them are still to be done.
+The add / edit / delete operations are implemented in `TransactionManager`. In the console, only deleting income sources and expense categories is available (_Source & category management_ in the wallet menu); the other menus are still to be done.
 
 ### 4. Statistics & Reporting
 
@@ -74,7 +73,7 @@ The add / edit / delete operations are implemented in `TransactionManager`; the 
 
 - All application data is serialized to a file in **binary** format using `<fstream>` (`data` module).
 - Saved data is **loaded automatically** on startup, so nothing is lost when the application is closed and reopened.
-- Currently implemented for **accounts** (`data/account.bin`) and **wallets** (`data/wallet.bin`). Transactions, recurring rules, income sources and expense categories are still to be persisted.
+- Currently implemented for **accounts** (`data/account.bin`), **wallets** (`data/wallet.bin`), **transactions** (`data/tx.bin`) and **recurring rules** (`data/recurring.bin`). Income sources and expense categories are rebuilt from the saved transactions; changes made to them (e.g. deleting a source or category) are not yet persisted.
 
 ### User Interface (Console / CLI)
 
@@ -88,8 +87,9 @@ Users work inside a **wallet session**:
 - **Sign up** creates a new wallet (unique name, password, initial balance, start date).
 - **Log in** opens an existing wallet by name, with a limited number of attempts. The chosen wallet stays active for the whole session, and its name is hashed into a key used for all lookups.
 - Inputs are guarded: numeric input is validated and the input buffer is cleared on bad text, dates are validated against real month lengths (including leap years), and amounts must be positive.
-- **Wallet menu:** Balance inquiry · Deposit · Withdraw · History view _(placeholder)_ · Get range stats · Recurring transaction management · Switch wallet · Exit.
-- **Recurring menu:** Add recurring income · Add recurring expense · Check & apply recurring transactions · Back.
+- **Wallet menu:** Balance inquiry · Deposit · Withdraw · History view · Get range stats · Recurring transaction management · Source & category management · Switch wallet · Exit.
+- **Recurring menu:** Add recurring income · Add recurring expense · Delete recurring transaction · Back. Due recurring transactions are applied automatically after logging in.
+- **Source & category menu:** Delete income source · Delete expense category · Back.
 - The menu flow and input guards are described in [`ATM_Function.md`](ATM_Function.md).
 
 ## Technical Constraints
@@ -129,14 +129,14 @@ FinanceManager_CS160/
     ├── date.cpp
     ├── deque.tpp             # Template implementation, included by deque.h
     ├── hash.cpp
-    ├── main.cpp              # Entry point (application loop to be implemented)
+    ├── main.cpp              # Entry point (application loop: session, recurring check, wallet menu)
     ├── object.cpp
     ├── recurringTransactionManager.cpp
     ├── TransactionManager.cpp
     └── wallet_session.cpp
 ```
 
-At runtime the application also creates binary files under `data/` (`account.bin`, `wallet.bin`).
+At runtime the application also creates binary files under `data/` (`account.bin`, `wallet.bin`, `tx.bin`, `recurring.bin`).
 
 ## Core Components
 
@@ -164,7 +164,7 @@ The modules are layered as follows:
           Object · HASH · DATE
 ```
 
-`wallet_session` talks to `TransactionManager` directly for one-time (non-recurring) transactions, and goes through `recurringTransactionManager` for recurring ones. `recurringTransactionManager` itself relies on `TransactionManager` to record every transaction it generates, and also keeps its own `BST_KEY` / `BST_DATE` trees and `DEQUE` lists for recurring income, expenses, and history. `wallet_session` uses the `DATA` module to save and load accounts and wallets.
+`wallet_session` talks to `TransactionManager` directly for one-time (non-recurring) transactions, and goes through `recurringTransactionManager` for recurring ones. `recurringTransactionManager` itself relies on `TransactionManager` to record every transaction it generates, and also keeps its own `BST_KEY` / `BST_DATE` trees and `DEQUE` lists for recurring income, expenses, and history. `wallet_session` uses the `DATA` module to save and load accounts, wallets and transactions, and `recurringTransactionManager` uses it to save and load recurring rules.
 
 |Module|Files|Description|
 |---|---|---|
@@ -173,9 +173,9 @@ The modules are layered as follows:
 |**BST_KEY**|`bst.h/.cpp`|BST ordered by key. Records with the same key are merged into one node holding the total balance and the date of the latest update. Supports `get`, `GetRange`, `DeleteNode`, and `DeleteAll`. Each node owns a `BST_DATE`.|
 |**BST_DATE**|`bst.h/.cpp`|Tree over encoded dates (year / month / day packed into a fixed 23-bit code) that keeps cumulative income and expense sums, so `GetRange(date1, date2, type)` returns the total money in a time interval in constant depth, regardless of insertion order. Supports the time-based and annual statistics.|
 |**DEQUE**|`deque.h`, `deque.tpp`|Generic doubly linked list (`DEQUE<T>`) with `PushFront`, `PushBack`, `PopFront`, `PopBack`, `Front`, `Back`, `deleteNode`, `GetHead`, `GetNextNode`, `Size`, `IsEmpty`. Copying is disabled to prevent double-free errors.|
-|**TransactionManager**|`TransactionManager.h/.cpp`|Central manager for wallets, income sources, and expense categories. `initWallets`, `recordIncome` / `recordExpense` (validating wallet existence, amount, and sufficient balance for expenses), transaction history, add / edit / delete for wallets, income sources and expense categories, and range queries: `getIncomeBySource`, `getExpenseByCategory`, `getTransactionByWallet`, `getNetBalanceByWallet`, `getTotalIncome`, `getTotalExpense`, `getTotalFlow`, `getWalletBalance`. `displayHistory()` is still a stub.|
-|**recurringTransactionManager**|`recurringTransactionManager.h/.cpp`|Manages monthly recurring income/expense rules (`RecurringRecord`: start date, optional end date, last applied date, original day, number of months done). `checkAll...Transaction` applies every due month through `TransactionManager`, never duplicates a cycle, and removes rules past their end date. Users can delete a rule early with `deleteRecurring...ByUser`. Also provides range queries over recurring transactions.|
-|**wallet_session**|`wallet_session.h/.cpp`|Console interaction: `promptWalletSession` (sign up / log in), `promptWalletMenu`, `printBalanceInquiry`, `promptDeposit`, `promptWithdraw`, `promptRangeStats`, `promptRecurringTransactions`, plus input helpers. Stores accounts (`ACCOUNT`: name + password) and wallets in binary files.|
+|**TransactionManager**|`TransactionManager.h/.cpp`|Central manager for wallets, income sources, and expense categories. `initWallets`, `recordIncome` / `recordExpense` (validating wallet existence, amount, and sufficient balance for expenses), transaction history, add / edit / delete for wallets, income sources and expense categories, and range queries: `getIncomeBySource`, `getExpenseByCategory`, `getTransactionByWallet`, `getNetBalanceByWallet`, `getTotalIncome`, `getTotalExpense`, `getTotalFlow`, `getWalletBalance`. `displayHistory()` prints a wallet's transactions in a date range as a table with a summary line.|
+|**recurringTransactionManager**|`recurringTransactionManager.h/.cpp`|Manages monthly recurring income/expense rules (`RecurringRecord`: start date, optional end date, last applied date, original day, number of months done). `checkAll...Transaction` applies every due month through `TransactionManager`, never duplicates a cycle, and removes rules past their end date. Users can delete a rule early with `deleteRecurring...ByUser`. Rules are saved to / loaded from `data/recurring.bin` (`saveRecurringRules` / `loadRecurringRules`). Also provides range queries over recurring transactions.|
+|**wallet_session**|`wallet_session.h/.cpp`|Console interaction: `promptWalletSession` (sign up / log in), `promptWalletMenu`, `printBalanceInquiry`, `promptDeposit`, `promptWithdraw`, `promptHistoryView`, `promptRangeStats`, `promptRecurringTransactions`, `promptSourceCategoryManagement`, plus input helpers. Stores accounts (`ACCOUNT`: name + password), wallets and transactions in binary files and reloads them on startup.|
 |**Data**|`data.h/.cpp`|Binary serialization with `<fstream>`: generic `DATA::WriteData` / `ReadData`, length-prefixed `WriteString` / `ReadString`, and `WRITE::` / `READ::` functions for `Object`, `RecurringRecord`, and `ACCOUNT`.|
 |**Date**|`date.h/.cpp`|`DATE::NumDay`, `getCurrentDate`, `LastDay`, `NextDay`, `NextMonth`, `AddMonths`, `longerOneMonth`, `compareDate`, with leap-year handling and end-of-month clamping.|
 
@@ -212,7 +212,7 @@ g++ -Iinclude -std=c++17 src/*.cpp -o finance
 
 ## Usage
 
-> `main.cpp` is still a stub, so the program currently builds but does nothing when run. The wallet session, managers and serialization module are implemented and will be wired into the main loop. The flow below describes the intended behavior and will be updated as features land.
+> The program now runs the wallet session and wallet menu from `main.cpp`. The Dashboard and annual reports are not implemented yet; the flow below describes the intended behavior and will be updated as features land.
 
 1. Launch the application and choose **Sign up** (create a wallet) or **Log in** (open an existing wallet).
 2. The **Dashboard** shows the total balance and each wallet's balance.
@@ -225,55 +225,6 @@ g++ -Iinclude -std=c++17 src/*.cpp -o finance
     - **Switch wallet / Exit.**
 4. After each completed action the app returns to the Dashboard.
 5. Data is saved automatically and reloaded the next time the app starts.
-
-## Roadmap
-
-**Foundation**
-
-- [x] Cross-platform Makefile
-- [x] Date utilities (leap years, previous / next day, next month, add months, current date, date comparison)
-- [x] Three-part string hashing for keys
-- [x] Key-based and date-based BSTs (range-sum queries)
-- [x] Generic doubly linked `DEQUE<T>`
-- [x] `.gitignore` and AI usage log **Data model & storage**
-- [x] `Object` record for wallets and transactions (wallet / income / expense)
-- [x] Entities identified by hashed name; names kept for display
-- [x] Binary serialization module (`data`) for `Object`, `RecurringRecord`, and `ACCOUNT`
-- [x] Accounts and wallets saved to / loaded from binary files
-- [ ] Dedicated master-data entities with explicit IDs (income sources, expense categories, wallets)
-- [ ] Custom dynamic array (pointers + `new`/`delete`) for entity lists – no STL containers
-- [ ] Persist transactions, recurring rules, income sources, and expense categories
-- [ ] Automatic load on startup / save on exit for all data **Core features (backend)**
-- [x] Create wallets with an initial balance (`initWallets`)
-- [x] Record income and expense transactions (date, source/category, amount, wallet, description)
-- [x] Expense validation (wallet exists, positive amount, sufficient balance)
-- [x] Add / edit / delete wallets, income sources, and expense categories (`TransactionManager`)
-- [x] Monthly recurring transactions (start date, optional end date, no duplicates per cycle)
-- [x] Apply all due recurring transactions up to a given date
-- [x] Delete a recurring rule before its end date
-- [ ] Apply due recurring transactions automatically on application start **Statistics & reporting**
-- [x] Range queries: total income / expense / flow, wallet flow, net balance by wallet, income by source, expense by category
-- [x] Range queries for recurring transactions
-- [x] Time & wallet-based statistics in the wallet menu (income, expense, net change)
-- [ ] Time-based statistics report across all wallets (total income, total expense, net balance)
-- [ ] Annual income/expense overview (one or multiple years)
-- [ ] Annual income breakdown by income source
-- [ ] Annual expense breakdown by expense category
-- [ ] Transaction history display (`displayHistory`) **User interface**
-- [x] Wallet session: sign up (with password) / log in
-- [x] Input guards: validated dates and amounts, recovery from invalid input
-- [x] Wallet menu: balance inquiry, deposit, withdraw, range stats, switch wallet / exit
-- [x] Recurring-transaction menu (add income / expense, check & apply)
-- [ ] History view
-- [ ] Menus for master data (wallets, income sources, expense categories) and for deleting recurring rules
-- [ ] Main application loop in `main.cpp`
-- [ ] Dashboard with total balance, wallet balances, and navigation menu
-- [ ] Automatic return to Dashboard after each completed function **Submission deliverables**
-- [ ] Testing (strategy, results, known issues and limitations)
-- [ ] Report document (title page, overview, requirements, design/UML, implementation, testing, future improvements)
-- [ ] Demo videos covering all functions, uploaded to YouTube
-- [ ] Work division document
-- [ ] Final zip file (`StudentId1_StudentId2.zip`)
 
 ## AI Usage Declaration
 
