@@ -18,6 +18,7 @@ TransactionManager manager;
 
 int main() {
     recurringTransactionManager recurring(manager);
+    recurring.loadRecurringRules();
     bool isFirst = true;
     while (true){
         if (!isFirst){
@@ -28,6 +29,11 @@ int main() {
             std::cout << "Ending transaction session." << "\n";
             break;
         }
+
+        tp currentDate = DATE::getCurrentDate();
+        recurring.checkAllIncomeTransaction(currentDate);
+        recurring.checkAllExpenseTransaction(currentDate);
+
         bool switchWallet = promptWalletMenu(recurring, currentWallet);
         if (!switchWallet){
             std::cout << "Ending transaction session." << "\n";

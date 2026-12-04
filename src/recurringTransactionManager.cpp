@@ -1,23 +1,42 @@
 #include "../include/recurringTransactionManager.h"
+#include "../include/wallet_session.h"
+#include "../include/data.h"
+#include <fstream>
 
-//AI08, AI10
+static const char* RECURRING_DATA_PATH = "data/recurring.bin";
+
+//AI08
 recurringTransactionManager::recurringTransactionManager(TransactionManager &transactionManager)
     : transactionManager(transactionManager) {
 }
 
 bool recurringTransactionManager::addNewIncomeRecurring(const tp &startDate, const tp &endDate, long long amount, const std::string &sourceName, const std::string &walletName, const std::string &description) {
-    if (amount < 0) {
+    if (amount <= 0 || sourceName.empty() || walletName.empty()) {
+        return false;
+    }
+    if (walletsTree.get(hasher.Hash(walletName)).type == -1) {
+        return false;
+    }
+    if (endDate != std::make_tuple(0, 0, 0) && DATE::compareDate(startDate, endDate) > 0) {
         return false;
     }
     recurringIncomeTransaction.PushBack(RecurringRecord(startDate, endDate, amount, sourceName, hasher.Hash(sourceName), walletName, description));
+    saveRecurringRules();
     return true;
 }
 
 bool recurringTransactionManager::addNewExpenseRecurring(const tp &startDate, const tp &endDate, long long amount, const std::string &categoryName, const std::string &walletName, const std::string &description) {
-    if (amount < 0) {
+    if (amount <= 0 || categoryName.empty() || walletName.empty()) {
+        return false;
+    }
+    if (walletsTree.get(hasher.Hash(walletName)).type == -1) {
+        return false;
+    }
+    if (endDate != std::make_tuple(0, 0, 0) && DATE::compareDate(startDate, endDate) > 0) {
         return false;
     }
     recurringExpenseTransaction.PushBack(RecurringRecord(startDate, endDate, amount, categoryName, hasher.Hash(categoryName), walletName, description));
+    saveRecurringRules();
     return true;
 }
 
@@ -30,32 +49,39 @@ void recurringTransactionManager::deleteRecurringExpense(RecurringDeque::NodePtr
 }
 
 bool recurringTransactionManager::deleteRecurringIncomeByUser(const std::string &walletName, const std::string &sourceName) {
+    bool deleted = false;
     RecurringDeque::NodePtr currentNode = recurringIncomeTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringIncomeTransaction.GetNextNode(currentNode);
         if (currentNode->Val.key == hasher.Hash(sourceName) && currentNode->Val.walletName == walletName) {
             recurringIncomeTransaction.deleteNode(currentNode);
-            return true;
+            deleted = true;
         }
         currentNode = nextNode;
     }
-    return false;
+    if (deleted) saveRecurringRules();
+    return deleted;
 }
 
 bool recurringTransactionManager::deleteRecurringExpenseByUser(const std::string &walletName, const std::string &categoryName) {
+    bool deleted = false;
     RecurringDeque::NodePtr currentNode = recurringExpenseTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringExpenseTransaction.GetNextNode(currentNode);
         if (currentNode->Val.key == hasher.Hash(categoryName) && currentNode->Val.walletName == walletName) {
             recurringExpenseTransaction.deleteNode(currentNode);
-            return true;
+            deleted = true;
         }
         currentNode = nextNode;
     }
-    return false;
+    if (deleted) saveRecurringRules();
+    return deleted;
 }
 
 bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr node, const tp &currentDate) {
+    if (node == nullptr) {
+        return true;
+    }
     tp startDate        = node->Val.StartDate;
     tp endDate          = node->Val.EndDate;
     long long amount    = node->Val.amount;
@@ -64,12 +90,16 @@ bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr n
     std::string description = node->Val.description;
     int originDay       = node->Val.originDay;
 
-    // Guard: rule hasn't started yet.
-    if (DATE::compareDate(currentDate, startDate) == -1) {
-        return false;
+    if (walletsTree.get(hasher.Hash(walletName)).type == -1) {
+        deleteRecurringIncome(node);
+        return true;
     }
 
-    bool anyDone = false;
+    // Guard: rule hasn't started yet.
+    if (DATE::compareDate(currentDate, startDate) == -1) {
+        return true;
+    }
+
     int k = node->Val.doneMonths;   // 0 on first call → generates startDate+0 = startDate ✓
 
     while (true) {
@@ -79,31 +109,34 @@ bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr n
 
         if (endDate != std::make_tuple(0, 0, 0) && DATE::compareDate(txDate, endDate) > 0) {
             deleteRecurringIncome(node);
-            return anyDone;
+            return true;
         }
 
         if (!transactionManager.recordIncome(txDate, amount, walletName, sourceName, description)) {
-            return anyDone;
+            return false;
         }
+        appendTransactionToFile(Object(txDate, sourceName, amount, walletName, description, 1));
 
         // Persist progress BEFORE the next iteration so a crash / repeated call
         // cannot double-book this month.
         node->Val.doneMonths = ++k;
         node->Val.LastDate   = txDate;   // kept for display only
 
-        Object obj = Object(txDate, sourceName, amount, walletName, description, 3);
+        Object obj = Object(txDate, sourceName, amount, walletName, description, 1);
         obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
 
         obj.key = hasher.Hash(sourceName);
         recurringIncomeTree.ADD(obj);
-        anyDone = true;
     }
-    return anyDone;
+    return true;
 }
 
 bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr node, const tp &currentDate) {
+    if (node == nullptr) {
+        return true;
+    }
     tp startDate          = node->Val.StartDate;
     tp endDate            = node->Val.EndDate;
     long long amount      = node->Val.amount;
@@ -112,11 +145,15 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
     std::string description  = node->Val.description;
     int originDay            = node->Val.originDay;
 
-    if (DATE::compareDate(currentDate, startDate) == -1) {
-        return false;
+    if (walletsTree.get(hasher.Hash(walletName)).type == -1) {
+        deleteRecurringExpense(node);
+        return true;
     }
 
-    bool anyDone = false;
+    if (DATE::compareDate(currentDate, startDate) == -1) {
+        return true;
+    }
+
     int k = node->Val.doneMonths;
 
     while (true) {
@@ -126,55 +163,102 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
 
         if (endDate != std::make_tuple(0, 0, 0) && DATE::compareDate(txDate, endDate) > 0) {
             deleteRecurringExpense(node);
-            return anyDone;
+            return true;
         }
 
         if (!transactionManager.recordExpense(txDate, amount, walletName, categoryName, description)) {
-            return anyDone;
+            return false;
         }
+        appendTransactionToFile(Object(txDate, categoryName, -amount, walletName, description, 2));
 
         node->Val.doneMonths = ++k;
         node->Val.LastDate   = txDate;   // kept for display only
 
-        Object obj = Object(txDate, categoryName, -amount, walletName, description, 4);
+        Object obj = Object(txDate, categoryName, -amount, walletName, description, 2);
         obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
         obj.key   = hasher.Hash(categoryName);
         recurringExpenseTree.ADD(obj);
-        anyDone = true;
     }
-    return anyDone;
+    return true;
 }
 
-bool recurringTransactionManager::checkAllIncomeTransaction(const tp &currentDate) {
+bool recurringTransactionManager::checkAllIncomeTransaction(const tp &currentDate, const std::string &walletName) {
+    bool ok = true;
     RecurringDeque::NodePtr currentNode = recurringIncomeTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringIncomeTransaction.GetNextNode(currentNode);
-        checkRecurringIncome(currentNode, currentDate);
+        if (walletName.empty() || currentNode->Val.walletName == walletName) {
+            if (!checkRecurringIncome(currentNode, currentDate)) ok = false;
+        }
         currentNode = nextNode;
     }
-    return true;
+    saveRecurringRules();
+    return ok;
 }
 
-bool recurringTransactionManager::checkAllExpenseTransaction(const tp &currentDate) {
+bool recurringTransactionManager::checkAllExpenseTransaction(const tp &currentDate, const std::string &walletName) {
+    bool ok = true;
     RecurringDeque::NodePtr currentNode = recurringExpenseTransaction.GetHead();
     while (currentNode) {
         RecurringDeque::NodePtr nextNode = recurringExpenseTransaction.GetNextNode(currentNode);
-        checkRecurringExpense(currentNode, currentDate);
+        if (walletName.empty() || currentNode->Val.walletName == walletName) {
+            if (!checkRecurringExpense(currentNode, currentDate)) ok = false;
+        }
         currentNode = nextNode;
     }
-    return true;
+    saveRecurringRules();
+    return ok;
 }
 
 long long recurringTransactionManager::getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate) {
+    if (DATE::compareDate(startDate, endDate) > 0) {
+        return 0ll;
+    }
     return recurringIncomeTree.GetRange(hasher.Hash(sourceName), startDate, endDate, true);
 }
 
 long long recurringTransactionManager::getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate) {
+    if (DATE::compareDate(startDate, endDate) > 0) {
+        return 0ll;
+    }
     return recurringExpenseTree.GetRange(hasher.Hash(categoryName), startDate, endDate, false);
 }
 
-void recurringTransactionManager::displayHistory() {
-    // Added after UI is included
+void recurringTransactionManager::saveRecurringRules() {
+    ensureDataDirectoryExists();
+    std::ofstream outFile(RECURRING_DATA_PATH, std::ios::binary | std::ios::trunc);
+    if (!outFile.is_open()) return;
+
+    int ruleType = 1;
+    RecurringDeque::NodePtr currentNode = recurringIncomeTransaction.GetHead();
+    while (currentNode) {
+        outFile.write(reinterpret_cast<const char*>(&ruleType), sizeof(ruleType));
+        WRITE::WriteReccuring(currentNode->Val, outFile);
+        currentNode = recurringIncomeTransaction.GetNextNode(currentNode);
+    }
+
+    ruleType = 2;
+    currentNode = recurringExpenseTransaction.GetHead();
+    while (currentNode) {
+        outFile.write(reinterpret_cast<const char*>(&ruleType), sizeof(ruleType));
+        WRITE::WriteReccuring(currentNode->Val, outFile);
+        currentNode = recurringExpenseTransaction.GetNextNode(currentNode);
+    }
+}
+
+void recurringTransactionManager::loadRecurringRules() {
+    std::ifstream inFile(RECURRING_DATA_PATH, std::ios::binary);
+    if (!inFile.is_open()) return;
+    while (inFile.peek() != std::ifstream::traits_type::eof()) {
+        int ruleType = 0;
+        inFile.read(reinterpret_cast<char*>(&ruleType), sizeof(ruleType));
+        if (!inFile) break;
+        RecurringRecord record;
+        READ::ReadReccuring(record, inFile);
+        if (!inFile) break;
+        if (ruleType == 1) recurringIncomeTransaction.PushBack(record);
+        else if (ruleType == 2) recurringExpenseTransaction.PushBack(record);
+    }
 }

@@ -508,8 +508,8 @@ void promptRangeStats(const std::string& walletName){
         std::cout << "Enter end date (YYYY MM DD): ";
         while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
             if (std::cin.eof() || std::cin.bad()){
-                return;
-            }
+        return;
+    }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
             std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
