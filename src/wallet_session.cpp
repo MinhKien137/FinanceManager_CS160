@@ -507,7 +507,7 @@ void promptHistoryView(const std::string& walletName){
         }
         std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
     }
-    manager.displayHistory(startDate, endDate);
+    manager.displayHistory(walletName, startDate, endDate);
 }
 
 void promptRangeStats(const std::string& walletName){

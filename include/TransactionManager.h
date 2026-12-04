@@ -40,7 +40,7 @@ public:
 
     long long getTotalBalanceAllWallets();
 
-    void displayHistory(const tp &startDate, const tp &endDate);
+    void displayHistory(const std::string &walletName, const tp &startDate, const tp &endDate);
 
     long long getWalletBalance(const std::string &walletName);
 
