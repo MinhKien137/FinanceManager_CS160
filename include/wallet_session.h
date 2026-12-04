@@ -24,3 +24,4 @@ void promptWithdraw(const std::string& walletName);
 void promptHistoryView(const std::string& walletName);
 void promptRangeStats(const std::string& walletName);
 void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName);
+void promptSourceCategoryManagement(const std::string& walletName);
