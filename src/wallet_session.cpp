@@ -86,15 +86,11 @@ void ensureTransactionsLoaded(){
             break;
         }
         if (txObject.type == 1){
-            if (!manager.recordIncome(txObject.date, txObject.money, txObject.walletId, txObject.name, txObject.description)){
-                std::cerr << "Warning: could not restore an income record for wallet [" << txObject.walletId << "].\n";
-            }
+            manager.recordIncome(txObject.date, txObject.money, txObject.walletId, txObject.name, txObject.description);
         }
         else if (txObject.type == 2){
             long long absMoney = (txObject.money < 0) ? -txObject.money : txObject.money;
-            if (!manager.recordExpense(txObject.date, absMoney, txObject.walletId, txObject.name, txObject.description)){
-                std::cerr << "Warning: could not restore an expense record for wallet [" << txObject.walletId << "].\n";
-            }
+            manager.recordExpense(txObject.date, absMoney, txObject.walletId, txObject.name, txObject.description);
         }
     }
 }
@@ -195,54 +191,6 @@ std::string promptOptionalText(const std::string& label){
     return input;
 }
 
-std::string promptRequiredText(const std::string& label){
-    std::string input;
-    while (true){
-        std::cout << "Enter " << label << ": ";
-        if (!std::getline(std::cin, input)) return "";
-        if (!input.empty()) return input;
-        std::cout << label << " cannot be empty. Please try again.\n";
-    }
-}
-
-bool promptDateRange(std::tuple<int, int, int>& startDate, std::tuple<int, int, int>& endDate){
-    int sYear{}, sMonth{}, sDay{};
-    int eYear{}, eMonth{}, eDay{};
-    while (true){
-        std::cout << "Enter start date (YYYY MM DD): ";
-        while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sYear > 16383 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
-            if (std::cin.eof() || std::cin.bad()){
-                return false;
-            }
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
-        }
-        std::cin.ignore(10000, '\n');
-        std::cout << "Enter end date (YYYY MM DD): ";
-        while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
-            if (std::cin.eof() || std::cin.bad()){
-                return false;
-            }
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
-        }
-        std::cin.ignore(10000, '\n');
-        startDate = std::make_tuple(sYear, sMonth, sDay);
-        endDate = std::make_tuple(eYear, eMonth, eDay);
-        if (DATE::compareDate(startDate, endDate) <= 0){
-            return true;
-        }
-        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
-    }
-}
-
-static std::string hashPassword(const std::string& walletName, const std::string& password){
-    auto h = hasher.Hash(walletName + ":" + password);
-    return std::to_string(std::get<0>(h)) + "-" + std::to_string(std::get<1>(h)) + "-" + std::to_string(std::get<2>(h));
-}
-
 //UI function
 std::string promptWalletSession(){
     ensureAccountsLoaded();
@@ -324,7 +272,7 @@ std::string promptWalletSession(){
             }
             ACCOUNT newAcc;
             newAcc.name = walletName;
-            newAcc.password = hashPassword(walletName, password);
+            newAcc.password = password;
             if (!appendAccountToFile(newAcc)){
                 manager.DeleteWallet(walletName);
                 removeWalletFromFile(walletName);
@@ -377,7 +325,7 @@ std::string promptWalletSession(){
                 if (!std::getline(std::cin, inputPassword)){
                     return "";
                 }
-                if (hashPassword(walletName, inputPassword) == acc -> password){
+                if (inputPassword == acc -> password){
                     check = true;
                     break;
                 }
@@ -466,8 +414,7 @@ void promptDeposit(const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
-    std::string sourceName = promptRequiredText("source");
-    if (sourceName.empty()) return;
+    std::string sourceName = promptOptionalText("source");
     std::string description = promptOptionalText("description");
     bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
     if (ok){
@@ -490,8 +437,7 @@ void promptWithdraw(const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
-    std::string categoryName = promptRequiredText("category");
-    if (categoryName.empty()) return;
+    std::string categoryName = promptOptionalText("category");
     std::string description = promptOptionalText("description");
     bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
     if (ok){
@@ -503,16 +449,80 @@ void promptWithdraw(const std::string& walletName){
     }
 }
 
+void promptHistoryView(const std::string& walletName){
+    int sYear{}, sMonth{}, sDay{};
+    int eYear{}, eMonth{}, eDay{};
+    std::tuple<int, int, int> startDate;
+    std::tuple<int, int, int> endDate;
+    std::cout << "\n" << "HISTORY VIEW" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    while (true){
+        std::cout << "Enter start date (YYYY MM DD): ";
+        while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sYear > 16383 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        std::cout << "Enter end date (YYYY MM DD): ";
+        while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        startDate = std::make_tuple(sYear, sMonth, sDay);
+        endDate = std::make_tuple(eYear, eMonth, eDay);
+        if (DATE::compareDate(startDate, endDate) <= 0){
+            break;
+        }
+        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
+    }
+    manager.displayHistory(startDate, endDate);
+}
+
 void promptRangeStats(const std::string& walletName){
+    int sYear{}, sMonth{}, sDay{};
+    int eYear{}, eMonth{}, eDay{};
     std::tuple<int, int, int> startDate;
     std::tuple<int, int, int> endDate;
     std::cout << "\n" << "GET RANGE STATS" << "\n";
     std::cout << "Wallet [" << walletName << "]" << "\n";
-    if (!promptDateRange(startDate, endDate)){
+    while (true){
+        std::cout << "Enter start date (YYYY MM DD): ";
+        while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sYear > 16383 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid start date. Enter start date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        std::cout << "Enter end date (YYYY MM DD): ";
+        while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
+            if (std::cin.eof() || std::cin.bad()){
         return;
     }
-    std::cout << "\n" << "Range: " << std::get<0>(startDate) << "/" << std::get<1>(startDate) << "/" << std::get<2>(startDate)
-              << " to " << std::get<0>(endDate) << "/" << std::get<1>(endDate) << "/" << std::get<2>(endDate) << "\n";
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
+        }
+        std::cin.ignore(10000, '\n');
+        startDate = std::make_tuple(sYear, sMonth, sDay);
+        endDate = std::make_tuple(eYear, eMonth, eDay);
+        if (DATE::compareDate(startDate, endDate) <= 0){
+            break;
+        }
+        std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
+    }
+    std::cout << "\n" << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
     std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n\n";
@@ -525,9 +535,10 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
         std::cout << "Wallet [" << walletName << "]" << "\n";
         std::cout << "1. Add recurring income" << "\n";
         std::cout << "2. Add recurring expense" << "\n";
-        std::cout << "3. Delete recurring transaction" << "\n";
-        std::cout << "4. Back to wallet menu" << "\n";
-        std::cout << "Select option (1-4): ";
+        std::cout << "3. Check & apply recurring transactions" << "\n";
+        std::cout << "4. Delete recurring transaction" << "\n";
+        std::cout << "5. Back to wallet menu" << "\n";
+        std::cout << "Select option (1-5): ";
         while (!(std::cin >> option) || option < 1 || option > 5){
             if (std::cin.eof() || std::cin.bad()){
                 return;
@@ -537,7 +548,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             std::cout << "Invalid option. Please enter 1 to 5: ";
         }
         std::cin.ignore(10000, '\n');
-        if (option == 4){
+        if (option == 5){
             std::cout << "\n" << "Returning to wallet menu." << "\n";
             return;
         }
@@ -599,8 +610,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
                     std::cout << "End date cannot be before start date. Please enter end date again." << "\n\n";
                 }
             }
-            std::string label = promptRequiredText(isIncome ? "source" : "category");
-            if (label.empty()) return;
+            std::string label = promptOptionalText(isIncome ? "source" : "category");
             std::string description = promptOptionalText("description");
             bool ok = isIncome ? recurring.addNewIncomeRecurring(startDate, endDate, amount, label, walletName, description)
                                 : recurring.addNewExpenseRecurring(startDate, endDate, amount, label, walletName, description);
@@ -612,6 +622,17 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             }
         }
         else if (option == 3){
+            std::tuple<int, int, int> curDate = DATE::getCurrentDate();
+            bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
+            bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
+            if (incomeOk && expenseOk){
+                std::cout << "\n" << "Recurring transaction checked successfully." << "\n";
+            }
+            else{
+                std::cout << "\n" << "Failed while checking recurring transactions." << "\n";
+            }
+        }
+        else if (option == 4){
             int choice{};
             std::cout << "\n" << "DELETE RECURRING TRANSACTION" << "\n";
             std::cout << "1. Delete recurring income by source" << "\n";

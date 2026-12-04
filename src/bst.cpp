@@ -65,7 +65,6 @@ void BST_DATE::Add(int DateCode, long long money) {
 }
 
 void BST_DATE::ADD(const Object &obj) {
-    if (obj.type == 0) return;   // opening balance is not income/expense
     Add(EncodeDate(obj.date), obj.money);
 }
 
@@ -139,7 +138,6 @@ void BST_DATE::Remove(int DateCode, long long money) {
 }
 
 void BST_DATE::REMOVE(const Object &obj) {
-    if (obj.type == 0) return;
     Remove(EncodeDate(obj.date), obj.money);
 }
 
@@ -169,10 +167,8 @@ BST_KEY::node::node(const Object &VAL) {
     Left = Right = nullptr;
     TotalIncome = TotalExpense = 0ll;
     DateTree.ADD(val);
-    if (VAL.type != 0) {
-        if (VAL.money > 0) TotalIncome += VAL.money;
-        else TotalExpense -= VAL.money;
-    }
+    if (VAL.money > 0) TotalIncome += VAL.money;
+    else TotalExpense -= VAL.money;
     
 }
 

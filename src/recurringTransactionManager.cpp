@@ -3,10 +3,9 @@
 #include "../include/data.h"
 #include <fstream>
 
-void ensureDataDirectoryExists();   // defined in wallet_session.cpp
 static const char* RECURRING_DATA_PATH = "data/recurring.bin";
 
-//AI08, AI10
+//AI08
 recurringTransactionManager::recurringTransactionManager(TransactionManager &transactionManager)
     : transactionManager(transactionManager) {
 }

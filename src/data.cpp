@@ -19,10 +19,6 @@ void DATA::WriteString(const std::string &s, std::ofstream &out) {
 void DATA::ReadString(std::string &s, std::ifstream &inp) {
     uint32_t sz = 0;
     ReadData(sz, inp);
-    if (!inp) {
-        s.clear();
-        return;
-    }
     s.resize(sz);
     inp.read(s.data(), sz);
 }
