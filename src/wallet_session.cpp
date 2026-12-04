@@ -560,8 +560,8 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
         std::cout << "2. Add recurring expense" << "\n";
         std::cout << "3. Delete recurring transaction" << "\n";
         std::cout << "4. Back to wallet menu" << "\n";
-        std::cout << "Select option (1-5): ";
-        while (!(std::cin >> option) || option < 1 || option > 5){
+        std::cout << "Select option (1-4): ";
+        while (!(std::cin >> option) || option < 1 || option > 4){
             if (std::cin.eof() || std::cin.bad()){
                 return;
             }
