@@ -558,9 +558,8 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
         std::cout << "Wallet [" << walletName << "]" << "\n";
         std::cout << "1. Add recurring income" << "\n";
         std::cout << "2. Add recurring expense" << "\n";
-        std::cout << "3. Check & apply recurring transactions" << "\n";
-        std::cout << "4. Delete recurring transaction" << "\n";
-        std::cout << "5. Back to wallet menu" << "\n";
+        std::cout << "3. Delete recurring transaction" << "\n";
+        std::cout << "4. Back to wallet menu" << "\n";
         std::cout << "Select option (1-5): ";
         while (!(std::cin >> option) || option < 1 || option > 5){
             if (std::cin.eof() || std::cin.bad()){
@@ -571,7 +570,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             std::cout << "Invalid option. Please enter 1 to 5: ";
         }
         std::cin.ignore(10000, '\n');
-        if (option == 5){
+        if (option == 4){
             std::cout << "\n" << "Returning to wallet menu." << "\n";
             return;
         }
@@ -645,17 +644,6 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             }
         }
         else if (option == 3){
-            std::tuple<int, int, int> curDate = DATE::getCurrentDate();
-            bool incomeOk = recurring.checkAllIncomeTransaction(curDate);
-            bool expenseOk = recurring.checkAllExpenseTransaction(curDate);
-            if (incomeOk && expenseOk){
-                std::cout << "\n" << "Recurring transaction checked successfully." << "\n";
-            }
-            else{
-                std::cout << "\n" << "Failed while checking recurring transactions." << "\n";
-            }
-        }
-        else if (option == 4){
             int choice{};
             std::cout << "\n" << "DELETE RECURRING TRANSACTION" << "\n";
             std::cout << "1. Delete recurring income by source" << "\n";
