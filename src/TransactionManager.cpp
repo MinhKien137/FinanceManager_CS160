@@ -149,7 +149,7 @@ long long TransactionManager::getTotalBalanceAllWallets() {
     return total;
 }
 
-void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) {
+void TransactionManager::displayHistory(const std::string &walletName, const tp &startDate, const tp &endDate) {
     if(DATE::compareDate(startDate, endDate) > 0) {
         std::cout << "Invalid date range" << std::endl;
         return;
@@ -170,7 +170,7 @@ void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) 
     int count = 0,init = 0;
     DEQUE<Object>::NodePtr node = history.GetTail();
     while(node != nullptr) {
-        if(DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
+        if(node->Val.walletId == walletName && DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
             count++;
             std::string type, Date = formatDate(node->Val.date);
             if(node->Val.type == 1) {
@@ -191,11 +191,11 @@ void TransactionManager::displayHistory(const tp &startDate, const tp &endDate) 
         }
         node = history.GetPrevNode(node);
     }
-    long long exp = getTotalExpense(startDate, endDate);
+    long long exp = getTransactionByWallet(walletName, startDate, endDate, false);
     std::cout << doubleLine << "\n";
-    std::cout << "Summary: " << count << " record(s) | Income: " << std::showpos << getTotalIncome(startDate, endDate) << std::noshowpos
+    std::cout << "Summary: " << count << " record(s) | Income: " << std::showpos << getTransactionByWallet(walletName, startDate, endDate, true) << std::noshowpos
               << " | Expense: " << std::showpos << (exp > 0 ? -exp : 0) << std::noshowpos
-              << " | Net Flow: " << std::showpos << getTotalFlow(startDate, endDate) << std::noshowpos << " | Init: " << init << std::noshowpos << "\n";
+              << " | Net Flow: " << std::showpos << getNetBalanceByWallet(walletName, startDate, endDate) << std::noshowpos << " | Init: " << init << std::noshowpos << "\n";
     std::cout << doubleLine << "\n";
 }
 
