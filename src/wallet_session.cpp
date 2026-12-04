@@ -503,17 +503,6 @@ void promptWithdraw(const std::string& walletName){
     }
 }
 
-void promptHistoryView(const std::string& walletName){
-    std::tuple<int, int, int> startDate;
-    std::tuple<int, int, int> endDate;
-    std::cout << "\n" << "HISTORY VIEW" << "\n";
-    std::cout << "Wallet [" << walletName << "]" << "\n";
-    if (!promptDateRange(startDate, endDate)){
-        return;
-    }
-    manager.displayHistory(startDate, endDate, walletName);
-}
-
 void promptRangeStats(const std::string& walletName){
     std::tuple<int, int, int> startDate;
     std::tuple<int, int, int> endDate;
