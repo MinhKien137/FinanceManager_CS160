@@ -5,7 +5,7 @@
 
 static const char* RECURRING_DATA_PATH = "data/recurring.bin";
 
-//AI08, AI12
+//AI08, AI13
 recurringTransactionManager::recurringTransactionManager(TransactionManager &transactionManager)
     : transactionManager(transactionManager) {
 }
