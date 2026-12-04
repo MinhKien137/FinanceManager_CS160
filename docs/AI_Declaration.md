@@ -16,10 +16,7 @@ All usages are listed in the AI Usage Log below:
 | AI09 | 2026-11-25 | Pham Nguyen Gia Bao   | Gemini (Auto)       | Generating code           | Adding to my code file to automatically update real time on user's computer                     | To control the time after each transactions                                                                                                                                                    | wallet_session.cpp                                                                               |
 | AI10 | 2026-11-26 | Huynh Phat Tai        | Gemini (4 Hydrogen) | Generating code           | Fix my TransactionManager file and help me handle the edit function when I cannot copy BST_DATE | To help handle the problem when BST_DATE cannot copy and to check whether TransactionManager.h and TransactionManager.cpp still contain any bugs and verify that they are fully synchronized and consistent with the rest of the codebase | TransactionManager.h and TransactionManager.cpp                                                      |
 | AI11 | 2026-11-26 | Pham Nguyen Gia Bao   | Gemini (Auto)       | Code review and debugging |
-Check my source code and fix some bugs from team's feedback                                     |To fix some bugs after updates of my team                                                          
-                                                              | wallet_session.cpp    
-                                                                                  |
+Check my source code and fix some bugs from team's feedback                                     |To fix some bugs after updates of my team                                                                                                                                       | wallet_session.cpp                                                      |
 | AI12 | 2026-11-28 | Pham Nguyen Gia Bao   | Gemini (Auto)       | Generating code           |
 Help me handle the account of user in binary file                                               |
-To prevent lacking of account data whenever reset or turn off the program                          
-                                                              | wallet_session.cpp                 |
+To prevent lacking of account data whenever reset or turn off the program                                                                                                                                    | wallet_session.cpp                                                      |
