@@ -191,6 +191,17 @@ std::string promptOptionalText(const std::string& label){
     return input;
 }
 
+bool promptRequiredText(const std::string& label, std::string& outValue){
+    while (true){
+        std::cout << "Enter " << label << ": ";
+        if (!std::getline(std::cin, outValue)) return false;
+        if (!outValue.empty()){
+            return true;
+        }
+        std::cout << label << " cannot be empty. Try again." << "\n\n";
+    }
+}
+
 //UI function
 std::string promptWalletSession(){
     ensureAccountsLoaded();
@@ -354,16 +365,17 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
         std::cout << "4. History view" << "\n";
         std::cout << "5. Get range stats" << "\n";
         std::cout << "6. Recurring transaction management" << "\n";
-        std::cout << "7. Switch wallet" << "\n";
-        std::cout << "8. EXIT" << "\n\n";
-        std::cout << "Select option (1-8): ";
-        while (!(std::cin >> option) || option < 1 || option > 8){
+        std::cout << "7. Source & category management" << "\n";
+        std::cout << "8. Switch wallet" << "\n";
+        std::cout << "9. EXIT" << "\n\n";
+        std::cout << "Select option (1-9): ";
+        while (!(std::cin >> option) || option < 1 || option > 9){
             if (std::cin.eof() || std::cin.bad()){
                 return false;
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid option. Please enter 1 to 8: ";
+            std::cout << "Invalid option. Please enter 1 to 9: ";
         }
         std::cin.ignore(10000, '\n');
         if (option == 1){
@@ -385,6 +397,9 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptRecurringTransactions(recurring, walletName);
         }
         else if (option == 7){
+            promptSourceCategoryManagement(walletName);
+        }
+        else if (option == 8){
             std::cout << "\n" << "Returning to wallet session." << "\n";
             return true;
         }
@@ -414,7 +429,11 @@ void promptDeposit(const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
-    std::string sourceName = promptOptionalText("source");
+    std::string sourceName;
+    if (!promptRequiredText("source", sourceName)){
+        std::cout << "\n" << "Deposit cancelled. Returning to wallet menu." << "\n";
+        return;
+    }
     std::string description = promptOptionalText("description");
     bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
     if (ok){
@@ -437,7 +456,11 @@ void promptWithdraw(const std::string& walletName){
     }
     std::cin.ignore(10000, '\n');
     std::tuple<int, int, int> date = DATE::getCurrentDate();
-    std::string categoryName = promptOptionalText("category");
+    std::string categoryName;
+    if (!promptRequiredText("category", categoryName)){
+        std::cout << "\n" << "Withdraw cancelled. Returning to wallet menu." << "\n";
+        return;
+    }
     std::string description = promptOptionalText("description");
     bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
     if (ok){
@@ -683,6 +706,48 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             if (deleted){
                 std::cout << "\n" << "Deleting recurring transaction successfully." << "\n";
             }
+        }
+    }
+}
+
+void promptSourceCategoryManagement(const std::string& walletName){
+    while (true){
+        int option = 0;
+        std::cout << "\n" << "SOURCE & CATEGORY MANAGEMENT" << "\n";
+        std::cout << "Wallet [" << walletName << "]" << "\n";
+        std::cout << "1. Delete income source" << "\n";
+        std::cout << "2. Delete expense category" << "\n";
+        std::cout << "3. Back to wallet menu" << "\n";
+        std::cout << "Select option (1-3): ";
+        while (!(std::cin >> option) || option < 1 || option > 3){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid option. Please enter 1 to 3: ";
+        }
+        std::cin.ignore(10000, '\n');
+
+        if (option == 3){
+            std::cout << "\n" << "Returning to wallet menu." << "\n";
+            return;
+        }
+
+        bool isSource = (option == 1);
+        std::string targetName;
+        std::cout << "\n" << (isSource ? "DELETE INCOME SOURCE" : "DELETE EXPENSE CATEGORY") << "\n";
+        if (!promptRequiredText(isSource ? "source name to delete" : "category name to delete", targetName)){
+            std::cout << "\n" << "Action cancelled. Returning to source & category menu." << "\n";
+            continue;
+        }
+
+        bool ok = isSource ? manager.DeleteIncomeSource(targetName) : manager.DeleteExpenseCategory(targetName);
+        if (ok){
+            std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " deleted successfully." << "\n";
+        }
+        else{
+            std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " not found or cannot be deleted." << "\n";
         }
     }
 }
