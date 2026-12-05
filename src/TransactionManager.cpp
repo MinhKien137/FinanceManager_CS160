@@ -138,13 +138,18 @@ long long TransactionManager::getTotalFlow(const tp &startDate, const tp &endDat
     return allTransactionTree.GetRange(startDate, endDate, 1) - allTransactionTree.GetRange(startDate, endDate, 0);
 }
 
-long long TransactionManager::getTotalBalanceAllWallets() {
+long long TransactionManager::getTotalBalanceWallets(const std::string &WalletName) {
     DEQUE<Object> List;
     walletsTree.GetAll(List);
     long long total = 0;
     DEQUE<Object>::NodePtr node = List.GetHead();
+    std::tuple <int, int, int> CurrenKey = hasher.Hash(WalletName);
+    bool ALL = (WalletName == "ALL");
+
     while(node != nullptr) {
-        total += node->Val.money;
+        if (ALL || node->Val.key == CurrenKey) {
+            total += node->Val.money;
+        }
         node = List.GetNextNode(node);
     }
     return total;

@@ -1,11 +1,12 @@
-#include "../include/wallet_session.h"
-#include "../include/deque.h"
-#include "../include/data.h"
-#include "../include/date.h"
 #include <iostream>
 #include <fstream>
 #include <limits>
 #include <ctime>
+
+#include "../include/wallet_session.h"
+#include "../include/deque.h"
+#include "../include/data.h"
+#include "../include/date.h"
 
 #ifdef _WIN32
 #include <direct.h>
@@ -17,10 +18,12 @@
 const char* ACCOUNT_FILE_PATH = "data/account.bin";
 const char* WALLET_FILE_PATH = "data/wallet.bin";
 const char* TX_FILE_PATH = "data/tx.bin";
+const int UI_WIDTH = 62;
 DEQUE<ACCOUNT> accountDeque;
 bool accountsLoaded = false;
 bool walletsLoaded = false;
 bool txLoaded = false;
+bool bannerShown = false;
 
 void ensureDataDirectoryExists(){
 #ifdef _WIN32
@@ -207,14 +210,21 @@ std::string promptWalletSession(){
     ensureAccountsLoaded();
     ensureWalletsLoaded();
     ensureTransactionsLoaded();
+    if (!bannerShown) {
+        printWelcomeBanner();
+        printDashboard();
+        bannerShown = true;
+    }
+
     while (true){
         int option;
         std::cout << "\n" << "WALLET SESSION" << "\n";
         std::cout << "1. Sign up (Create a new wallet)" << "\n";
         std::cout << "2. Log in (Use an existing wallet)" << "\n";
-        std::cout << "3. Exit" << "\n";
-        std::cout << "Select option (1-3): ";
-        while (!(std::cin >> option) || option < 1 || option > 3){
+        std::cout << "3. Overall statistics (all wallets)" << "\n";
+        std::cout << "4. Exit" << "\n";
+        std::cout << "Select option (1-4): ";
+        while (!(std::cin >> option) || option < 1 || option > 4){
             if (std::cin.eof() || std::cin.bad()){
                 return "";
             }
@@ -224,7 +234,11 @@ std::string promptWalletSession(){
         }
         std::cin.ignore(10000, '\n');
         if (option == 3){
-            return"";
+            promptAllWalletsStats();
+            continue;
+        }
+        if (option == 4){
+            return "";
         }
         std::string walletName;
         if (option == 1){
@@ -366,10 +380,11 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
         std::cout << "5. Get range stats" << "\n";
         std::cout << "6. Recurring transaction management" << "\n";
         std::cout << "7. Source & category management" << "\n";
-        std::cout << "8. Switch wallet" << "\n";
-        std::cout << "9. EXIT" << "\n\n";
-        std::cout << "Select option (1-9): ";
-        while (!(std::cin >> option) || option < 1 || option > 9){
+        std::cout << "8. Wallet settings (edit / delete)" << "\n";
+        std::cout << "9. Back to wallet menu" << "\n";
+        std::cout << "10. EXIT" << "\n\n";
+        std::cout << "Select option (1-10): ";
+        while (!(std::cin >> option) || option < 1 || option > 10){
             if (std::cin.eof() || std::cin.bad()){
                 return false;
             }
@@ -400,6 +415,11 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptSourceCategoryManagement(walletName);
         }
         else if (option == 8){
+            if (promptWalletSettings(recurring, walletName) == 1){
+                return true;
+            }
+        }
+        else if (option == 9){
             std::cout << "\n" << "Returning to wallet session." << "\n";
             return true;
         }
@@ -510,13 +530,9 @@ void promptHistoryView(const std::string& walletName){
     manager.displayHistory(walletName, startDate, endDate);
 }
 
-void promptRangeStats(const std::string& walletName){
+void promptDateRange(std::tuple <int, int, int> &startDate, std::tuple <int, int, int> &endDate) {
     int sYear{}, sMonth{}, sDay{};
     int eYear{}, eMonth{}, eDay{};
-    std::tuple<int, int, int> startDate;
-    std::tuple<int, int, int> endDate;
-    std::cout << "\n" << "GET RANGE STATS" << "\n";
-    std::cout << "Wallet [" << walletName << "]" << "\n";
     while (true){
         std::cout << "Enter start date (YYYY MM DD): ";
         while (!(std::cin >> sYear >> sMonth >> sDay) || sYear < 1 || sYear > 16383 || sMonth < 1 || sMonth > 12 || sDay < 1 || sDay > DATE::NumDay(sMonth, sYear)){
@@ -531,8 +547,8 @@ void promptRangeStats(const std::string& walletName){
         std::cout << "Enter end date (YYYY MM DD): ";
         while (!(std::cin >> eYear >> eMonth >> eDay) || eYear < 1 || eYear > 16383 || eMonth < 1 || eMonth > 12 || eDay < 1 || eDay > DATE::NumDay(eMonth, eYear)){
             if (std::cin.eof() || std::cin.bad()){
-        return;
-    }
+                return;
+            }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
             std::cout << "Invalid end date. Enter end date again (YYYY MM DD): ";
@@ -545,7 +561,16 @@ void promptRangeStats(const std::string& walletName){
         }
         std::cout << "Start date cannot be after end date. Please enter the range again." << "\n\n";
     }
-    std::cout << "\n" << "Range: " << sYear << "/" << sMonth << "/" << sDay << " to " << eYear << "/" << eMonth << "/" << eDay << "\n";
+}
+
+void promptRangeStats(const std::string& walletName){
+    std::tuple<int, int, int> startDate;
+    std::tuple<int, int, int> endDate;
+    promptDateRange(startDate, endDate);
+
+    std::cout << "\n" << "GET RANGE STATS" << "\n";
+    std::cout << "Wallet [" << walletName << "]" << "\n";
+    std::cout << "\n" << "Range: " << DATE::dateStr(startDate) << " to " << DATE::dateStr(endDate) << "\n";
     std::cout << "Total Income: " << manager.getTransactionByWallet(walletName, startDate, endDate, true) << "\n";
     std::cout << "Total Expense: " << manager.getTransactionByWallet(walletName, startDate, endDate, false) << "\n";
     std::cout << "Net Balance Change: " << manager.getNetBalanceByWallet(walletName, startDate, endDate) << "\n\n";
@@ -736,6 +761,304 @@ void promptSourceCategoryManagement(const std::string& walletName){
         }
         else{
             std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " not found or cannot be deleted." << "\n";
+        }
+    }
+}
+
+std::string moneyStr(long long v){
+    bool neg = v < 0;
+    std::string digits = std::to_string(neg ? -v : v);   // v is never LLONG_MIN in this app
+    std::string out;
+    int count = 0;
+    for (int i = (int)digits.size() - 1; i >= 0; i--){
+        out.insert(out.begin(), digits[i]);
+        if (++count % 3 == 0 && i != 0) out.insert(out.begin(), ',');
+    }
+    return neg ? "-" + out : out;
+}
+
+std::string fitText(const std::string& s, size_t width){
+    if (s.size() <= width) return s + std::string(width - s.size(), ' ');
+    return s.substr(0, width - 3) + "...";
+}
+
+void printCentered(const std::string& text){
+    int pad = UI_WIDTH - (int)text.size();
+    if (pad < 0) pad = 0;
+    int left = pad / 2;
+    std::cout << "|" << std::string(left, ' ') << text << std::string(pad - left, ' ') << "|\n";
+}
+
+void printRow(const std::string& label, const std::string& value){
+    size_t room = UI_WIDTH - 4 - value.size();           // 2 spaces on each side
+    std::cout << "|  " << fitText(label, room) << value << "  |\n";
+}
+
+void printWelcomeBanner(){
+    std::string bar(UI_WIDTH, '=');
+    std::cout << "\n+" << bar << "+\n";
+    printCentered("");
+    printCentered("P E R S O N A L   F I N A N C E   M A N A G E R");
+    printCentered("");
+    printCentered("*  Welcome!  Track every coin, plan every goal.  *");
+    printCentered("");
+    std::cout << "+" << bar << "+\n";
+}
+
+void printDashboard(){
+    std::string line(UI_WIDTH, '-');
+    DEQUE<Object> wallets;
+    walletsTree.GetAll(wallets);
+
+    std::cout << "\n+" << line << "+\n";
+    printCentered("D A S H B O A R D");
+    std::cout << "+" << line << "+\n";
+    printRow("TOTAL BALANCE (all wallets)", moneyStr(manager.getTotalBalanceWallets("ALL")));
+    std::cout << "+" << line << "+\n";
+    printRow("WALLET BALANCES", "");
+    DEQUE<Object>::NodePtr node = wallets.GetHead();
+    if (node == nullptr){
+        printRow("   (no wallet yet - choose 1 to create your first one)", "");
+    }
+    while (node != nullptr){
+        printRow("   - " + node->Val.name, moneyStr(manager.getTotalBalanceWallets(node->Val.name)));
+        node = wallets.GetNextNode(node);
+    }
+    std::cout << "+" << line << "+\n";
+}
+
+void promptAllWalletsStats(){
+    std::tuple<int, int, int> startDate, endDate;
+    std::cout << "\nOVERALL STATISTICS (ALL WALLETS)\n";
+    promptDateRange(startDate, endDate);
+    std::cout << "\nRange: " << DATE::dateStr(startDate) << " to " << DATE::dateStr(endDate) << "\n";
+    std::cout << "Total Income : " << moneyStr(manager.getTotalIncome(startDate, endDate)) << "\n";
+    std::cout << "Total Expense: " << moneyStr(manager.getTotalExpense(startDate, endDate)) << "\n";
+    std::cout << "Net Flow     : " << moneyStr(manager.getTotalFlow(startDate, endDate)) << "\n";
+}
+
+bool rewriteWalletRecords(const char* path, const std::string& oldName, const std::string& newName,
+                          const std::string* newDescription, bool isWalletFile){
+    std::ifstream inFile(path, std::ios::binary);
+    if (!inFile.is_open()){
+        return true;
+    }
+    DEQUE<Object> kept;
+    bool changed = false;
+    while (inFile.peek() != std::ifstream::traits_type::eof()){
+        Object obj;
+        READ::ReadObject(obj, inFile);
+        if (!inFile){
+            inFile.close();
+            return false;
+        }
+        if (obj.walletId == oldName){
+            changed = true;
+            if (newName.empty()){
+                continue;
+            }
+            obj.walletId = newName;
+            if (isWalletFile){
+                obj.name = newName;
+                obj.key = hasher.Hash(newName);
+                if (newDescription != nullptr) obj.description = *newDescription;
+            }
+        }
+        kept.PushBack(obj);
+    }
+    inFile.close();
+    if (!changed){
+        return true;
+    }
+    std::ofstream outFile(path, std::ios::binary | std::ios::trunc);
+    if (!outFile.is_open()){
+        return false;
+    }
+    DEQUE<Object>::NodePtr cur = kept.GetHead();
+    while (cur != nullptr){
+        WRITE::WriteObject(cur->Val, outFile);
+        cur = kept.GetNextNode(cur);
+    }
+    outFile.flush();
+    return (bool)outFile;
+}
+
+bool saveAllAccounts(){
+    ensureDataDirectoryExists();
+    std::ofstream outFile(ACCOUNT_FILE_PATH, std::ios::binary | std::ios::trunc);
+    if (!outFile.is_open()){
+        return false;
+    }
+    DEQUE<ACCOUNT>::NodePtr cur = accountDeque.GetHead();
+    while (cur != nullptr){
+        WRITE::WriteAccount(cur->Val, outFile);
+        cur = accountDeque.GetNextNode(cur);
+    }
+    outFile.flush();
+    return (bool)outFile;
+}
+
+bool removeAccountByName(const std::string& name){
+    DEQUE<ACCOUNT>::NodePtr cur = accountDeque.GetHead();
+    while (cur != nullptr){
+        if (cur->Val.name == name){
+            accountDeque.deleteNode(cur);
+            return saveAllAccounts();
+        }
+        cur = accountDeque.GetNextNode(cur);
+    }
+    return true;
+}
+
+int promptWalletSettings(recurringTransactionManager& recurring, const std::string& walletName){
+    while (true){
+        int option{};
+        std::cout << "\n" << "WALLET SETTINGS [" << walletName << "]" << "\n";
+        std::cout << "1. Edit wallet (name / description)" << "\n";
+        std::cout << "2. Change password" << "\n";
+        std::cout << "3. Delete wallet" << "\n";
+        std::cout << "4. Back to wallet menu" << "\n\n";
+        std::cout << "Select option (1-4): ";
+        while (!(std::cin >> option) || option < 1 || option > 4){
+            if (std::cin.eof() || std::cin.bad()){
+                return 0;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid option. Please enter 1 to 4: ";
+        }
+        std::cin.ignore(10000, '\n');
+
+        if (option == 4){
+            return 0;
+        }
+
+        if (option == 1){
+            std::string newName, newDescription;
+            std::cout << "\n" << "EDIT WALLET" << "\n";
+            std::cout << "Enter new wallet name (press Enter to keep [" << walletName << "]): ";
+            if (!std::getline(std::cin, newName)) return 0;
+            std::cout << "Enter new description (press Enter to keep the current one): ";
+            if (!std::getline(std::cin, newDescription)) return 0;
+            if (newDescription.empty()){
+                newDescription = walletsTree.get(hasher.Hash(walletName)).description;
+            }
+            bool renaming = (!newName.empty() && newName != walletName);
+            if (renaming && (newName == "cancel" || findAccountInDeque(newName) != nullptr)){
+                std::cout << "\n" << "Wallet name [" << newName << "] is not available." << "\n";
+                continue;
+            }
+            std::string finalName = renaming ? newName : walletName;
+            int code = manager.EditWallet(walletName, finalName, newDescription);
+            if (code != 0 && code != 3){
+                std::cout << "\n" << "Failed to edit wallet (error code " << code << ")." << "\n";
+                continue;
+            }
+            bool saved = rewriteWalletRecords(WALLET_FILE_PATH, walletName, finalName, &newDescription, true);
+            if (renaming){
+                saved = rewriteWalletRecords(TX_FILE_PATH, walletName, finalName, nullptr, false) && saved;
+                ACCOUNT* acc = findAccountInDeque(walletName);
+                if (acc != nullptr){
+                    acc->name = finalName;
+                    saved = saveAllAccounts() && saved;
+                }
+                recurring.renameWalletInRules(walletName, finalName);
+            }
+            if (!saved){
+                std::cout << "\n" << "Warning: the change could not be fully saved to disk." << "\n";
+            }
+            if (renaming){
+                std::cout << "\n" << "Wallet renamed to [" << finalName << "]. Please log in again." << "\n";
+                return 1;
+            }
+            std::cout << "\n" << "Wallet description updated." << "\n";
+        }
+        else if (option == 2){
+            ACCOUNT* acc = findAccountInDeque(walletName);
+            if (acc == nullptr){
+                std::cout << "\n" << "Account data not found." << "\n";
+                continue;
+            }
+            std::cout << "\n" << "CHANGE PASSWORD" << "\n";
+            const int maxAttempts = 3;
+            bool verified = false;
+            for (int attempt = 1; attempt <= maxAttempts; attempt++){
+                std::string currentPassword;
+                std::cout << "Enter current password (press Enter to cancel): ";
+                if (!std::getline(std::cin, currentPassword)) return 0;
+                if (currentPassword.empty()) break;
+                if (currentPassword == acc->password){
+                    verified = true;
+                    break;
+                }
+                std::cout << "Incorrect password";
+                if (attempt < maxAttempts){
+                    std::cout << " (" << maxAttempts - attempt << " attempt(s) left)";
+                }
+                std::cout << "." << "\n";
+            }
+            if (!verified){
+                std::cout << "\n" << "Password not changed." << "\n";
+                continue;
+            }
+            std::string newPassword;
+            bool cancelled = false;
+            while (true){
+                std::string confirmPassword;
+                std::cout << "Enter new password (press Enter to cancel): ";
+                if (!std::getline(std::cin, newPassword)) return 0;
+                if (newPassword.empty()){
+                    cancelled = true;
+                    break;
+                }
+                if (newPassword == acc->password){
+                    std::cout << "The new password must be different from the current one." << "\n\n";
+                    continue;
+                }
+                std::cout << "Confirm new password: ";
+                if (!std::getline(std::cin, confirmPassword)) return 0;
+                if (confirmPassword != newPassword){
+                    std::cout << "Passwords do not match. Try again." << "\n\n";
+                    continue;
+                }
+                break;
+            }
+            if (cancelled){
+                std::cout << "\n" << "Password not changed." << "\n";
+                continue;
+            }
+            std::string oldPassword = acc->password;
+            acc->password = newPassword;
+            if (!saveAllAccounts()){
+                acc->password = oldPassword;       // keep memory and file consistent
+                std::cout << "\n" << "Failed to save the new password. Password not changed." << "\n";
+                continue;
+            }
+            std::cout << "\n" << "Password changed successfully." << "\n";
+        }
+        else{
+            std::string confirm;
+            std::cout << "\n" << "DELETE WALLET" << "\n";
+            std::cout << "This permanently deletes wallet [" << walletName << "], all of its transactions and its recurring rules." << "\n";
+            std::cout << "Type the wallet name to confirm (press Enter to cancel): ";
+            if (!std::getline(std::cin, confirm)) return 0;
+            if (confirm != walletName){
+                std::cout << "\n" << "Deletion cancelled." << "\n";
+                continue;
+            }
+            if (!manager.DeleteWallet(walletName)){
+                std::cout << "\n" << "Failed to delete wallet [" << walletName << "]." << "\n";
+                continue;
+            }
+            bool saved = removeWalletFromFile(walletName);
+            saved = rewriteWalletRecords(TX_FILE_PATH, walletName, "", nullptr, false) && saved;
+            saved = removeAccountByName(walletName) && saved;
+            recurring.removeWalletRules(walletName);
+            if (!saved){
+                std::cout << "\n" << "Warning: the change could not be fully saved to disk." << "\n";
+            }
+            std::cout << "\n" << "Wallet [" << walletName << "] deleted." << "\n";
+            return 1;
         }
     }
 }

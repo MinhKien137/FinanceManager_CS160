@@ -262,3 +262,33 @@ void recurringTransactionManager::loadRecurringRules() {
         else if (ruleType == 2) recurringExpenseTransaction.PushBack(record);
     }
 }
+
+void recurringTransactionManager::renameWalletInRules(const std::string &oldWalletName, const std::string &newWalletName) {
+    RecurringDeque::NodePtr node = recurringIncomeTransaction.GetHead();
+    while (node) {
+        if (node->Val.walletName == oldWalletName) node->Val.walletName = newWalletName;
+        node = recurringIncomeTransaction.GetNextNode(node);
+    }
+    node = recurringExpenseTransaction.GetHead();
+    while (node) {
+        if (node->Val.walletName == oldWalletName) node->Val.walletName = newWalletName;
+        node = recurringExpenseTransaction.GetNextNode(node);
+    }
+    saveRecurringRules();
+}
+
+void recurringTransactionManager::removeWalletRules(const std::string &walletName) {
+    RecurringDeque::NodePtr node = recurringIncomeTransaction.GetHead();
+    while (node) {
+        RecurringDeque::NodePtr next = recurringIncomeTransaction.GetNextNode(node);
+        if (node->Val.walletName == walletName) recurringIncomeTransaction.deleteNode(node);
+        node = next;
+    }
+    node = recurringExpenseTransaction.GetHead();
+    while (node) {
+        RecurringDeque::NodePtr next = recurringExpenseTransaction.GetNextNode(node);
+        if (node->Val.walletName == walletName) recurringExpenseTransaction.deleteNode(node);
+        node = next;
+    }
+    saveRecurringRules();
+}

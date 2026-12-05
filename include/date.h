@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <tuple>
 #include <ctime>
 
@@ -22,4 +23,6 @@ namespace DATE {
     std::tuple <int, int, int> AddMonths(const std::tuple <int, int, int> &base, int k, int originDay);
 
     int compareDate(const std::tuple <int, int, int> &date1,const std::tuple <int, int, int> &date2);
+
+    std::string dateStr(const std::tuple<int, int, int>& d);
 }
