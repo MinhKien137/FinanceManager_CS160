@@ -79,4 +79,7 @@ public:
 
     void saveRecurringRules();
     void loadRecurringRules();
+
+    void renameWalletInRules(const std::string &oldWalletName, const std::string &newWalletName);
+    void removeWalletRules(const std::string &walletName);
 };

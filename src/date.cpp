@@ -99,3 +99,7 @@ int DATE::compareDate(const std::tuple <int, int, int> &date1,const std::tuple <
     }
     return 0;
 }
+
+std::string DATE::dateStr(const std::tuple<int, int, int>& d) {
+    return std::to_string(std::get<0>(d)) + "/" + std::to_string(std::get<1>(d)) + "/" + std::to_string(std::get<2>(d));
+}
