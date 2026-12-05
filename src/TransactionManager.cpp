@@ -16,6 +16,7 @@ std::string format(const std::string &str, size_t maxLen){
     return str;
 
 }
+
 std::string formatDate(const tp &date) {
     std::ostringstream oss;
     oss << std::setw(4) << std::setfill('0') << std::get<0>(date) << "-"
@@ -435,6 +436,37 @@ int TransactionManager::getIncomeCount() const {
 
 int TransactionManager::getExpenseCount() const {
     return expenseCount;
+}
+
+void TransactionManager::DisplayAnnualOverview(const ARRAY<int> &years) {
+    int n = years.Size();
+    if(n == 0) {
+        std::cout << "No years provided for overview." << std::endl;
+        return;
+    }
+    std::cout << "ANNUAL OVERVIEW\n";
+    std::cout << "Year | Total Income | Total Expense | Net Flow\n";
+    std::cout << "---------------------------------------------\n";
+    for(int i = 0; i < n; ++i) {
+        tp startDate = std::make_tuple(years[i], 1, 1);
+        tp endDate = std::make_tuple(years[i], 12, 31);
+        long long totalIncome = getTotalIncome(startDate, endDate);
+        long long totalExpense = getTotalExpense(startDate, endDate);
+        long long netFlow = totalIncome - totalExpense;
+        std::cout << years[i] << " | " << std::showpos << totalIncome << std::noshowpos
+                  << " | " << std::showpos << totalExpense << std::noshowpos
+                  << " | " << std::showpos << netFlow << std::noshowpos << "\n";
+    }
+}
+
+void TransactionManager::DisplayAnnualIncomeBreakdown(const ARRAY<int> &years) {
+    int n = years.Size();
+    if(n == 0) {
+        std::cout << "No years provided for income breakdown." << std::endl;
+        return;
+    }
+
+    
 }
 
 

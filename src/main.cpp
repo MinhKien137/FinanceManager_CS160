@@ -11,6 +11,7 @@
 #include "../include/hash.h"
 #include "../include/data.h"
 #include "../include/bst.h"
+#include "../include/array.h"
 
 BST_KEY walletsTree, incomeTree, expenseTree;
 BST_DATE allTransactionTree;

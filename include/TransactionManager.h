@@ -7,6 +7,7 @@
 #include "deque.h"
 #include "hash.h"
 #include "bst.h"
+#include "array.h"
 
 class recurringTransactionManager;
 
@@ -59,6 +60,9 @@ public:
 
     int getIncomeCount() const;
     int getExpenseCount() const;
+
+    void DisplayAnnualOverview(const ARRAY<int> &years);
+    void DisplayAnnualIncomeBreakdown(const ARRAY<int> &years);
 };
 
 extern TransactionManager manager;
