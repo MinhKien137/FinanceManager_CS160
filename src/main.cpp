@@ -44,3 +44,6 @@ int main() {
     }
     return 0;
 }
+/* Co cach nao de UI tu clear khi chuyen sang 1 tinh nang moi khong?
+   Khi nhap mat khau thi lam the nao de hien thi dau * thay vi hien thi ky tu thuc su?
+*/

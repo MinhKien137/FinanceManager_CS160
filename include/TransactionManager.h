@@ -63,6 +63,7 @@ public:
 
     void DisplayAnnualOverview(const ARRAY<int> &years);
     void DisplayAnnualIncomeBreakdown(const ARRAY<int> &years);
+    void DisplayAnnualExpenseBreakdown(const ARRAY<int> &years);
 };
 
 extern TransactionManager manager;

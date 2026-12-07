@@ -1,6 +1,6 @@
 #pragma once
 
-#include <object.>
+#include <object.h>
 
 
 template <typename T> class ARRAY{
@@ -38,4 +38,6 @@ public:
    
     void Insert(int index, const T &val);
     void Erase(int index);
-}
+};
+
+#include "../src/array.tpp"

@@ -1,5 +1,7 @@
 #include "../include/array.h"
 
+#include <stdexcept>
+
 template <typename T> 
 ARRAY<T>::ARRAY() : arr(nullptr), size(0), capacity(0) {}
 
