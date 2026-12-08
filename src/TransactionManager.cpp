@@ -16,6 +16,7 @@ std::string format(const std::string &str, size_t maxLen){
     return str;
 
 }
+
 std::string formatDate(const tp &date) {
     std::ostringstream oss;
     oss << std::setw(4) << std::setfill('0') << std::get<0>(date) << "-"
@@ -440,6 +441,131 @@ int TransactionManager::getIncomeCount() const {
 
 int TransactionManager::getExpenseCount() const {
     return expenseCount;
+}
+
+void TransactionManager::DisplayAnnualOverview(const ARRAY<int> &years) {
+    int n = years.Size();
+    if(n <= 0) {
+        std::cout << "No years provided for overview." << std::endl;
+        return;
+    }
+    std::cout << "ANNUAL OVERVIEW\n";
+    std::cout << "Year | Total Income | Total Expense | Net Flow\n";
+    std::cout << "---------------------------------------------\n";
+    for(int i = 0; i < n; ++i) {
+        tp startDate = std::make_tuple(years[i], 1, 1);
+        tp endDate = std::make_tuple(years[i], 12, 31);
+        long long totalIncome = getTotalIncome(startDate, endDate);
+        long long totalExpense = getTotalExpense(startDate, endDate);
+        long long netFlow = totalIncome - totalExpense;
+        std::cout << years[i] << " | " << std::showpos << totalIncome << std::noshowpos
+                  << " | " << std::showpos << totalExpense << std::noshowpos
+                  << " | " << std::showpos << netFlow << std::noshowpos << "\n";
+    }
+}
+
+void TransactionManager::DisplayAnnualIncomeBreakdown(const ARRAY<int> &years) {
+    int n = years.Size();
+    if(n <= 0) {
+        std::cout << "No years provided for income breakdown." << std::endl;
+        return;
+    }
+
+    std::cout << "ANNUAL INCOME BREAKDOWN\n";
+
+    DEQUE<Object> List;
+    incomeTree.GetAll(List);
+
+    if(List.IsEmpty()) {
+        std::cout << "No income sources available for breakdown." << std::endl;
+        return;
+    }
+
+    std::cout << std::left << std::setw(25) << "Income Source" << std::right << std::setw(20) << "Total Income" << "\n";
+    std::cout << "---------------------------------------------\n";
+    
+    long long incomeTotal = 0;
+    int cnt = 0;
+
+    DEQUE<Object>::NodePtr node = List.GetHead();
+
+    while(node != nullptr){
+        Object obj = node->Val;
+        long long total = 0;
+
+        for(int i=0; i<n; ++i){
+            tp startDate = std::make_tuple(years[i], 1, 1);
+            tp endDate = std::make_tuple(years[i], 12, 31);
+            total += incomeTree.GetRange(obj.key, startDate, endDate, 1);
+        }
+
+        if(total > 0){
+            std::cout << std::left << std::setw(25) << format(obj.name, 25) << std::right << std::setw(20) << std::showpos << total << std::noshowpos << "\n";
+            incomeTotal += total;
+            cnt++;
+        }
+
+        node = List.GetNextNode(node);
+    }
+
+    std::cout << "---------------------------------------------\n";
+    std::cout << std::left << std::setw(25) << "Total" << std::right << std::setw(20) << std::showpos << incomeTotal << std::noshowpos << "\n";
+
+    if(cnt ==  0){
+        std::cout << "No income records found in selected years." << std::endl;
+    }
+}
+
+void TransactionManager::DisplayAnnualExpenseBreakdown(const ARRAY<int> &years) {
+    int n = years.Size();
+    if(n <= 0) {
+        std::cout << "No years provided for expense breakdown." << std::endl;
+        return;
+    }
+
+    std::cout << "ANNUAL EXPENSE BREAKDOWN\n";
+
+    DEQUE<Object> List;
+    expenseTree.GetAll(List);
+
+    if(List.IsEmpty()) {
+        std::cout << "No expense categories available for breakdown." << std::endl;
+        return;
+    }
+
+    std::cout << std::left << std::setw(25) << "Expense Category" << std::right << std::setw(20) << "Total Expense" << "\n";
+    std::cout << "---------------------------------------------\n";
+    
+    long long expenseTotal = 0;
+    int cnt = 0;
+
+    DEQUE<Object>::NodePtr node = List.GetHead();
+
+    while(node != nullptr){
+        Object obj = node->Val;
+        long long total = 0;
+
+        for(int i=0; i<n; ++i){
+            tp startDate = std::make_tuple(years[i], 1, 1);
+            tp endDate = std::make_tuple(years[i], 12, 31);
+            total += expenseTree.GetRange(obj.key, startDate, endDate, 0);
+        }
+
+        if(total > 0){
+            std::cout << std::left << std::setw(25) << format(obj.name, 25) << std::right << std::setw(20) << std::showpos << total << std::noshowpos << "\n";
+            expenseTotal += total;
+            cnt++;
+        }
+
+        node = List.GetNextNode(node);
+    }
+
+    std::cout << "---------------------------------------------\n";
+    std::cout << std::left << std::setw(25) << "Total" << std::right << std::setw(20) << std::showpos << expenseTotal << std::noshowpos << "\n";
+
+    if(cnt ==  0){
+        std::cout << "No expense records found in selected years." << std::endl;
+    }
 }
 
 
