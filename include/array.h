@@ -2,7 +2,6 @@
 
 #include <object.h>
 
-
 template <typename T> class ARRAY{
 private:
     T *arr;

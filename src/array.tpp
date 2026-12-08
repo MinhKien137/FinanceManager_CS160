@@ -24,7 +24,7 @@ ARRAY<T>::ARRAY(const ARRAY<T> &other) : size(other.size), capacity(other.capaci
 
 template <typename T> 
 ARRAY<T>& ARRAY<T>::operator=(const ARRAY<T> &other) {
-    if (this != &other) {
+    if (this == &other) {
         return *this;
     }
     

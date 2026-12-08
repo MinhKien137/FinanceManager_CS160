@@ -1,14 +1,18 @@
 #pragma once
 
+#include <sstream>
 #include <string>
 #include <tuple>
+#include <cctype>
 
-#include "../include/TransactionManager.h"
 #include "../include/recurringTransactionManager.h"
+#include "../include/TransactionManager.h"
 
 struct ACCOUNT {
     std::string name, password;
 };
+
+void ClearScreen();
 
 //Extra function
 std::string promptOptionalText(const std::string& label);
@@ -63,3 +67,7 @@ bool saveAllAccounts();
 bool removeAccountByName(const std::string& name);
 
 int promptWalletSettings(recurringTransactionManager& recurring, const std::string& walletName);
+
+bool promptYears(ARRAY<int>& years);
+
+void promptOverallStatistics();

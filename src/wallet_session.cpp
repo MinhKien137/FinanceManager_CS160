@@ -23,7 +23,7 @@ DEQUE<ACCOUNT> accountDeque;
 bool accountsLoaded = false;
 bool walletsLoaded = false;
 bool txLoaded = false;
-bool bannerShown = false;
+bool FIRST = false;
 
 void ensureDataDirectoryExists(){
 #ifdef _WIN32
@@ -31,6 +31,11 @@ void ensureDataDirectoryExists(){
 #else
     mkdir("data", 0755);
 #endif
+}
+
+void ClearScreen() {
+    std::cout << "\033[2J\033[H\n\n";
+    std::cout.flush();
 }
 
 void ensureAccountsLoaded(){
@@ -210,13 +215,18 @@ std::string promptWalletSession(){
     ensureAccountsLoaded();
     ensureWalletsLoaded();
     ensureTransactionsLoaded();
-    if (!bannerShown) {
+    if (!FIRST) {
         printWelcomeBanner();
         printDashboard();
-        bannerShown = true;
     }
 
     while (true){
+        if (!FIRST) {
+            FIRST = true;
+        } else {
+            ClearScreen();
+        }
+
         int option;
         std::cout << "\n" << "WALLET SESSION" << "\n";
         std::cout << "1. Sign up (Create a new wallet)" << "\n";
@@ -234,10 +244,11 @@ std::string promptWalletSession(){
         }
         std::cin.ignore(10000, '\n');
         if (option == 3){
-            promptAllWalletsStats();
+            promptOverallStatistics();
             continue;
         }
         if (option == 4){
+            ClearScreen();
             return "";
         }
         std::string walletName;
@@ -370,6 +381,7 @@ std::string promptWalletSession(){
 }
 
 bool promptWalletMenu(recurringTransactionManager& recurring, const std::string& walletName){
+    ClearScreen();
     while (true){
         int option{};
         std::cout << "\n" << "WALLET MENU [" << walletName << "]" << "\n";
@@ -382,7 +394,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
         std::cout << "7. Source & category management" << "\n";
         std::cout << "8. Wallet settings (edit / delete)" << "\n";
         std::cout << "9. Back to wallet menu" << "\n";
-        std::cout << "10. EXIT" << "\n\n";
+        std::cout << "10. Exit" << "\n\n";
         std::cout << "Select option (1-10): ";
         while (!(std::cin >> option) || option < 1 || option > 10){
             if (std::cin.eof() || std::cin.bad()){
@@ -424,6 +436,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             return true;
         }
         else{
+            ClearScreen();
             return false;
         }
     }
@@ -577,6 +590,7 @@ void promptRangeStats(const std::string& walletName){
 }
 
 void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName){
+    ClearScreen();
     while(true){
         int option = 0;
         std::cout << "\n" << "RECURRING TRANSACTION MANAGEMENT" << "\n";
@@ -669,6 +683,8 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
             }
         }
         else if (option == 3){
+            ClearScreen();
+
             int choice{};
             std::cout << "\n" << "DELETE RECURRING TRANSACTION" << "\n";
             std::cout << "1. Delete recurring income by source" << "\n";
@@ -724,6 +740,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
 }
 
 void promptSourceCategoryManagement(const std::string& walletName){
+    ClearScreen();
     while (true){
         int option = 0;
         std::cout << "\n" << "SOURCE & CATEGORY MANAGEMENT" << "\n";
@@ -911,6 +928,7 @@ bool removeAccountByName(const std::string& name){
 }
 
 int promptWalletSettings(recurringTransactionManager& recurring, const std::string& walletName){
+    ClearScreen();
     while (true){
         int option{};
         std::cout << "\n" << "WALLET SETTINGS [" << walletName << "]" << "\n";
@@ -1059,6 +1077,86 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             }
             std::cout << "\n" << "Wallet [" << walletName << "] deleted." << "\n";
             return 1;
+        }
+    }
+}
+
+bool promptYears(ARRAY<int>& years) {
+    while (true){
+        years.Clear();
+        std::string line;
+        std::cout << "Enter one or more years separated by spaces (e.g. 2025 2026), press Enter to cancel: ";
+        if (!std::getline(std::cin, line)) return false;
+
+        std::istringstream iss(line);
+        std::string token;
+        bool valid = true;
+        bool any = false;
+        while (iss >> token){
+            any = true;
+            bool digitsOnly = !token.empty() && token.size() <= 4;
+            for (int i = 0; i < token.size() && digitsOnly; i++){
+                if (!(token[i] >= '0' && token[i] <= '9')) digitsOnly = false;
+            }
+            int year = digitsOnly ? std::stoi(token) : 0;
+            if (year < 1 || year > 9999){
+                std::cout << "Invalid year [" << token << "]. Years must be numbers from 1 to 9999." << "\n\n";
+                valid = false;
+                break;
+            }
+            bool duplicated = false;
+            for (int i = 0; i < years.Size(); i++){
+                if (years[i] == year) duplicated = true;
+            }
+            if (!duplicated) years.PushBack(year);
+        }
+        if (!any) return false;
+        if (valid) return true;
+    }
+}
+
+void promptOverallStatistics() {
+    ClearScreen();
+    while (true){
+        int option{};
+        std::cout << "\n" << "STATISTICS (ALL WALLETS)" << "\n";
+        std::cout << "1. Statistics by date range" << "\n";
+        std::cout << "2. Annual income / expense overview" << "\n";
+        std::cout << "3. Annual income breakdown (by source)" << "\n";
+        std::cout << "4. Annual expense breakdown (by category)" << "\n";
+        std::cout << "5. Back" << "\n\n";
+        std::cout << "Select option (1-5): ";
+        while (!(std::cin >> option) || option < 1 || option > 5){
+            if (std::cin.eof() || std::cin.bad()){
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Invalid option. Please enter 1 to 5: ";
+        }
+        std::cin.ignore(10000, '\n');
+
+        if (option == 5){
+            return;
+        }
+        if (option == 1){
+            promptAllWalletsStats();
+            continue;
+        }
+
+        ARRAY<int> years;
+        if (!promptYears(years)){
+            continue;
+        }
+        std::cout << "\n";
+        if (option == 2){
+            manager.DisplayAnnualOverview(years);
+        }
+        else if (option == 3){
+            manager.DisplayAnnualIncomeBreakdown(years);
+        }
+        else{
+            manager.DisplayAnnualExpenseBreakdown(years);
         }
     }
 }

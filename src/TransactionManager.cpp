@@ -567,5 +567,3 @@ void TransactionManager::DisplayAnnualExpenseBreakdown(const ARRAY<int> &years) 
         std::cout << "No expense records found in selected years." << std::endl;
     }
 }
-
-
