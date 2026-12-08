@@ -496,7 +496,7 @@ void TransactionManager::DisplayAnnualIncomeBreakdown(const ARRAY<int> &years) {
         for(int i=0; i<n; ++i){
             tp startDate = std::make_tuple(years[i], 1, 1);
             tp endDate = std::make_tuple(years[i], 12, 31);
-            total += incomeTree.GetRange(hasher.Hash(obj.name), startDate, endDate, 1);
+            total += incomeTree.GetRange(obj.key, startDate, endDate, 1);
         }
 
         if(total > 0){
@@ -548,7 +548,7 @@ void TransactionManager::DisplayAnnualExpenseBreakdown(const ARRAY<int> &years) 
         for(int i=0; i<n; ++i){
             tp startDate = std::make_tuple(years[i], 1, 1);
             tp endDate = std::make_tuple(years[i], 12, 31);
-            total += expenseTree.GetRange(hasher.Hash(obj.name), startDate, endDate, 0);
+            total += expenseTree.GetRange(obj.key, startDate, endDate, 0);
         }
 
         if(total > 0){
