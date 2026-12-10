@@ -14,5 +14,9 @@ public:
     void stop();
 
 private:
+#ifdef _WIN32
     bool opened_ = false;
+#elif defined(__APPLE__)
+    long processId_ = -1;
+#endif
 };
