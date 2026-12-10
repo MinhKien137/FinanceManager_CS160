@@ -327,7 +327,9 @@ bool BST_KEY::UpdateInfo(const tp &target, const std::string &newDescription) {
 void BST_KEY::CollectAll(node *cur, DEQUE<Object> &List) {
     if (cur == nullptr) return;
     CollectAll(cur->Left, List);
-    List.PushBack(cur->val);
+    if(cur->val.name != Trash().name){
+        List.PushBack(cur->val);
+    }
     CollectAll(cur->Right, List);
 }
 
