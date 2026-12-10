@@ -12,12 +12,18 @@
 #include "../include/data.h"
 #include "../include/bst.h"
 #include "../include/array.h"
+#include "../include/startup_music.h"
 
 BST_KEY walletsTree, incomeTree, expenseTree;
 BST_DATE allTransactionTree;
 TransactionManager manager;
 
 int main() {
+    StartupMusic music;
+    if (!music.play(L"assets\\music\\startup.mp3")) {
+        std::cerr << "Failed to play startup music." << std::endl;
+    }
+
     recurringTransactionManager recurring(manager);
     recurring.loadRecurringRules();
     bool isFirst = true;

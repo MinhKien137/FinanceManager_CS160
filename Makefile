@@ -9,6 +9,7 @@ ifeq ($(OS),Windows_NT)
     TARGET := finance.exe
     RUN_CMD := cmd.exe /C ".\$(TARGET)"
     CLEAN_CMD := cmd.exe /C "if exist $(TARGET) del /Q $(TARGET)"
+    LDFLAGS += -lwinmm
 else
     TARGET := finance
     RUN_CMD := ./$(TARGET)
@@ -20,7 +21,7 @@ endif
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET)
+	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET) $(LDFLAGS)
 
 run: $(TARGET)
 	$(RUN_CMD)
