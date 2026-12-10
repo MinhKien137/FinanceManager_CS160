@@ -33,8 +33,11 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
     if(initBalance == std::numeric_limits<long long>::min()) {
         return false; 
     }
-    if(walletsTree.get(hasher.Hash(walletName)).type != -1) {
+    if(walletsTree.get(obj.key).type != -1) {
         return false; // Wallet already exists
+    }
+    if(walletName == "ALL") {
+        return false; // Cannot use reserved name
     }
     walletsTree.ADD(obj);
     history.PushBack(obj);
@@ -93,11 +96,17 @@ long long TransactionManager::getIncomeBySource(const std::string &sourceName, c
     if(DATE::compareDate(startDate, endDate) > 0) {
         return 0ll;
     }
+    if(sourceName.empty() || sourceName == Trash().name || incomeTree.get(hasher.Hash(sourceName)).type == -1) {
+        return 0ll; 
+    }
     return incomeTree.GetRange(hasher.Hash(sourceName), startDate, endDate, 1);
 }
     
 long long TransactionManager::getExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate) {
     if(DATE::compareDate(startDate, endDate) > 0) {
+        return 0ll;
+    }
+    if(categoryName.empty() || categoryName == Trash().name || expenseTree.get(hasher.Hash(categoryName)).type == -1) {
         return 0ll;
     }
     return expenseTree.GetRange(hasher.Hash(categoryName), startDate, endDate, 0);
@@ -206,6 +215,9 @@ void TransactionManager::displayHistory(const std::string &walletName, const tp 
 }
 
 long long TransactionManager::getWalletBalance(const std::string &walletName) {
+    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
+        return 0ll; 
+    }
     return walletsTree.get(hasher.Hash(walletName)).money;
 }
 
@@ -259,6 +271,10 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
     if(walletsTree.get(hasher.Hash(newWalletName)).type != -1) {
         return 4; // New wallet name already exists
     }
+
+    if(newWalletName == "ALL" || walletName == "ALL") {
+        return 5; // Cannot use reserved name
+    }
     
     walletsTree.DeleteNode(hasher.Hash(walletName));
 
@@ -283,9 +299,15 @@ bool TransactionManager::addIncomeSource(const std::string &sourceName, const st
     if(sourceName.empty()) {
         return false; 
     }
+
     if(incomeTree.get(hasher.Hash(sourceName)).type != -1) {
         return false; 
     }
+
+    if(sourceName == Trash().name) {
+        return false; // Cannot use reserved name
+    }
+
     Object obj = Object(date, sourceName, 0, "", description, 1);
     incomeTree.ADD(obj);
     return true;
@@ -298,6 +320,11 @@ bool TransactionManager::addExpenseCategory(const std::string &categoryName, con
     if(expenseTree.get(hasher.Hash(categoryName)).type != -1) {
         return false; 
     }
+
+    if(categoryName == Trash().name) {
+        return false; // Cannot use reserved name
+    }
+
     Object obj = Object(date, categoryName, 0, "", description, 2);
     expenseTree.ADD(obj);
     return true;
@@ -362,6 +389,10 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
     if(incomeTree.get(hasher.Hash(newSourceName)).type != -1) {
         return 4; 
     }
+
+    if(newSourceName == Trash().name || sourceName == Trash().name) {
+        return 5; 
+    }
     
     Object old = incomeTree.get(hasher.Hash(sourceName));
     incomeTree.DeleteNode(hasher.Hash(sourceName));
@@ -405,6 +436,10 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
     
     if(expenseTree.get(hasher.Hash(newCategoryName)).type != -1) {
         return 4; 
+    }
+
+    if(newCategoryName == Trash().name || categoryName == Trash().name) {
+        return 5; 
     }
     
     Object old = expenseTree.get(hasher.Hash(categoryName));
@@ -491,6 +526,7 @@ void TransactionManager::DisplayAnnualIncomeBreakdown(const ARRAY<int> &years) {
 
     while(node != nullptr){
         Object obj = node->Val;
+    
         long long total = 0;
 
         for(int i=0; i<n; ++i){
@@ -543,6 +579,7 @@ void TransactionManager::DisplayAnnualExpenseBreakdown(const ARRAY<int> &years) 
 
     while(node != nullptr){
         Object obj = node->Val;
+
         long long total = 0;
 
         for(int i=0; i<n; ++i){
