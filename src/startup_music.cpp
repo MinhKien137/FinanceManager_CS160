@@ -50,7 +50,7 @@ bool StartupMusic::play(const std::wstring& filePath) {
 
     opened_ = true;
 
-    if (!sendMciCommand(std::wstring(L"play ") + kAlias)) {
+    if (!sendMciCommand(std::wstring(L"play ") + kAlias + L" repeat")) {
         stop();
         return false;
     }
