@@ -40,6 +40,8 @@ void promptRangeStats(const std::string& walletName);
 
 void promptRecurringTransactions(recurringTransactionManager& recurring, const std::string& walletName);
 
+bool rewriteTransactionsNameinFile(const char* path, int type, const std::string &oldName, const std::string &newName);
+
 void promptSourceCategoryManagement(const std::string& walletName);
 
 void promptAllWalletsStats();

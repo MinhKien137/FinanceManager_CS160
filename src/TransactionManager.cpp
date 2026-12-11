@@ -40,6 +40,9 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
         return false; // Cannot use reserved name
     }
     walletsTree.ADD(obj);
+    if(initBalance != 0) {
+        allTransactionTree.ADD(obj);
+    } 
     history.PushBack(obj);
     return true;
 }
@@ -185,7 +188,7 @@ void TransactionManager::displayHistory(const std::string &walletName, const tp 
     int count = 0,init = 0;
     DEQUE<Object>::NodePtr node = history.GetTail();
     while(node != nullptr) {
-        if(node->Val.walletId == walletName && DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
+        if(node->Val.name != Trash().name && node->Val.walletId == walletName && DATE::compareDate(node->Val.date, startDate) >= 0 && DATE::compareDate(node->Val.date, endDate) <= 0) {
             count++;
             std::string type, Date = formatDate(node->Val.date);
             if(node->Val.type == 1) {
@@ -215,10 +218,11 @@ void TransactionManager::displayHistory(const std::string &walletName, const tp 
 }
 
 long long TransactionManager::getWalletBalance(const std::string &walletName) {
-    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
-        return 0ll; 
+    Object obj = walletsTree.get(hasher.Hash(walletName));
+    if(obj.type == -1) {
+        return std::numeric_limits<long long>::min();
     }
-    return walletsTree.get(hasher.Hash(walletName)).money;
+    return obj.money;
 }
 
 bool TransactionManager::DeleteWallet(const std::string &walletName){
@@ -239,6 +243,9 @@ bool TransactionManager::DeleteWallet(const std::string &walletName){
                 allTransactionTree.REMOVE(node->Val);
                 expenseTree.RemoveTransaction(hasher.Hash(node->Val.name), node->Val);
                 expenseCount--;
+            }
+            else if(node->Val.type == 0 && node->Val.money !=0) {
+                allTransactionTree.REMOVE(node->Val);
             }
             history.deleteNode(node);
         }
