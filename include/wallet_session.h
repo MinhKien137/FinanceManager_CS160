@@ -71,3 +71,5 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
 bool promptYears(ARRAY<int>& years);
 
 void promptOverallStatistics();
+
+std::string readPasswordMarked(const std::string &prompt);
