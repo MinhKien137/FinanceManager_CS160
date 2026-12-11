@@ -2,7 +2,14 @@
 #include <fstream>
 #include <limits>
 #include <ctime>
+
+#ifdef _WIN32
 #include <conio.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+#include <cstdio>
+#endif
 
 #include "../include/wallet_session.h"
 #include "../include/deque.h"
@@ -735,6 +742,48 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
     }
 }
 
+bool rewriteTransactionsNameinFile(const char* path, int type, const std::string &oldName, const std::string &newName){
+    std::ifstream inFile(path, std::ios::binary);
+    if(!inFile.is_open()){
+        return true;
+    }
+
+    DEQUE<Object> kept;
+    bool changed = false;
+    while(inFile.peek() != std::ifstream::traits_type::eof()){
+        Object obj;
+        READ::ReadObject(obj, inFile);
+        if(!inFile){
+            inFile.close();
+            return false;
+        }
+        if(obj.type == type && obj.name == oldName){
+            changed = true;
+            obj.name = newName;
+            obj.key = hasher.Hash(newName);
+        }
+        kept.PushBack(obj);
+    }
+
+    inFile.close();
+    if(!changed){
+        return true;
+    }
+
+    std::ofstream outFile(path, std::ios::binary | std::ios::trunc);
+    if(!outFile.is_open()){
+        return false;
+    }
+
+    DEQUE<Object>::NodePtr cur = kept.GetHead();
+    while(cur !=nullptr){
+        WRITE::WriteObject(cur->Val, outFile);
+        cur = kept.GetNextNode(cur);
+    }
+    outFile.flush();
+    return (bool)outFile;
+}
+
 void promptSourceCategoryManagement(const std::string& walletName){
     ClearScreen();
     while (true){
@@ -770,6 +819,9 @@ void promptSourceCategoryManagement(const std::string& walletName){
 
         bool ok = isSource ? manager.DeleteIncomeSource(targetName) : manager.DeleteExpenseCategory(targetName);
         if (ok){
+            if (!rewriteTransactionsNameinFile(TX_FILE_PATH, isSource ? 1 : 2, targetName, Trash().name)){
+                std::cout << "\n" << "Warning: the change could not be fully saved to disk." << "\n";
+            }
             std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " deleted successfully." << "\n";
         }
         else{
@@ -1153,34 +1205,84 @@ void promptOverallStatistics() {
     }
 }
 
-std::string readPasswordMarked(const std::string &prompt){
-    std::string password="";
-    std::cout << prompt;
-    
-    while(true){
-        int ch = _getch();
+#ifndef _WIN32
+namespace {
+struct TermiosGuard {
+    termios oldt{};
+    bool active = false;
 
-        if(ch == '\r' || ch == '\n'){
+    TermiosGuard() {
+        if (isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &oldt) == 0) {
+            termios newt = oldt;
+            newt.c_lflag &= ~(ICANON | ECHO);
+            newt.c_cc[VMIN] = 1;
+            newt.c_cc[VTIME] = 0;
+            if (tcsetattr(STDIN_FILENO, TCSANOW, &newt) == 0) {
+                active = true;
+            }
+        }
+    }
+
+    ~TermiosGuard() {
+        if (active) {
+            tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+        }
+    }
+};
+}
+#endif
+
+static int readSingleCharNoEcho(){
+#ifdef _WIN32
+    return _getch();
+#else
+    return std::getchar();
+#endif
+}
+
+std::string readPasswordMarked(const std::string& prompt){
+    std::string password = "";
+    std::cout << prompt << std::flush;
+
+#ifndef _WIN32
+    TermiosGuard termGuard;
+#endif
+
+    while (true) {
+        int ch = readSingleCharNoEcho();
+
+        if (ch == EOF) {
             std::cout << std::endl;
             break;
         }
-        
-        if(ch == '\b'){
-            if(!password.empty()){
+
+        if (ch == '\r' || ch == '\n') {
+            std::cout << std::endl;
+            break;
+        }
+
+        if (ch == '\b' || ch == 127) {
+            if (!password.empty()) {
                 password.pop_back();
-                std::cout << "\b \b";
+                std::cout << "\b \b" << std::flush;
             }
             continue;
         }
-        
-        if(ch == 0 || ch == 224){
-            _getch();
+
+#ifdef _WIN32
+        if (ch == 0 || ch == 224) {
+            readSingleCharNoEcho();
             continue;
         }
+#else
+        if (ch == 27) {
+            continue;
+        }
+#endif
 
-        if(ch >= 32 && ch <= 126){
+        if (ch >= 32 && ch <= 126) {
             password.push_back(static_cast<char>(ch));
-            std::cout << '*';
+            std::cout << '*' << std::flush;
         }
     }
 
