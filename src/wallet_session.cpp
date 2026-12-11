@@ -2,6 +2,7 @@
 #include <fstream>
 #include <limits>
 #include <ctime>
+#include <conio.h>
 
 #include "../include/wallet_session.h"
 #include "../include/deque.h"
@@ -277,8 +278,7 @@ std::string promptWalletSession(){
             }
             std::string password;
             while (true){
-                std::cout << "Enter password: ";
-                if (!std::getline(std::cin, password)) return "";
+                password = readPasswordMarked("Enter password: ");
                 if (!password.empty()) break;
                 std::cout << "Password cannot be empty. Try again." << "\n\n";
             }
@@ -356,11 +356,7 @@ std::string promptWalletSession(){
             int attempts = 0;
             bool check = false;
             while (attempts < maxAttempts){
-                std::string inputPassword;
-                std::cout << "Enter password: ";
-                if (!std::getline(std::cin, inputPassword)){
-                    return "";
-                }
+                std::string inputPassword = readPasswordMarked("Enter password: ");
                 if (inputPassword == acc -> password){
                     check = true;
                     break;
@@ -1001,9 +997,7 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             const int maxAttempts = 3;
             bool verified = false;
             for (int attempt = 1; attempt <= maxAttempts; attempt++){
-                std::string currentPassword;
-                std::cout << "Enter current password (press Enter to cancel): ";
-                if (!std::getline(std::cin, currentPassword)) return 0;
+                std::string currentPassword = readPasswordMarked("Enter current password (press Enter to cancel): ");
                 if (currentPassword.empty()) break;
                 if (currentPassword == acc->password){
                     verified = true;
@@ -1023,8 +1017,7 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             bool cancelled = false;
             while (true){
                 std::string confirmPassword;
-                std::cout << "Enter new password (press Enter to cancel): ";
-                if (!std::getline(std::cin, newPassword)) return 0;
+                newPassword = readPasswordMarked("Enter new password (press Enter to cancel): ");
                 if (newPassword.empty()){
                     cancelled = true;
                     break;
@@ -1033,8 +1026,7 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
                     std::cout << "The new password must be different from the current one." << "\n\n";
                     continue;
                 }
-                std::cout << "Confirm new password: ";
-                if (!std::getline(std::cin, confirmPassword)) return 0;
+                confirmPassword = readPasswordMarked("Confirm new password: ");
                 if (confirmPassword != newPassword){
                     std::cout << "Passwords do not match. Try again." << "\n\n";
                     continue;
@@ -1159,4 +1151,38 @@ void promptOverallStatistics() {
             manager.DisplayAnnualExpenseBreakdown(years);
         }
     }
+}
+
+std::string readPasswordMarked(const std::string &prompt){
+    std::string password="";
+    std::cout << prompt;
+    
+    while(true){
+        int ch = _getch();
+
+        if(ch == '\r' || ch == '\n'){
+            std::cout << std::endl;
+            break;
+        }
+        
+        if(ch == '\b'){
+            if(!password.empty()){
+                password.pop_back();
+                std::cout << "\b \b";
+            }
+            continue;
+        }
+        
+        if(ch == 0 || ch == 224){
+            _getch();
+            continue;
+        }
+
+        if(ch >= 32 && ch <= 126){
+            password.push_back(static_cast<char>(ch));
+            std::cout << '*';
+        }
+    }
+
+    return password;
 }
