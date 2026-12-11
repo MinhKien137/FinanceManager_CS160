@@ -26,7 +26,7 @@ std::string formatDate(const tp &date) {
 }
 
 bool TransactionManager::initWallets(const std::string &walletName, long long initBalance, const tp &date) {
-    Object obj = Object(date, walletName, initBalance, walletName, "", 0);
+    Object obj = Object(date, walletName, initBalance, walletName, "Initial Balance", 0);
     if(walletName.empty()) {
         return false; // Wallet name cannot be empty
     }
@@ -42,7 +42,9 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
     walletsTree.ADD(obj);
     if(initBalance != 0) {
         allTransactionTree.ADD(obj);
-    } 
+        if (initBalance > 0) incomeTree.ADD(obj);
+        else expenseTree.ADD(obj);
+    }
     history.PushBack(obj);
     return true;
 }
@@ -75,7 +77,7 @@ bool TransactionManager::recordExpense(const tp &date, long long amount, const s
     if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
         return false; 
     }
-    if(amount <= 0 || walletsTree.get(hasher.Hash(walletName)).money < amount) {
+    if(amount <= 0) {
         return false; 
     }
     if(categoryName.empty()) {
@@ -348,10 +350,11 @@ bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
     DEQUE<Object>::NodePtr node = history.GetHead();
     while(node != nullptr) {
         if(node->Val.name == sourceName && node->Val.type == 1) {
+            allTransactionTree.REMOVE(node->Val);
+            walletsTree.RemoveTransaction(hasher.Hash(node->Val.walletId), node->Val);
             node->Val.name = Trash().name;
             Object tmp = node->Val;
             tmp.key = hasher.Hash(Trash().name);
-            incomeTree.ADD(tmp);
         }
         node = history.GetNextNode(node);
     }
@@ -370,10 +373,11 @@ bool TransactionManager::DeleteExpenseCategory(const std::string &categoryName) 
     DEQUE<Object>::NodePtr node = history.GetHead();
     while(node != nullptr) {
         if(node->Val.name == categoryName && node->Val.type == 2) {
+            allTransactionTree.REMOVE(node->Val);
+            walletsTree.RemoveTransaction(hasher.Hash(node->Val.walletId), node->Val);
             node->Val.name = Trash().name;
             Object tmp = node->Val;
             tmp.key = hasher.Hash(Trash().name);
-            expenseTree.ADD(tmp);
         }
         node = history.GetNextNode(node);
     }
@@ -398,7 +402,7 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
     }
 
     if(newSourceName == Trash().name || sourceName == Trash().name) {
-        return 5; 
+        return 5;
     }
     
     Object old = incomeTree.get(hasher.Hash(sourceName));

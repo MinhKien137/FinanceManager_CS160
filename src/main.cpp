@@ -5,14 +5,14 @@
 #include "../include/recurringTransactionManager.h"
 #include "../include/TransactionManager.h"
 #include "../include/wallet_session.h"
+#include "../include/startup_music.h"
 #include "../include/object.h"
 #include "../include/deque.h"
+#include "../include/array.h"
 #include "../include/date.h"
 #include "../include/hash.h"
 #include "../include/data.h"
 #include "../include/bst.h"
-#include "../include/array.h"
-#include "../include/startup_music.h"
 
 BST_KEY walletsTree, incomeTree, expenseTree;
 BST_DATE allTransactionTree;
@@ -50,6 +50,3 @@ int main() {
     }
     return 0;
 }
-/* Co cach nao de UI tu clear khi chuyen sang 1 tinh nang moi khong?
-   Khi nhap mat khau thi lam the nao de hien thi dau * thay vi hien thi ky tu thuc su?
-*/

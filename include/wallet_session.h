@@ -14,6 +14,8 @@ struct ACCOUNT {
 
 void ClearScreen();
 
+void PauseScreen();
+
 //Extra function
 std::string promptOptionalText(const std::string& label);
 
