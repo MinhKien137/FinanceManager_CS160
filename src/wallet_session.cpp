@@ -838,10 +838,10 @@ bool rewriteTransactionsNameinFile(const char* path, int type, const std::string
             inFile.close();
             return false;
         }
-        if(obj.type == type && obj.label == oldName){
+        if(obj.type == type && obj.name == oldName){
             changed = true;
             obj.name = newName;
-            obj.key = hasher.Hash(newName);
+            obj.SourceKey = hasher.Hash(newName);
         }
         kept.PushBack(obj);
     }
