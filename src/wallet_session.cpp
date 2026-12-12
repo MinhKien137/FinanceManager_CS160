@@ -27,7 +27,6 @@ const char* ACCOUNT_FILE_PATH = "data/account.bin";
 const char* WALLET_FILE_PATH = "data/wallet.bin";
 const char* TX_FILE_PATH = "data/tx.bin";
 const int UI_WIDTH = 62;
-DEQUE<ACCOUNT> accountDeque;
 bool accountsLoaded = false;
 bool walletsLoaded = false;
 bool txLoaded = false;
@@ -235,6 +234,12 @@ bool promptRequiredText(const std::string& label, std::string& outValue){
     while (true){
         std::cout << "Enter " << label << ": ";
         if (!std::getline(std::cin, outValue)) return false;
+
+        if (outValue == "ALL" || outValue == "NOVALUE") {
+            std::cout << "Invalid " << label << ", please enter again.\n";
+            continue;
+        }
+
         if (!outValue.empty()){
             return true;
         }
@@ -296,6 +301,10 @@ std::string promptWalletSession(){
                 }
                 if (walletName.empty()){
                     std::cout << "Wallet name cannot be empty. Try again." << "\n\n";
+                    continue;
+                }
+                if (walletName == "ALL" || walletName == "NOVALUE") {
+                    std::cout << "Invalid name, please enter another name.\n";
                     continue;
                 }
                 if (manager.getWalletBalance(walletName) == std::numeric_limits<long long>::min() && findAccountInDeque(walletName) == nullptr){
@@ -396,7 +405,7 @@ std::string promptWalletSession(){
         }
         ACCOUNT* acc = findAccountInDeque(walletName);
         if (acc == nullptr) {
-            std::cout << "\n" << "Account data not found. Please sign up again.\n";
+            std::cout << "\n" << "Account data not found. Please sign in again.\n";
             PauseScreen();
             ClearScreen();
             printDashboard();
@@ -444,7 +453,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
         std::cout << "6. Recurring transaction management" << "\n";
         std::cout << "7. Source & category management" << "\n";
         std::cout << "8. Wallet settings (edit / delete)" << "\n";
-        std::cout << "9. Back to wallet menu" << "\n";
+        std::cout << "9. Back to session menu" << "\n";
         std::cout << "10. Exit" << "\n\n";
         std::cout << "Select option (1-10): ";
         while (!(std::cin >> option) || option < 1 || option > 10){
@@ -524,8 +533,11 @@ void promptDeposit(const std::string& walletName){
     std::string description = promptOptionalText("description");
     bool ok = manager.recordIncome(date, amount, walletName, sourceName, description);
     if (ok){
-        appendTransactionToFile(Object(date, sourceName, amount, walletName, description, 1));
-        std::cout << "\n" << "Deposit recorded successfully." << "\n";
+        if (appendTransactionToFile(Object(date, sourceName, amount, walletName, description, 1))) {
+            std::cout << "\n" << "Deposit recorded successfully." << "\n";
+        } else {
+            std::cout << "Warning: deposit recorded in session, but failed to save to disk.\n";
+        }
     }
     else std::cout << "\n" << "Failed to record deposit." << "\n";
     PauseScreen();
@@ -554,8 +566,11 @@ void promptWithdraw(const std::string& walletName){
     std::string description = promptOptionalText("description");
     bool ok = manager.recordExpense(date, amount, walletName, categoryName, description);
     if (ok){
-        appendTransactionToFile(Object(date, categoryName, -amount, walletName, description, 2));
-        std::cout << "\n" << "Withdraw recorded successfully." << "\n";
+        if (appendTransactionToFile(Object(date, categoryName, -amount, walletName, description, 2))) {
+            std::cout << "\n" << "Withdraw recorded successfully." << "\n";
+        } else {
+            std::cout << "Warning: withdraw recorded in session, but failed to save to disk.\n";
+        }
     }
     else{
         std::cout << "\n" << "Failed to record withdraw. Wallet not found or invalid amount." << "\n";
@@ -819,12 +834,12 @@ bool rewriteTransactionsNameinFile(const char* path, int type, const std::string
             inFile.close();
             return false;
         }
-        if(obj.type == type && obj.name == oldName){
+
+        if(obj.type != type || obj.name != oldName){
+            kept.PushBack(obj);
+        } else {
             changed = true;
-            obj.name = newName;
-            obj.key = hasher.Hash(newName);
         }
-        kept.PushBack(obj);
     }
 
     inFile.close();
@@ -991,7 +1006,7 @@ bool rewriteWalletRecords(const char* path, const std::string& oldName, const st
             obj.walletId = newName;
             if (isWalletFile){
                 obj.name = newName;
-                obj.key = hasher.Hash(newName);
+                obj.WalletKey = hasher.Hash(newName);
                 if (newDescription != nullptr) obj.description = *newDescription;
             }
         }

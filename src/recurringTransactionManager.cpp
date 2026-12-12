@@ -11,6 +11,9 @@ recurringTransactionManager::recurringTransactionManager(TransactionManager &tra
 }
 
 bool recurringTransactionManager::addNewIncomeRecurring(const tp &startDate, const tp &endDate, long long amount, const std::string &sourceName, const std::string &walletName, const std::string &description) {
+    if (walletName == "ALL" || walletName == "NOVALUE" || sourceName == "ALL" || sourceName == "NOVALUE") {
+        return false;
+    }
     if (amount <= 0 || sourceName.empty() || walletName.empty()) {
         return false;
     }
@@ -26,6 +29,9 @@ bool recurringTransactionManager::addNewIncomeRecurring(const tp &startDate, con
 }
 
 bool recurringTransactionManager::addNewExpenseRecurring(const tp &startDate, const tp &endDate, long long amount, const std::string &categoryName, const std::string &walletName, const std::string &description) {
+    if (walletName == "ALL" || walletName == "NOVALUE" || categoryName == "ALL" || categoryName == "NOVALUE") {
+        return false;
+    }
     if (amount <= 0 || categoryName.empty() || walletName.empty()) {
         return false;
     }
@@ -123,12 +129,10 @@ bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr n
         node->Val.LastDate   = txDate;   // kept for display only
 
         Object obj = Object(txDate, sourceName, amount, walletName, description, 1);
-        obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
 
-        obj.key = hasher.Hash(sourceName);
-        recurringIncomeTree.ADD(obj);
+        recurringIncomeTree.ADD(obj, obj.SourceKey);
     }
     return true;
 }
@@ -175,11 +179,9 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
         node->Val.LastDate   = txDate;   // kept for display only
 
         Object obj = Object(txDate, categoryName, -amount, walletName, description, 2);
-        obj.key = hasher.Hash(walletName);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
-        obj.key   = hasher.Hash(categoryName);
-        recurringExpenseTree.ADD(obj);
+        recurringExpenseTree.ADD(obj, obj.SourceKey);
     }
     return true;
 }

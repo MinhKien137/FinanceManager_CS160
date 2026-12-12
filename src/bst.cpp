@@ -162,17 +162,14 @@ BST_KEY::node::node() {
     TotalExpense = TotalIncome = 0ll;
 }
 
-BST_KEY::node::node(const Object &VAL) {
+BST_KEY::node::node(const Object &VAL, const tp &KEY) {
     val = VAL;
+    key = KEY;
     Left = Right = nullptr;
     TotalIncome = TotalExpense = 0ll;
     DateTree.ADD(val);
     if (VAL.money > 0) TotalIncome += VAL.money;
     else TotalExpense -= VAL.money;
-}
-
-tp BST_KEY::node::KEY () {
-    return val.key;
 }
 
 // feature of BST_KEY
@@ -190,7 +187,7 @@ void BST_KEY::Add(node *&cur, node *NEW) {
         return;
     }
 
-    if (cur->KEY() == NEW->KEY()) {
+    if (cur->key == NEW->key) {
         cur->val.date = NEW->val.date;
         cur->val.money += NEW->val.money;
         cur->TotalIncome += NEW->TotalIncome;
@@ -201,7 +198,7 @@ void BST_KEY::Add(node *&cur, node *NEW) {
         return;
     }
 
-    if (cur->KEY() < NEW->KEY()) {
+    if (cur->key < NEW->key) {
         if (cur->Right == nullptr) {
             cur->Right = NEW;
         } else {
@@ -216,8 +213,8 @@ void BST_KEY::Add(node *&cur, node *NEW) {
     }
 }
 
-void BST_KEY::ADD(const Object &obj) {
-    node *NEW = new node(obj);
+void BST_KEY::ADD(const Object &obj, const tp &key) {
+    node *NEW = new node(obj, key);
     if (root == nullptr) {
         root = NEW;
     } else {
@@ -228,11 +225,11 @@ void BST_KEY::ADD(const Object &obj) {
 BST_KEY::node *BST_KEY::TARGET(const tp target, node *cur) {
     if (cur == nullptr) return nullptr;
 
-    if (cur->KEY() == target) {
+    if (cur->key == target) {
         return cur;
     }
 
-    if (cur->KEY() > target) {
+    if (cur->key > target) {
         return TARGET(target, cur->Left);
     } else {
         return TARGET(target, cur->Right);
@@ -263,14 +260,14 @@ void BST_KEY::DELNODE(node *cur, node *par) {
 void BST_KEY::DELETENODE(const tp target, node *cur) {
     if (cur == nullptr) return;
 
-    if (cur->Left != nullptr && cur->Left->KEY() == target) {
+    if (cur->Left != nullptr && cur->Left->key == target) {
         DELNODE(cur->Left, cur);
         return;
-    } else if (cur->Right != nullptr && cur->Right->KEY() == target) {
+    } else if (cur->Right != nullptr && cur->Right->key == target) {
         DELNODE(cur->Right, cur);
         return;
     } else {
-        if (cur->KEY() == target) {
+        if (cur->key == target) {
             node* tempLeft  = cur->Left;
             node* tempRight = cur->Right;
             delete cur;
@@ -281,7 +278,7 @@ void BST_KEY::DELETENODE(const tp target, node *cur) {
         }
     }
 
-    if (cur->KEY() > target) {
+    if (cur->key > target) {
         DELETENODE(target, cur->Left);
     } else {
         DELETENODE(target, cur->Right);

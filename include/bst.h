@@ -69,14 +69,13 @@ private:
         // this wallet or income/outcome source
 
         Object val;
+        tp key;
         long long TotalIncome, TotalExpense;
         node *Left, *Right;
         BST_DATE DateTree;
 
         node ();
-        node (const Object &VAL);
-
-        tp KEY();
+        node (const Object &VAL, const tp &key);
     };
 
     node *root;
@@ -97,7 +96,7 @@ private:
 public:
     BST_KEY ();
     ~BST_KEY ();
-    void ADD(const Object &obj);
+    void ADD(const Object &obj, const tp &key);
 
     // To get total money and latest update
     // of wallet, income/outcome source

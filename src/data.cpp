@@ -26,9 +26,13 @@ void WRITE::WriteObject(const Object &o, std::ofstream &out) {
     DATA::WriteData(std::get<1>(o.date), out);
     DATA::WriteData(std::get<2>(o.date), out);
 
-    DATA::WriteData(std::get<0>(o.key), out);
-    DATA::WriteData(std::get<1>(o.key), out);
-    DATA::WriteData(std::get<2>(o.key), out);
+    DATA::WriteData(std::get<0>(o.WalletKey), out);
+    DATA::WriteData(std::get<1>(o.WalletKey), out);
+    DATA::WriteData(std::get<2>(o.WalletKey), out);
+
+    DATA::WriteData(std::get<0>(o.SourceKey), out);
+    DATA::WriteData(std::get<1>(o.SourceKey), out);
+    DATA::WriteData(std::get<2>(o.SourceKey), out);
 
     DATA::WriteString(o.name, out);
     DATA::WriteData(o.money, out);
@@ -77,9 +81,13 @@ void READ::ReadObject(Object &o, std::ifstream &inp) {
     DATA::ReadData(std::get<1>(o.date), inp);
     DATA::ReadData(std::get<2>(o.date), inp);
 
-    DATA::ReadData(std::get<0>(o.key), inp);
-    DATA::ReadData(std::get<1>(o.key), inp);
-    DATA::ReadData(std::get<2>(o.key), inp);
+    DATA::ReadData(std::get<0>(o.WalletKey), inp);
+    DATA::ReadData(std::get<1>(o.WalletKey), inp);
+    DATA::ReadData(std::get<2>(o.WalletKey), inp);
+
+    DATA::ReadData(std::get<0>(o.SourceKey), inp);
+    DATA::ReadData(std::get<1>(o.SourceKey), inp);
+    DATA::ReadData(std::get<2>(o.SourceKey), inp);
 
     DATA::ReadString(o.name, inp);
     DATA::ReadData(o.money, inp);

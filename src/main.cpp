@@ -6,6 +6,7 @@
 #include "../include/TransactionManager.h"
 #include "../include/wallet_session.h"
 #include "../include/startup_music.h"
+#include "../include/account.h"
 #include "../include/object.h"
 #include "../include/deque.h"
 #include "../include/array.h"
@@ -29,7 +30,7 @@ int main() {
     bool isFirst = true;
     while (true){
         if (!isFirst){
-            std::cout << "Returning to wallet menu. Enter 4 to end the transaction session." << "\n";
+            std::cout << "Returning to session menu. Enter 4 to end the transaction session." << "\n";
         }
         std::string currentWallet = promptWalletSession();
         if (currentWallet.empty()){

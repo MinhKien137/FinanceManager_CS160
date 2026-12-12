@@ -5,12 +5,9 @@
 #include <tuple>
 #include <cctype>
 
-#include "../include/recurringTransactionManager.h"
-#include "../include/TransactionManager.h"
-
-struct ACCOUNT {
-    std::string name, password;
-};
+#include "recurringTransactionManager.h"
+#include "TransactionManager.h"
+#include "account.h"
 
 void ClearScreen();
 
