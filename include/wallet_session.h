@@ -73,4 +73,4 @@ bool promptYears(ARRAY<int>& years);
 
 void promptOverallStatistics();
 
-std::string readPasswordMarked(const std::string &prompt);
+std::string readPasswordMarked(const std::string &prompt, bool* outEof = nullptr);

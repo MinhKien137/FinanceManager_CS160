@@ -318,8 +318,10 @@ std::string promptWalletSession(){
                 continue;
             }
             std::string password;
+            bool eof = false;
             while (true){
-                password = readPasswordMarked("Enter password: ");
+                password = readPasswordMarked("Enter password: ",&eof);
+                if(eof) return "";
                 if (!password.empty()) break;
                 std::cout << "Password cannot be empty. Try again." << "\n\n";
             }
@@ -416,7 +418,9 @@ std::string promptWalletSession(){
             int attempts = 0;
             bool check = false;
             while (attempts < maxAttempts){
-                std::string inputPassword = readPasswordMarked("Enter password: ");
+                bool eof = false;
+                std::string inputPassword = readPasswordMarked("Enter password: ",&eof);
+                if(eof) return "";
                 if (inputPassword == acc -> password){
                     check = true;
                     break;
@@ -834,12 +838,12 @@ bool rewriteTransactionsNameinFile(const char* path, int type, const std::string
             inFile.close();
             return false;
         }
-
-        if(obj.type != type || obj.name != oldName){
-            kept.PushBack(obj);
-        } else {
+        if(obj.type == type && obj.label == oldName){
             changed = true;
+            obj.name = newName;
+            obj.key = hasher.Hash(newName);
         }
+        kept.PushBack(obj);
     }
 
     inFile.close();
@@ -1138,7 +1142,9 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             bool verified = false;
             bool cancelled = false;
             for (int attempt = 1; attempt <= maxAttempts; attempt++){
-                std::string currentPassword = readPasswordMarked("Enter current password (press Enter to cancel): ");
+                bool eof = false;
+                std::string currentPassword = readPasswordMarked("Enter current password (press Enter to cancel): ",&eof);
+                if(eof) return 0;
                 if (currentPassword.empty()){
                     cancelled = true;
                     break;
@@ -1163,8 +1169,10 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             }
             std::string newPassword;
             while (true){
+                bool eof = false;
                 std::string confirmPassword;
-                newPassword = readPasswordMarked("Enter new password (press Enter to cancel): ");
+                newPassword = readPasswordMarked("Enter new password (press Enter to cancel): ",&eof);
+                if(eof) return 0;
                 if (newPassword.empty()){
                     cancelled = true;
                     break;
@@ -1173,7 +1181,8 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
                     std::cout << "The new password must be different from the current one." << "\n\n";
                     continue;
                 }
-                confirmPassword = readPasswordMarked("Confirm new password: ");
+                confirmPassword = readPasswordMarked("Confirm new password: ",&eof);
+                if(eof) return 0;
                 if (confirmPassword != newPassword){
                     std::cout << "Passwords do not match. Try again." << "\n\n";
                     continue;
@@ -1344,7 +1353,8 @@ static int readSingleCharNoEcho(){
 #endif
 }
 
-std::string readPasswordMarked(const std::string& prompt){
+std::string readPasswordMarked(const std::string& prompt, bool* outEof){
+    if(outEof) *outEof = false;
     std::string password = "";
     std::cout << prompt << std::flush;
 
@@ -1356,6 +1366,7 @@ std::string readPasswordMarked(const std::string& prompt){
         int ch = readSingleCharNoEcho();
 
         if (ch == EOF) {
+            if(outEof) *outEof = true;
             std::cout << std::endl;
             break;
         }
