@@ -18,6 +18,8 @@
 BST_KEY walletsTree, incomeTree, expenseTree;
 BST_DATE allTransactionTree;
 TransactionManager manager;
+std::string currentWallet;
+std::tuple <int, int, int> currentWalletKey;
 
 int main() {
     StartupMusic music;
@@ -27,16 +29,18 @@ int main() {
 
     recurringTransactionManager recurring(manager);
     recurring.loadRecurringRules();
+    recurring.loadRecurringHistory();
     bool isFirst = true;
     while (true){
         if (!isFirst){
             std::cout << "Returning to session menu. Enter 4 to end the transaction session." << "\n";
         }
-        std::string currentWallet = promptWalletSession();
+        currentWallet = promptWalletSession();
         if (currentWallet.empty()){
             std::cout << "Ending transaction session." << "\n";
             break;
         }
+        currentWalletKey = hasher.Hash(currentWallet);
 
         tp currentDate = DATE::getCurrentDate();
         recurring.checkAllIncomeTransaction(currentDate);

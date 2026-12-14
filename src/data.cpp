@@ -21,19 +21,22 @@ void DATA::ReadString(std::string &s, std::ifstream &inp) {
     inp.read(s.data(), sz);
 }
 
+void DATA::WriteTuple(const std::tuple <int, int, int> &tp, std::ofstream &out) {
+    WriteData(std::get<0>(tp), out);
+    WriteData(std::get<1>(tp), out);
+    WriteData(std::get<2>(tp), out);
+}
+
+void DATA::ReadTuple(std::tuple <int, int, int> &tp, std::ifstream &inp) {
+    ReadData(std::get<0>(tp), inp);
+    ReadData(std::get<1>(tp), inp);
+    ReadData(std::get<2>(tp), inp);
+}
+
 void WRITE::WriteObject(const Object &o, std::ofstream &out) {
-    DATA::WriteData(std::get<0>(o.date), out);
-    DATA::WriteData(std::get<1>(o.date), out);
-    DATA::WriteData(std::get<2>(o.date), out);
-
-    DATA::WriteData(std::get<0>(o.WalletKey), out);
-    DATA::WriteData(std::get<1>(o.WalletKey), out);
-    DATA::WriteData(std::get<2>(o.WalletKey), out);
-
-    DATA::WriteData(std::get<0>(o.SourceKey), out);
-    DATA::WriteData(std::get<1>(o.SourceKey), out);
-    DATA::WriteData(std::get<2>(o.SourceKey), out);
-
+    DATA::WriteTuple(o.date, out);
+    DATA::WriteTuple(o.WalletKey, out);
+    DATA::WriteTuple(o.SourceKey, out);
     DATA::WriteString(o.name, out);
     DATA::WriteData(o.money, out);
     DATA::WriteString(o.walletId, out);
@@ -42,25 +45,12 @@ void WRITE::WriteObject(const Object &o, std::ofstream &out) {
 }
 
 void WRITE::WriteReccuring(const RecurringRecord &record, std::ofstream &out) {
-    DATA::WriteData(std::get<0>(record.StartDate), out);
-    DATA::WriteData(std::get<1>(record.StartDate), out);
-    DATA::WriteData(std::get<2>(record.StartDate), out);
-
-    DATA::WriteData(std::get<0>(record.EndDate), out);
-    DATA::WriteData(std::get<1>(record.EndDate), out);
-    DATA::WriteData(std::get<2>(record.EndDate), out);
-
-    DATA::WriteData(std::get<0>(record.LastDate), out);
-    DATA::WriteData(std::get<1>(record.LastDate), out);
-    DATA::WriteData(std::get<2>(record.LastDate), out);
-
+    DATA::WriteTuple(record.StartDate, out);
+    DATA::WriteTuple(record.EndDate, out);
+    DATA::WriteTuple(record.LastDate, out);
     DATA::WriteData(record.amount, out);
     DATA::WriteString(record.name, out);
-
-    DATA::WriteData(std::get<0>(record.key), out);
-    DATA::WriteData(std::get<1>(record.key), out);
-    DATA::WriteData(std::get<2>(record.key), out);
-
+    DATA::WriteTuple(record.key, out);
     DATA::WriteString(record.walletName, out);
     DATA::WriteString(record.description, out);
     DATA::WriteData(record.originDay, out);
@@ -69,7 +59,7 @@ void WRITE::WriteReccuring(const RecurringRecord &record, std::ofstream &out) {
 
 void WRITE::WriteAccount(const ACCOUNT &acc, std::ofstream &out) {
     DATA::WriteString(acc.name, out);
-    DATA::WriteString(acc.password, out);
+    DATA::WriteTuple(acc.password, out);
 }
 
 // ------------------------------------------------------------------------------
@@ -97,25 +87,12 @@ void READ::ReadObject(Object &o, std::ifstream &inp) {
 }
 
 void READ::ReadReccuring(RecurringRecord &record, std::ifstream &inp) {
-    DATA::ReadData(std::get<0>(record.StartDate), inp);
-    DATA::ReadData(std::get<1>(record.StartDate), inp);
-    DATA::ReadData(std::get<2>(record.StartDate), inp);
-
-    DATA::ReadData(std::get<0>(record.EndDate), inp);
-    DATA::ReadData(std::get<1>(record.EndDate), inp);
-    DATA::ReadData(std::get<2>(record.EndDate), inp);
-
-    DATA::ReadData(std::get<0>(record.LastDate), inp);
-    DATA::ReadData(std::get<1>(record.LastDate), inp);
-    DATA::ReadData(std::get<2>(record.LastDate), inp);
-
+    DATA::ReadTuple(record.StartDate, inp);
+    DATA::ReadTuple(record.EndDate, inp);
+    DATA::ReadTuple(record.LastDate, inp);
     DATA::ReadData(record.amount, inp);
     DATA::ReadString(record.name, inp);
-
-    DATA::ReadData(std::get<0>(record.key), inp);
-    DATA::ReadData(std::get<1>(record.key), inp);
-    DATA::ReadData(std::get<2>(record.key), inp);
-
+    DATA::ReadTuple(record.key, inp);
     DATA::ReadString(record.walletName, inp);
     DATA::ReadString(record.description, inp);
     DATA::ReadData(record.originDay, inp);
@@ -124,5 +101,5 @@ void READ::ReadReccuring(RecurringRecord &record, std::ifstream &inp) {
 
 void READ::ReadAccount(ACCOUNT &acc, std::ifstream &inp) {
     DATA::ReadString(acc.name, inp);
-    DATA::ReadString(acc.password, inp);
+    DATA::ReadTuple(acc.password, inp);
 }

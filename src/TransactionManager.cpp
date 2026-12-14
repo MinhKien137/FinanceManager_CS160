@@ -30,12 +30,12 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
         return false;
     }
 
-    Object obj = Object(date, walletName, initBalance, walletName, "Initial Balance", 0);
+    Object obj = Object(date, INITIAL_BALANCE_NAME, initBalance, walletName, "", 0);
     if(walletName.empty()) {
         return false; // Wallet name cannot be empty
     }
-    if(initBalance == std::numeric_limits<long long>::min()) {
-        return false; 
+    if(initBalance > MAX_MONEY || initBalance < -MAX_MONEY) {
+        return false; // Opening balance out of the allowed range
     }
     if(walletsTree.get(obj.WalletKey).type != -1) {
         return false; // Wallet already exists
@@ -43,7 +43,9 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
     if(walletName == "ALL") {
         return false; // Cannot use reserved name
     }
-    walletsTree.ADD(obj, obj.WalletKey);
+    Object walletEntry = obj;
+    walletEntry.name = walletName;
+    walletsTree.ADD(walletEntry, walletEntry.WalletKey);
     if(initBalance != 0) {
         allTransactionTree.ADD(obj);
         if (initBalance > 0) incomeTree.ADD(obj, obj.SourceKey);
@@ -54,17 +56,21 @@ bool TransactionManager::initWallets(const std::string &walletName, long long in
 }
 
 bool TransactionManager::recordIncome(const tp &date, long long amount, const std::string &walletName, const std::string &sourceName, const std::string &description) {
-    if (walletName == "ALL" || walletName == "NOVALUE" || sourceName == "ALL" || sourceName == "NOVALUE") {
+        if (walletName == "ALL" || walletName == "NOVALUE" || sourceName == "ALL" || sourceName == "NOVALUE" || sourceName == INITIAL_BALANCE_NAME) {
         return false;
     }
-    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
-        return false; 
+    Object wallet = walletsTree.get(hasher.Hash(walletName));
+    if(wallet.type == -1) {
+        return false;
     }
-    if(amount <= 0) {
-        return false; 
+    if(amount <= 0 || amount > MAX_MONEY) {
+        return false;
+    }
+    if(wallet.money > MAX_BALANCE - amount) {
+        return false; // balance would exceed the allowed range
     }
     if(sourceName.empty()) {
-        return false; 
+        return false;
     }
     Object obj = Object(date, sourceName, amount, walletName, description, 1);
 
@@ -79,17 +85,21 @@ bool TransactionManager::recordIncome(const tp &date, long long amount, const st
 }
 
 bool TransactionManager::recordExpense(const tp &date, long long amount, const std::string &walletName, const std::string &categoryName, const std::string &description) {
-    if (walletName == "ALL" || walletName == "NOVALUE" || categoryName == "ALL" || categoryName == "NOVALUE") {
+    if (walletName == "ALL" || walletName == "NOVALUE" || categoryName == "ALL" || categoryName == "NOVALUE" || categoryName == INITIAL_BALANCE_NAME) {
         return false;
     }
-    if(walletsTree.get(hasher.Hash(walletName)).type == -1) {
+    Object wallet = walletsTree.get(hasher.Hash(walletName));
+    if(wallet.type == -1) {
         return false; 
     }
-    if(amount <= 0) {
+    if(amount <= 0 || amount > MAX_MONEY) {
         return false; 
     }
-    if(categoryName.empty()) {
-        return false; 
+    if(wallet.money < -MAX_BALANCE + amount) {
+        return false; // balance would go below the allowed range
+    }
+    if (categoryName.empty()) {
+        return false;
     }
     Object obj = Object(date, categoryName, -amount, walletName, description, 2);
 
@@ -309,25 +319,12 @@ int TransactionManager::EditWallet(const std::string &walletName, const std::str
         if (node->Val.walletId == walletName) {
             node->Val.walletId = newWalletName;
             node->Val.WalletKey = NewKey;
-
-            if (node->Val.type == 0) {
-                if (node->Val.money > 0) {
-                    incomeTree.RemoveTransaction(node->Val.SourceKey, node->Val);
-                } else if (node->Val.money < 0) {
-                    expenseTree.RemoveTransaction(node->Val.SourceKey, node->Val);
-                }
-
-                node->Val.SourceKey = NewKey;
-                node->Val.name = newWalletName;
+             if (node->Val.type == 0) {
                 node->Val.description = newDescription;
-
-                if (node->Val.money > 0) {
-                    incomeTree.ADD(node->Val, node->Val.SourceKey);
-                } else if (node->Val.money < 0) {
-                    expenseTree.ADD(node->Val, node->Val.SourceKey);
-                }
             }
-            walletsTree.ADD(node->Val, node->Val.WalletKey);
+            Object walletEntry = node->Val;
+            if (walletEntry.type == 0) walletEntry.name = newWalletName;
+            walletsTree.ADD(walletEntry, walletEntry.WalletKey);
         }
         node = history.GetNextNode(node);
     }
@@ -371,6 +368,9 @@ bool TransactionManager::addExpenseCategory(const std::string &categoryName, con
 }
 
 bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
+    if (sourceName == INITIAL_BALANCE_NAME) {
+        return false;
+    }
     if(incomeTree.get(hasher.Hash(sourceName)).type == -1) {
         return false; 
     }
@@ -394,6 +394,9 @@ bool TransactionManager::DeleteIncomeSource(const std::string &sourceName) {
 }
 
 bool TransactionManager::DeleteExpenseCategory(const std::string &categoryName) {
+    if (categoryName == INITIAL_BALANCE_NAME) {
+        return false;
+    }
     if(expenseTree.get(hasher.Hash(categoryName)).type == -1) {
         return false; 
     }
@@ -447,9 +450,8 @@ int TransactionManager::EditIncomeSource(const std::string &sourceName, const st
     while(node != nullptr) {
         if(node->Val.name == sourceName && node->Val.type == 1) {
             node->Val.name = newSourceName;
-            Object temp = node->Val;
-            temp.SourceKey = NewKey;
-            incomeTree.ADD(temp, temp.SourceKey);
+            node->Val.SourceKey = NewKey;
+            incomeTree.ADD(node->Val, node->Val.SourceKey);
             rebuild = true;
         }
         node = history.GetNextNode(node);
@@ -498,9 +500,8 @@ int TransactionManager::EditExpenseCategory(const std::string &categoryName, con
     while(node != nullptr) {
         if(node->Val.name == categoryName && node->Val.type == 2) {
             node->Val.name = newCategoryName;
-            Object temp = node->Val;
-            temp.SourceKey = NewKey;
-            expenseTree.ADD(temp, temp.SourceKey);
+            node->Val.SourceKey = NewKey;
+            expenseTree.ADD(node->Val, node->Val.SourceKey);
             rebuild = true;
         }
         node = history.GetNextNode(node);

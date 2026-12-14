@@ -41,9 +41,7 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
 
 bool rewriteTransactionsNameinFile(const char* path, int type, const std::string &oldName, const std::string &newName);
 
-void promptSourceCategoryManagement(const std::string& walletName);
-
-void promptAllWalletsStats();
+void promptSourceCategoryManagement(recurringTransactionManager& recurring, const std::string& walletName);
 
 int promptWalletSettings(recurringTransactionManager& recurring, const std::string& walletName);
 
@@ -61,16 +59,14 @@ void printDashboard();
 
 void promptAllWalletsStats();
 
-bool rewriteWalletRecords(const char* path, const std::string& oldName, const std::string& newName);
+bool rewriteWalletRecords(const char* path, const std::string& oldName, const std::string& newName, const std::string* newDescription, bool isWalletFile);
 
 bool saveAllAccounts();
 
 bool removeAccountByName(const std::string& name);
 
-int promptWalletSettings(recurringTransactionManager& recurring, const std::string& walletName);
-
 bool promptYears(ARRAY<int>& years);
 
 void promptOverallStatistics();
 
-std::string readPasswordMarked(const std::string &prompt, bool* outEof = nullptr);
+std::string readPasswordMarked(const std::string &prompt, bool* outEof = nullptr, bool* outInvalid = nullptr);

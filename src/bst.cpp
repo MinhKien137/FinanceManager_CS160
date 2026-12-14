@@ -9,7 +9,6 @@ BST_DATE::node::node() {
 // features of BST_DATE
 BST_DATE::BST_DATE() {
     root = new node();
-    num = 0;
 }
 
 BST_DATE::~BST_DATE() {
@@ -112,7 +111,6 @@ void BST_DATE::DELETEALL(node *cur) {
 void BST_DATE::DeleteAll() {
     DELETEALL(root);
     root = new node();
-    num = 0;
 }
 
 void BST_DATE::Remove(int DateCode, long long money) {

@@ -4,6 +4,7 @@
 #include <fstream>
 
 static const char* RECURRING_DATA_PATH = "data/recurring.bin";
+static const char* RECURRING_HISTORY_PATH = "data/recurring_history.bin";
 
 //AI08, AI13
 recurringTransactionManager::recurringTransactionManager(TransactionManager &transactionManager)
@@ -24,6 +25,7 @@ bool recurringTransactionManager::addNewIncomeRecurring(const tp &startDate, con
         return false;
     }
     recurringIncomeTransaction.PushBack(RecurringRecord(startDate, endDate, amount, sourceName, hasher.Hash(sourceName), walletName, description));
+    checkRecurringIncome(recurringIncomeTransaction.GetTail(), DATE::getCurrentDate());
     saveRecurringRules();
     return true;
 }
@@ -42,6 +44,7 @@ bool recurringTransactionManager::addNewExpenseRecurring(const tp &startDate, co
         return false;
     }
     recurringExpenseTransaction.PushBack(RecurringRecord(startDate, endDate, amount, categoryName, hasher.Hash(categoryName), walletName, description));
+    checkRecurringExpense(recurringExpenseTransaction.GetTail(), DATE::getCurrentDate());
     saveRecurringRules();
     return true;
 }
@@ -131,6 +134,7 @@ bool recurringTransactionManager::checkRecurringIncome(RecurringDeque::NodePtr n
         Object obj = Object(txDate, sourceName, amount, walletName, description, 1);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
+        appendRecurringHistory(obj);
 
         recurringIncomeTree.ADD(obj, obj.SourceKey);
     }
@@ -181,6 +185,8 @@ bool recurringTransactionManager::checkRecurringExpense(RecurringDeque::NodePtr 
         Object obj = Object(txDate, categoryName, -amount, walletName, description, 2);
         recurringTransactionTree.ADD(obj);
         recurringHistory.PushBack(obj);
+        appendRecurringHistory(obj);
+
         recurringExpenseTree.ADD(obj, obj.SourceKey);
     }
     return true;
@@ -277,6 +283,17 @@ void recurringTransactionManager::renameWalletInRules(const std::string &oldWall
         node = recurringExpenseTransaction.GetNextNode(node);
     }
     saveRecurringRules();
+    bool historyChanged = false;
+    DEQUE<Object>::NodePtr h = recurringHistory.GetHead();
+    while (h) {
+        if (h->Val.walletId == oldWalletName) {
+            h->Val.walletId = newWalletName;
+            h->Val.WalletKey = hasher.Hash(newWalletName);
+            historyChanged = true;
+        }
+        h = recurringHistory.GetNextNode(h);
+    }
+    if (historyChanged) saveRecurringHistory();
 }
 
 void recurringTransactionManager::removeWalletRules(const std::string &walletName) {
@@ -293,4 +310,157 @@ void recurringTransactionManager::removeWalletRules(const std::string &walletNam
         node = next;
     }
     saveRecurringRules();
+    purgeHistory(0, "", walletName);
+}
+
+int recurringTransactionManager::removeRulesBySource(const std::string &sourceName) {
+    int removed = 0;
+    const tp key = hasher.Hash(sourceName);
+    RecurringDeque::NodePtr node = recurringIncomeTransaction.GetHead();
+    while (node) {
+        RecurringDeque::NodePtr next = recurringIncomeTransaction.GetNextNode(node);
+        if (node->Val.key == key) {
+            recurringIncomeTransaction.deleteNode(node);
+            ++removed;
+        }
+        node = next;
+    }
+    if (removed > 0) saveRecurringRules();
+    purgeHistory(1, sourceName, "");
+    return removed;
+}
+
+int recurringTransactionManager::removeRulesByCategory(const std::string &categoryName) {
+    int removed = 0;
+    const tp key = hasher.Hash(categoryName);
+    RecurringDeque::NodePtr node = recurringExpenseTransaction.GetHead();
+    while (node) {
+        RecurringDeque::NodePtr next = recurringExpenseTransaction.GetNextNode(node);
+        if (node->Val.key == key) {
+            recurringExpenseTransaction.deleteNode(node);
+            ++removed;
+        }
+        node = next;
+    }
+    if (removed > 0) saveRecurringRules();
+    purgeHistory(2, categoryName, "");
+    return removed;
+}
+
+int recurringTransactionManager::renameSourceInRules(const std::string &oldName, const std::string &newName) {
+    int changed = 0;
+    const tp oldKey = hasher.Hash(oldName);
+    const tp newKey = hasher.Hash(newName);
+    RecurringDeque::NodePtr node = recurringIncomeTransaction.GetHead();
+    while (node) {
+        if (node->Val.key == oldKey) {
+            node->Val.name = newName;
+            node->Val.key = newKey;
+            ++changed;
+        }
+        node = recurringIncomeTransaction.GetNextNode(node);
+    }
+    if (changed > 0) saveRecurringRules();
+    renameHistory(1, oldName, newName);
+    return changed;
+}
+
+int recurringTransactionManager::renameCategoryInRules(const std::string &oldName, const std::string &newName) {
+    int changed = 0;
+    const tp oldKey = hasher.Hash(oldName);
+    const tp newKey = hasher.Hash(newName);
+    RecurringDeque::NodePtr node = recurringExpenseTransaction.GetHead();
+    while (node) {
+        if (node->Val.key == oldKey) {
+            node->Val.name = newName;
+            node->Val.key = newKey;
+            ++changed;
+        }
+        node = recurringExpenseTransaction.GetNextNode(node);
+    }
+    if (changed > 0) saveRecurringRules();
+    renameHistory(2, oldName, newName);
+    return changed;
+}
+
+void recurringTransactionManager::appendRecurringHistory(const Object &obj) {
+    ensureDataDirectoryExists();
+    std::ofstream outFile(RECURRING_HISTORY_PATH, std::ios::binary | std::ios::app);
+    if (!outFile.is_open()) return;
+    WRITE::WriteObject(obj, outFile);
+}
+
+void recurringTransactionManager::saveRecurringHistory() {
+    ensureDataDirectoryExists();
+    std::ofstream outFile(RECURRING_HISTORY_PATH, std::ios::binary | std::ios::trunc);
+    if (!outFile.is_open()) return;
+    DEQUE<Object>::NodePtr node = recurringHistory.GetHead();
+    while (node) {
+        WRITE::WriteObject(node->Val, outFile);
+        node = recurringHistory.GetNextNode(node);
+    }
+}
+
+void recurringTransactionManager::rebuildHistoryTrees() {
+    recurringIncomeTree.DeleteAll();
+    recurringExpenseTree.DeleteAll();
+    recurringTransactionTree.DeleteAll();
+    DEQUE<Object>::NodePtr node = recurringHistory.GetHead();
+    while (node) {
+        recurringTransactionTree.ADD(node->Val);
+        if (node->Val.type == 1) recurringIncomeTree.ADD(node->Val, node->Val.SourceKey);
+        else if (node->Val.type == 2) recurringExpenseTree.ADD(node->Val, node->Val.SourceKey);
+        node = recurringHistory.GetNextNode(node);
+    }
+}
+
+void recurringTransactionManager::loadRecurringHistory() {
+    std::ifstream inFile(RECURRING_HISTORY_PATH, std::ios::binary);
+    if (!inFile.is_open()) return;
+    while (inFile.peek() != std::ifstream::traits_type::eof()) {
+        Object obj;
+        READ::ReadObject(obj, inFile);
+        if (!inFile) break;
+        recurringHistory.PushBack(obj);
+    }
+    rebuildHistoryTrees();
+}
+
+int recurringTransactionManager::purgeHistory(int type, const std::string &name, const std::string &walletName) {
+    int purged = 0;
+    DEQUE<Object>::NodePtr node = recurringHistory.GetHead();
+    while (node) {
+        DEQUE<Object>::NodePtr next = recurringHistory.GetNextNode(node);
+        bool match = (type == 0) ? (node->Val.walletId == walletName)
+                                 : (node->Val.type == type && node->Val.name == name);
+        if (match) {
+            recurringHistory.deleteNode(node);
+            ++purged;
+        }
+        node = next;
+    }
+    if (purged > 0) {
+        saveRecurringHistory();
+        rebuildHistoryTrees();
+    }
+    return purged;
+}
+
+int recurringTransactionManager::renameHistory(int type, const std::string &oldName, const std::string &newName) {
+    int changed = 0;
+    const tp newKey = hasher.Hash(newName);
+    DEQUE<Object>::NodePtr node = recurringHistory.GetHead();
+    while (node) {
+        if (node->Val.type == type && node->Val.name == oldName) {
+            node->Val.name = newName;
+            node->Val.SourceKey = newKey;
+            ++changed;
+        }
+        node = recurringHistory.GetNextNode(node);
+    }
+    if (changed > 0) {
+        saveRecurringHistory();
+        rebuildHistoryTrees();
+    }
+    return changed;
 }

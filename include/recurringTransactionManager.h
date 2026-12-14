@@ -56,6 +56,12 @@ private:
     RecurringDeque recurringIncomeTransaction;
     RecurringDeque recurringExpenseTransaction;
 
+    void appendRecurringHistory(const Object &obj);
+    void saveRecurringHistory();
+    void rebuildHistoryTrees();
+    int purgeHistory(int type, const std::string &name, const std::string &walletName);
+    int renameHistory(int type, const std::string &oldName, const std::string &newName);
+
 public:
     explicit recurringTransactionManager(TransactionManager &transactionManager);
 
@@ -79,7 +85,14 @@ public:
 
     void saveRecurringRules();
     void loadRecurringRules();
+    void loadRecurringHistory();
 
     void renameWalletInRules(const std::string &oldWalletName, const std::string &newWalletName);
     void removeWalletRules(const std::string &walletName);
+
+    int removeRulesBySource(const std::string &sourceName);
+    int removeRulesByCategory(const std::string &categoryName);
+
+    int renameSourceInRules(const std::string &oldName, const std::string &newName);
+    int renameCategoryInRules(const std::string &oldName, const std::string &newName);
 };

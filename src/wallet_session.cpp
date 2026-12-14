@@ -2,6 +2,22 @@
 #include <fstream>
 #include <limits>
 #include <ctime>
+#include <cstdio>
+#include <string>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <conio.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+#endif
 
 #ifdef _WIN32
 #include <conio.h>
@@ -41,6 +57,18 @@ void ensureDataDirectoryExists(){
 }
 
 void ClearScreen() {
+#ifdef _WIN32
+    // Older Windows consoles print the escape codes literally unless virtual-terminal mode is switched on.
+    static bool vtEnabled = false;
+    if (!vtEnabled){
+        HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD mode = 0;
+        if (console != INVALID_HANDLE_VALUE && GetConsoleMode(console, &mode)){
+            SetConsoleMode(console, mode | 0x0004);      // ENABLE_VIRTUAL_TERMINAL_PROCESSING
+        }
+        vtEnabled = true;
+    }
+#endif
     std::cout << "\033[2J\033[H\n\n";
     std::cout.flush();
 }
@@ -104,14 +132,20 @@ void ensureTransactionsLoaded(){
     }
 
     DEQUE <Object> RemainObject;
+    bool dropped = false;        // some record was removed -> the file really needs to be rewritten
+    bool readFailed = false;     // the file could not be read to the end -> never rewrite it
     while (inFile.peek() != std::ifstream::traits_type::eof()){
         Object txObject;
         READ::ReadObject(txObject, inFile);
         if (!inFile){
+            readFailed = true;
             break;
         }
 
-        if (txObject.name == Trash().name) continue;
+        if (txObject.name == Trash().name){
+            dropped = true;
+            continue;
+        }
         RemainObject.PushBack(txObject);
 
         if (txObject.type == 1){
@@ -124,14 +158,27 @@ void ensureTransactionsLoaded(){
     }
     inFile.close();
 
-    std::ofstream outFile(TX_FILE_PATH, std::ios::binary | std::ios::trunc);
-    if (outFile.is_open()){
-        while (!RemainObject.IsEmpty()) {
-            WRITE::WriteObject(RemainObject.Front(), outFile);
-            RemainObject.PopFront();
-        }
-        outFile.close();
+    if (!dropped || readFailed){
+        return;
     }
+
+    const std::string tmpPath = std::string(TX_FILE_PATH) + ".tmp";
+    std::ofstream outFile(tmpPath, std::ios::binary | std::ios::trunc);
+    if (!outFile.is_open()){
+        return;
+    }
+    while (!RemainObject.IsEmpty()) {
+        WRITE::WriteObject(RemainObject.Front(), outFile);
+        RemainObject.PopFront();
+    }
+    outFile.flush();
+    if (!outFile){
+        std::remove(tmpPath.c_str());
+        return;
+    }
+
+    std::remove(TX_FILE_PATH);
+    std::rename(tmpPath.c_str(), TX_FILE_PATH);
 }
 
 bool appendTransactionToFile(const Object& txObj){
@@ -211,18 +258,6 @@ bool removeWalletFromFile(const std::string& targetWalletName){
     return ok;
 }
 
-ACCOUNT* findAccountInDeque(const std::string& name){
-    ensureAccountsLoaded();
-    DEQUE<ACCOUNT>::NodePtr cur = accountDeque.GetHead();
-    while (cur != nullptr){
-        if (cur -> Val.name == name){
-            return &(cur -> Val);
-        }
-        cur = accountDeque.GetNextNode(cur);
-    }
-    return nullptr;
-}
-
 std::string promptOptionalText(const std::string& label){
     std::string input;
     std::cout << "Enter " << label << " (Optional, press Enter to skip): ";
@@ -235,7 +270,7 @@ bool promptRequiredText(const std::string& label, std::string& outValue){
         std::cout << "Enter " << label << ": ";
         if (!std::getline(std::cin, outValue)) return false;
 
-        if (outValue == "ALL" || outValue == "NOVALUE") {
+        if (outValue == "ALL" || outValue == "NOVALUE" || outValue == INITIAL_BALANCE_NAME) {
             std::cout << "Invalid " << label << ", please enter again.\n";
             continue;
         }
@@ -318,20 +353,25 @@ std::string promptWalletSession(){
                 continue;
             }
             std::string password;
-            bool eof = false;
+            bool eof = false, invalid = false;
             while (true){
-                password = readPasswordMarked("Enter password: ",&eof);
-                if(eof) return "";
+                password = readPasswordMarked("Enter password (ASCII only): ", &eof, &invalid);
+                if (eof) return "";
+                if (invalid){
+                    std::cout << "Invalid characters detected (ASCII only, please turn off Vietnamese IME). Try again.\n\n";
+                    continue;
+                }
                 if (!password.empty()) break;
+                if (std::feof(stdin) || std::cin.eof()) return "";
                 std::cout << "Password cannot be empty. Try again." << "\n\n";
             }
             long long initBalance;
             std::cout << "Enter initial balance (negative allowed for debt): ";
-            while (!(std::cin >> initBalance) || initBalance <= std::numeric_limits<long long>::min()){
+            while (!(std::cin >> initBalance) || initBalance > MAX_MONEY || initBalance < -MAX_MONEY){
                 if (std::cin.eof() || std::cin.bad()) return "";
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << "Invalid balance. Please enter initial balance again: ";
+                std::cout << "Invalid balance (allowed range: +/-1,000,000,000,000,000). Please enter initial balance again: ";
             }
             std::cin.ignore(10000, '\n');
             std::string description = promptOptionalText("description");
@@ -354,9 +394,7 @@ std::string promptWalletSession(){
                 printDashboard();
                 continue;
             }
-            ACCOUNT newAcc;
-            newAcc.name = walletName;
-            newAcc.password = password;
+            ACCOUNT newAcc(walletName, password);
             if (!appendAccountToFile(newAcc)){
                 manager.DeleteWallet(walletName);
                 removeWalletFromFile(walletName);
@@ -418,10 +456,14 @@ std::string promptWalletSession(){
             int attempts = 0;
             bool check = false;
             while (attempts < maxAttempts){
-                bool eof = false;
-                std::string inputPassword = readPasswordMarked("Enter password: ",&eof);
-                if(eof) return "";
-                if (inputPassword == acc -> password){
+                bool eof = false, invalid = false;
+                std::string inputPassword = readPasswordMarked("Enter password: ", &eof, &invalid);
+                if (eof) return "";
+                if (invalid){
+                    std::cout << "Invalid characters (ASCII only, please turn off Vietnamese IME). Try again.\n";
+                    continue;
+                }
+                if (hasher.Hash(inputPassword) == acc -> password){
                     check = true;
                     break;
                 }
@@ -488,7 +530,7 @@ bool promptWalletMenu(recurringTransactionManager& recurring, const std::string&
             promptRecurringTransactions(recurring, walletName);
         }
         else if (option == 7){
-            promptSourceCategoryManagement(walletName);
+            promptSourceCategoryManagement(recurring, walletName);
         }
         else if (option == 8){
             if (promptWalletSettings(recurring, walletName) == 1){
@@ -543,7 +585,7 @@ void promptDeposit(const std::string& walletName){
             std::cout << "Warning: deposit recorded in session, but failed to save to disk.\n";
         }
     }
-    else std::cout << "\n" << "Failed to record deposit." << "\n";
+    else std::cout << "\n" << "Failed to record deposit. Wallet not found, or the amount / balance is outside the allowed range (max 1,000,000,000,000,000 per transaction)." << "\n";
     PauseScreen();
 }
 
@@ -557,9 +599,23 @@ void promptWithdraw(const std::string& walletName){
         if (std::cin.eof() || std::cin.bad()) return;
         std::cin.clear();
         std::cin.ignore(10000, '\n');
-        std::cout << "Invalid withdraw amount. Enter withdraw amount again: ";
+                std::cout << "Invalid withdraw amount. Enter withdraw amount again: ";
     }
     std::cin.ignore(10000, '\n');
+
+    long long currentBalance = manager.getWalletBalance(walletName);
+    if (currentBalance < amount){
+        std::string answer;
+        std::cout << "\n" << "WARNING: this withdrawal (" << moneyStr(amount) << ") is larger than the current balance ("
+                  << moneyStr(currentBalance) << ")." << "\n";
+        std::cout << "The wallet balance would become " << moneyStr(currentBalance - amount) << "." << "\n";
+        std::cout << "Continue? (y/N): ";
+        if (!std::getline(std::cin, answer) || (answer != "y" && answer != "Y")){
+            std::cout << "\n" << "Withdraw cancelled." << "\n";
+            PauseScreen();
+            return;
+        }
+    }
     std::tuple<int, int, int> date = DATE::getCurrentDate();
     std::string categoryName;
     if (!promptRequiredText("category", categoryName)){
@@ -577,7 +633,7 @@ void promptWithdraw(const std::string& walletName){
         }
     }
     else{
-        std::cout << "\n" << "Failed to record withdraw. Wallet not found or invalid amount." << "\n";
+        std::cout << "\n" << "Failed to record withdraw. Wallet not found, or the amount / balance is outside the allowed range (max 1,000,000,000,000,000 per transaction)." << "\n";
     }
     PauseScreen();
 }
@@ -680,19 +736,55 @@ void promptRecurringTransactions(recurringTransactionManager& recurring, const s
         std::cout << "1. Add recurring income" << "\n";
         std::cout << "2. Add recurring expense" << "\n";
         std::cout << "3. Delete recurring transaction" << "\n";
-        std::cout << "4. Back to wallet menu" << "\n";
-        std::cout << "Select option (1-4): ";
-        while (!(std::cin >> option) || option < 1 || option > 4){
+        std::cout << "4. Recurring statistics (by source / category)" << "\n";
+        std::cout << "5. Back to wallet menu" << "\n";
+        std::cout << "Select option (1-5): ";
+        while (!(std::cin >> option) || option < 1 || option > 5){
             if (std::cin.eof() || std::cin.bad()){
                 return;
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid option. Please enter 1 to 4: ";
+            std::cout << "Invalid option. Please enter 1 to 5: ";
         }
         std::cin.ignore(10000, '\n');
-        if (option == 4){
+        if (option == 5){
             return;
+        }
+        if (option == 4){
+            ClearScreen();
+            int kind{};
+            std::cout << "\n" << "RECURRING STATISTICS (all wallets)" << "\n";
+            std::cout << "1. Recurring income by source" << "\n";
+            std::cout << "2. Recurring expense by category" << "\n";
+            std::cout << "Select type (1 or 2): ";
+            while (!(std::cin >> kind) || (kind != 1 && kind != 2)){
+                if (std::cin.eof() || std::cin.bad()){
+                    return;
+                }
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid option. Please enter 1 or 2: ";
+            }
+            std::cin.ignore(10000, '\n');
+
+            std::string statName;
+            if (!promptRequiredText(kind == 1 ? "source name" : "category name", statName)){
+                std::cout << "\n" << "Action cancelled." << "\n";
+                PauseScreen();
+                continue;
+            }
+            std::tuple<int, int, int> statStart;
+            std::tuple<int, int, int> statEnd;
+            promptDateRange(statStart, statEnd);
+
+            long long total = (kind == 1) ? recurring.getRecurringIncomeBySource(statName, statStart, statEnd)
+                                          : recurring.getRecurringExpenseByCategory(statName, statStart, statEnd);
+            std::cout << "\n" << "Range: " << DATE::dateStr(statStart) << " to " << DATE::dateStr(statEnd) << "\n";
+            std::cout << (kind == 1 ? "Recurring income from source [" : "Recurring expense in category [") << statName << "]: "
+                      << moneyStr(total) << "\n";
+            PauseScreen();
+            continue;
         }
         if (option == 1 || option == 2){
             ClearScreen();
@@ -865,7 +957,7 @@ bool rewriteTransactionsNameinFile(const char* path, int type, const std::string
     return (bool)outFile;
 }
 
-void promptSourceCategoryManagement(const std::string& walletName){
+void promptSourceCategoryManagement(recurringTransactionManager& recurring, const std::string& walletName){
     while (true){
         ClearScreen();
         int option = 0;
@@ -873,20 +965,70 @@ void promptSourceCategoryManagement(const std::string& walletName){
         std::cout << "Wallet [" << walletName << "]" << "\n";
         std::cout << "1. Delete income source" << "\n";
         std::cout << "2. Delete expense category" << "\n";
-        std::cout << "3. Back to wallet menu" << "\n";
-        std::cout << "Select option (1-3): ";
-        while (!(std::cin >> option) || option < 1 || option > 3){
+        std::cout << "3. Rename income source (also updates recurring rules)" << "\n";
+        std::cout << "4. Rename expense category (also updates recurring rules)" << "\n";
+        std::cout << "5. Back to wallet menu" << "\n";
+        std::cout << "Select option (1-5): ";
+        while (!(std::cin >> option) || option < 1 || option > 5){
             if (std::cin.eof() || std::cin.bad()){
                 return;
             }
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << "Invalid option. Please enter 1 to 3: ";
+            std::cout << "Invalid option. Please enter 1 to 5: ";
         }
         std::cin.ignore(10000, '\n');
 
-        if (option == 3){
+        if (option == 5){
             return;
+        }
+
+        if (option == 3 || option == 4){
+            ClearScreen();
+            bool renameSource = (option == 3);
+            std::string oldName, newName;
+            std::cout << "\n" << (renameSource ? "RENAME INCOME SOURCE" : "RENAME EXPENSE CATEGORY") << "\n";
+            if (!promptRequiredText(renameSource ? "current source name" : "current category name", oldName)
+                || !promptRequiredText(renameSource ? "new source name" : "new category name", newName)){
+                std::cout << "\n" << "Action cancelled." << "\n";
+                PauseScreen();
+                continue;
+            }
+
+            int rc = renameSource ? manager.EditIncomeSource(oldName, newName)
+                                  : manager.EditExpenseCategory(oldName, newName);
+            if (rc == 0){
+                if (!rewriteTransactionsNameinFile(TX_FILE_PATH, renameSource ? 1 : 2, oldName, newName)){
+                    std::cout << "\n" << "Warning: the change could not be fully saved to disk." << "\n";
+                }
+                int changedRules = renameSource ? recurring.renameSourceInRules(oldName, newName)
+                                                : recurring.renameCategoryInRules(oldName, newName);
+                std::cout << "\n" << (renameSource ? "Income source" : "Expense category") << " renamed to [" << newName << "]." << "\n";
+                if (changedRules > 0){
+                    std::cout << changedRules << " recurring rule(s) were updated to the new name." << "\n";
+                }
+            }
+            else if (rc == 2){
+                int changedRules = renameSource ? recurring.renameSourceInRules(oldName, newName)
+                                                : recurring.renameCategoryInRules(oldName, newName);
+                if (changedRules > 0){
+                    std::cout << "\n" << changedRules << " recurring rule(s) were updated to [" << newName << "]." << "\n";
+                }
+                else{
+                    std::cout << "\n" << (renameSource ? "Income source" : "Expense category") << " [" << oldName << "] not found." << "\n";
+                }
+            }
+            else if (rc == 3){
+                std::cout << "\n" << "The new name must be different from the current one." << "\n";
+            }
+            else if (rc == 4){
+                std::cout << "\n" << "[" << newName << "] already exists. Choose another name." << "\n";
+            }
+            else{
+                std::cout << "\n" << "This name cannot be used (reserved name)." << "\n";
+            }
+            PauseScreen();
+            continue;
         }
 
         ClearScreen();
@@ -899,15 +1041,38 @@ void promptSourceCategoryManagement(const std::string& walletName){
             continue;
         }
 
+        std::string confirmation;
+        std::cout << "\n" << "WARNING: deleting " << (isSource ? "income source" : "expense category") << " [" << targetName
+                  << "] also DELETES ALL transactions and recurring rules that use it, in ALL wallets." << "\n";
+        std::cout << "Wallet balances will change and this cannot be undone." << "\n";
+        std::cout << "Type DELETE to confirm (press Enter to cancel): ";
+        if (!std::getline(std::cin, confirmation) || confirmation != "DELETE"){
+            std::cout << "\n" << "Action cancelled." << "\n";
+            PauseScreen();
+            continue;
+        }
+
         bool ok = isSource ? manager.DeleteIncomeSource(targetName) : manager.DeleteExpenseCategory(targetName);
         if (ok){
             if (!rewriteTransactionsNameinFile(TX_FILE_PATH, isSource ? 1 : 2, targetName, Trash().name)){
                 std::cout << "\n" << "Warning: the change could not be fully saved to disk." << "\n";
             }
+            int removedRules = isSource ? recurring.removeRulesBySource(targetName)
+                                        : recurring.removeRulesByCategory(targetName);
             std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " deleted successfully." << "\n";
+            if (removedRules > 0){
+                std::cout << removedRules << " recurring rule(s) using it were also deleted." << "\n";
+            }
         }
         else{
-            std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " not found or cannot be deleted." << "\n";
+            int removedRules = isSource ? recurring.removeRulesBySource(targetName)
+                                        : recurring.removeRulesByCategory(targetName);
+            if (removedRules > 0){
+                std::cout << "\n" << removedRules << " recurring rule(s) using [" << targetName << "] were deleted." << "\n";
+            }
+            else{
+                std::cout << "\n" << (isSource ? "Income source" : "Expense category") << " not found or cannot be deleted." << "\n";
+            }
         }
         PauseScreen();
     }
@@ -1149,7 +1314,7 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
                     cancelled = true;
                     break;
                 }
-                if (currentPassword == acc->password){
+                if (hasher.Hash(currentPassword) == acc->password){
                     verified = true;
                     break;
                 }
@@ -1169,22 +1334,26 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             }
             std::string newPassword;
             while (true){
-                bool eof = false;
+                bool eof = false, invalid = false;
                 std::string confirmPassword;
-                newPassword = readPasswordMarked("Enter new password (press Enter to cancel): ",&eof);
-                if(eof) return 0;
+                newPassword = readPasswordMarked("Enter new password (ASCII only, press Enter to cancel): ", &eof, &invalid);
+                if (eof) return 0;
+                if (invalid){
+                    std::cout << "Invalid characters detected (ASCII only, please turn off Vietnamese IME). Try again.\n\n";
+                    continue;
+                }
                 if (newPassword.empty()){
                     cancelled = true;
                     break;
                 }
-                if (newPassword == acc->password){
+                if (hasher.Hash(newPassword) == acc->password){
                     std::cout << "The new password must be different from the current one." << "\n\n";
                     continue;
                 }
-                confirmPassword = readPasswordMarked("Confirm new password: ",&eof);
-                if(eof) return 0;
-                if (confirmPassword != newPassword){
-                    std::cout << "Passwords do not match. Try again." << "\n\n";
+                confirmPassword = readPasswordMarked("Confirm new password: ", &eof, &invalid);
+                if (eof) return 0;
+                if (invalid || confirmPassword != newPassword){
+                    std::cout << "Passwords do not match or contain invalid characters. Try again." << "\n\n";
                     continue;
                 }
                 break;
@@ -1192,8 +1361,8 @@ int promptWalletSettings(recurringTransactionManager& recurring, const std::stri
             if (cancelled){
                 continue;
             }
-            std::string oldPassword = acc->password;
-            acc->password = newPassword;
+            tp oldPassword = acc->password;
+            acc->password = hasher.Hash(newPassword);
             if (!saveAllAccounts()){
                 acc->password = oldPassword;       // keep memory and file consistent
                 std::cout << "\n" << "Failed to save the new password. Password not changed." << "\n";
@@ -1250,7 +1419,7 @@ bool promptYears(ARRAY<int>& years) {
         while (iss >> token){
             any = true;
             bool digitsOnly = !token.empty() && token.size() <= 4;
-            for (int i = 0; i < token.size() && digitsOnly; i++){
+            for (size_t i = 0; i < token.size() && digitsOnly; i++){
                 if (!(token[i] >= '0' && token[i] <= '9')) digitsOnly = false;
             }
             int year = digitsOnly ? std::stoi(token) : 0;
@@ -1353,8 +1522,10 @@ static int readSingleCharNoEcho(){
 #endif
 }
 
-std::string readPasswordMarked(const std::string& prompt, bool* outEof){
+std::string readPasswordMarked(const std::string& prompt, bool* outEof, bool* outInvalid){
     if(outEof) *outEof = false;
+    if(outInvalid) *outInvalid = false;
+    bool hasInvalid = false;
     std::string password = "";
     std::cout << prompt << std::flush;
 
@@ -1391,6 +1562,34 @@ std::string readPasswordMarked(const std::string& prompt, bool* outEof){
         }
 #else
         if (ch == 27) {
+            // Wait at most ~0.1s for the rest of an escape sequence (arrow keys send
+            // ESC [ A). A lone ESC key press has nothing after it, so it must NOT
+            // swallow the next character the user types.
+            termios oldt{};
+            bool timed = isatty(STDIN_FILENO) && tcgetattr(STDIN_FILENO, &oldt) == 0;
+            if (timed) {
+                termios t = oldt;
+                t.c_cc[VMIN] = 0;
+                t.c_cc[VTIME] = 1;
+                tcsetattr(STDIN_FILENO, TCSANOW, &t);
+            }
+            int next = readSingleCharNoEcho();
+            if (timed) {
+                tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+            }
+            if (next == EOF) {
+                if (timed) clearerr(stdin);   // timeout: lone ESC
+                else if (std::feof(stdin)) { if(outEof) *outEof = true; std::cout << std::endl; break; }
+                continue;
+            }
+            if (next == '[' || next == 'O') {
+                int c;
+                do {
+                    c = readSingleCharNoEcho();
+                } while (c != EOF && !(c >= 0x40 && c <= 0x7E));
+            } else {
+                std::ungetc(next, stdin);     // not an escape sequence: handle it normally
+            }
             continue;
         }
 #endif
@@ -1398,8 +1597,11 @@ std::string readPasswordMarked(const std::string& prompt, bool* outEof){
         if (ch >= 32 && ch <= 126) {
             password.push_back(static_cast<char>(ch));
             std::cout << '*' << std::flush;
+        } else {
+            hasInvalid = true;
         }
     }
 
+    if (outInvalid) *outInvalid = hasInvalid;
     return password;
 }

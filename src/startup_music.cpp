@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <fcntl.h>
 #include <mach-o/dyld.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -166,7 +167,6 @@ StartupMusic::~StartupMusic() {
 
 // Play music
 bool StartupMusic::play(const std::wstring& filePath) {
-
 #ifdef _WIN32
 
     if (opened_) {
@@ -232,10 +232,27 @@ bool StartupMusic::play(const std::wstring& filePath) {
     }
 
     if (pid == 0) {
-        // Child process: execute afplay.
+        // Child: become leader of its own process group so stop() can kill
+        // both the loop shell and the afplay it spawns.
+        setpgid(0, 0);
+
+        // Child process: keep afplay's messages off the application's screen.
+        int devNull = open("/dev/null", O_WRONLY);
+        if (devNull >= 0) {
+            dup2(devNull, STDOUT_FILENO);
+            dup2(devNull, STDERR_FILENO);
+            close(devNull);
+        }
+
+        // Loop forever: replay when afplay finishes. Stop looping if the
+        // application is gone ($PPID dead) or afplay fails (bad file).
         execl(
+            "/bin/sh",
+            "sh",
+            "-c",
+            "while kill -0 \"$PPID\" 2>/dev/null; do \"$1\" \"$2\" || exit 1; done",
+            "sh",
             STARTUP_MUSIC_PLAYER,
-            "afplay",
             musicFile.c_str(),
             static_cast<char*>(nullptr)
         );
@@ -244,13 +261,27 @@ bool StartupMusic::play(const std::wstring& filePath) {
         _exit(127);
     }
 
+    setpgid(pid, pid);   // ignore the result; the child also does it
+
     // Parent process: save child PID.
     processId_ = static_cast<long>(pid);
+
+    // Give afplay a moment to start. If it has already exited (unreadable / invalid audio file,
+    // exec failure), report it instead of silently pretending that music is playing.
+    usleep(200000);
+    int status = 0;
+    if (waitpid(pid, &status, WNOHANG) == pid) {
+        processId_ = -1;
+        std::cerr << "afplay stopped immediately. The file may not be a valid audio file: "
+                  << musicFile << '\n';
+        return false;
+    }
 
     return true;
 
 #else
 
+    (void)filePath;
     std::cerr << "StartupMusic is not supported on this OS.\n";
     return false;
 
@@ -280,6 +311,7 @@ void StartupMusic::stop() {
     pid_t pid = static_cast<pid_t>(processId_);
 
     // Terminate afplay.
+    kill(-pid, SIGTERM);
     if (kill(pid, SIGTERM) == -1 && errno != ESRCH) {
         perror("kill");
     }

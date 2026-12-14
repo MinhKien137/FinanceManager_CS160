@@ -24,7 +24,6 @@ private:
     };
 
     node *root;
-    int num;
 
     long long INC(node *t);
     long long EXP(node *t);

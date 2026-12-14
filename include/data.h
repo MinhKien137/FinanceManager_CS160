@@ -3,6 +3,7 @@
 #include <fstream>
 #include <cstdint>
 #include <string>
+#include <tuple>
 
 #include "recurringTransactionManager.h"
 #include "wallet_session.h"
@@ -14,6 +15,9 @@ namespace DATA {
 
     void WriteString(const std::string &s, std::ofstream &out);
     void ReadString(std::string &s, std::ifstream &inp);
+
+    void WriteTuple(const std::tuple <int, int, int> &tp, std::ofstream &out);
+    void ReadTuple(std::tuple <int, int, int> &tp, std::ifstream &inp);
 }
 
 namespace WRITE {

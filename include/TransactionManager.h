@@ -10,6 +10,14 @@
 #include "hash.h"
 #include "bst.h"
 
+extern std::string currentWallet;
+extern std::tuple <int, int, int> currentWalletKey;
+
+constexpr long long MAX_MONEY   = 1000000000000000LL;    // 10^15
+constexpr long long MAX_BALANCE = 100000000000000000LL;  // 10^17
+
+const std::string INITIAL_BALANCE_NAME = "Initial Balance";
+
 class recurringTransactionManager;
 
 class TransactionManager {
