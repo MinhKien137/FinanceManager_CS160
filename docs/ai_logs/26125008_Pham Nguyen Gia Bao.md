@@ -5,7 +5,7 @@
 - **Model:** Gemini (Auto)
 - **Number of chat sessions:** 1 continuous conversation, grouped by project-work phase
 
-## Session 1 — Date not individually available | Gemini Auto
+## Session 1 | Gemini Auto
 
 - **AI Tool / Model:** Gemini (Auto)
 - **Purpose:** Understand the existing data structures, define the user-facing workflow, implement wallet sessions and transaction actions, and refine the UI to match the team code.
@@ -589,7 +589,7 @@ nhất không
     đồng thời
 - gom toàn bộ phần nhập liệu (User Input Handling) thành một quy chuẩn cực kỳ
     gọn gàng.
-- Mô Hình Nhập Liệu Thống Nhất (2-Step
+- Mô Hình Nhập Liệu Thống Nhất (2-Step)
 
 ##### [KEY POINTS / DESIGN CONSEQUENCES]
 - Keep wallet selection and the active-wallet context consistent across the
@@ -635,10 +635,10 @@ có cần phải kiểm tra tính hợp lệ của đầu vào không
     sau đây:
 - 1. Tại sao phải kiểm tra đầu vào (Validation)?
 - Tránh sập chương trình (Crash): Khi chương trình yêu cầu nhập số tiền (
-- lặp vô hạn.
+- lặp vô hạn)
 - Chặn ngày tháng "ma" (Invalid Dates): Người dùng có thể nhập những ngày
     không
-- có thật trên lịch (ví dụ: ngày 31 tháng 4, ngày 29
+- có thật trên lịch (ví dụ: ngày 31 tháng 4)
 
 ##### [KEY POINTS / DESIGN CONSEQUENCES]
 - Keep wallet selection and the active-wallet context consistent across the
@@ -694,11 +694,11 @@ không và đưa tên file chứa của các lệnh đó
 - BST_KEY (cấu trúc cây
 - quản lý ví/nguồn tiền)
 - wallet_tree.ADD(obj)
-- bst.h (và
+- bst.h và
 - wallet_tree.get(key,
 - root)
-- bst.h (và
-- wallet_tree.GetRange(
+- bst.h và
+- wallet_tree.GetRange()
 - key, startDate,
 
 ##### [KEY POINTS / DESIGN CONSEQUENCES]
@@ -847,7 +847,7 @@ vậy nó có sẵn trong file t gửi m không?
 - Cái có sẵn trong file của team: Hàm băm ( HASH ), cấu trúc tuple, và cây (
 - BST_KEY ).
 - Cái bạn tự khởi tạo thêm: Biến lưu trữ tạm thời activeKey (ví dụ kiểu
-- thái tài khoản đang thao tác trong suốt
+- thái tài khoản đang thao tác trong suốt)
 
 ##### [KEY POINTS / DESIGN CONSEQUENCES]
 - Keep wallet selection and the active-wallet context consistent across the
