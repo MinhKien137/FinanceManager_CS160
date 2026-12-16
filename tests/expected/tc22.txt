@@ -1,0 +1,3 @@
+Invalid amount. Enter amount again:
+End date cannot be before start date. Please enter end date again.
+Recurring income added successfully.

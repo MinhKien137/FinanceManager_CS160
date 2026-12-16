@@ -1,0 +1,3 @@
+Incorrect password (4 attempt(s) left).
+Incorrect password (1 attempt(s) left).
+Too many failed attempts.

@@ -1,0 +1,3 @@
+Recurring transaction not found for wallet [DelRecW].
+Deleting recurring transaction successfully.
+Recurring income from source [PartTime]: 600

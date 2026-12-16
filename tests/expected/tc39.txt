@@ -1,0 +1,3 @@
+(no wallet yet - choose 1 to create your first one)
+Wallet [FreshW] created. Logged in successfully.
+Current Balance: 750

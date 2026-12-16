@@ -1,0 +1,5 @@
+Incorrect password (2 attempt(s) left).
+The new password must be different from the current one.
+Passwords do not match or contain invalid characters. Try again.
+Password changed successfully.
+Logged in to wallet [PwdW] successfully.

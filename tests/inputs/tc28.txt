@@ -1,0 +1,21 @@
+1
+ResW
+p1
+500
+
+
+2
+100
+Bonus
+
+
+7
+1
+ALL
+NOVALUE
+Initial Balance
+Bonus
+
+
+5
+10

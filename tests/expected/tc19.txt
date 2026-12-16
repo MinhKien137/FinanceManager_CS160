@@ -1,0 +1,6 @@
+Recurring expense added successfully.
+2026-01-31
+2026-02-28
+2026-03-31
+2026-04-30
+Current Balance: 600

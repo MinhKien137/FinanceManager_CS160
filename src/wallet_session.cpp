@@ -34,6 +34,7 @@
 
 #ifdef _WIN32
 #include <direct.h>
+#include <io.h>
 #else
 #include <sys/stat.h>
 #endif
@@ -1516,8 +1517,14 @@ struct TermiosGuard {
 
 static int readSingleCharNoEcho(){
 #ifdef _WIN32
+    if (!_isatty(_fileno(stdin))) {
+        return std::cin.get();
+    }
     return _getch();
 #else
+    if (!isatty(STDIN_FILENO)) {
+        return std::cin.get();
+    }
     return std::getchar();
 #endif
 }

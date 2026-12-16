@@ -43,6 +43,9 @@ private:
 
     std::pair<long long, long long> getTotal();
 
+    BST_DATE(const BST_DATE&) = delete; //Copy constructor
+    BST_DATE& operator=(const BST_DATE&) = delete; //Copy assignment operator
+
 public:
     BST_DATE ();
     ~BST_DATE ();

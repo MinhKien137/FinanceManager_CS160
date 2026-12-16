@@ -1,0 +1,4 @@
+Wallet name does not match. Deletion cancelled.
+Wallet [TempW] deleted.
+1,000
+!   - TempW

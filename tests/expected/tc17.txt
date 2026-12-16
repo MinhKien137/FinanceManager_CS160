@@ -1,0 +1,4 @@
+Start date cannot be after end date. Please enter the range again.
+Total Income: 1500
+Total Expense: 400
+Net Balance Change: 1100
