@@ -3,14 +3,14 @@
 - **Member:** Phan Hoang Huy Thinh (HuyThinh2009, ExtremelyShadow)
 - **Tools:** ChatGPT, Claude, Gemini
 - **Model:** ChatGPT(GPT-6)  Claude (Sonnet 5.5)  Gemini (Auto)   
-- **Number of chat sessions:** 3 Sessions
+- **Number of chat sessions:** 5 Sessions
 
 ---
 
 ## Session 1 — 2026-10-26 | AI03
 
 - **AI Tool / Model:** ChatGPT (GPT-6)
-- **Purpose:** Generating code — To create three custom string hash functions without STL and combine them into a triple hash
+- **Purpose:** Generating code — To learn common string hashing techniques and create three hash functions in separate header and source files
 - **Related Files / Functions:** `hash.h`, `hash.cpp`
 
 ### Turn 1
@@ -845,7 +845,13 @@ Có, dữ liệu đầu vào có thể bị cố tình tạo collision
 
 ---
 
-### Turn 4
+## Session 2 — 2026-10-26 | AI26
+
+- **AI Tool / Model:** ChatGPT (GPT-6)
+- **Purpose:** Generating code — To handle uppercase, spaces and Vietnamese text, adjust the hash formula and store three hash values without STL
+- **Related Files / Functions:** `hash.h`, `hash.cpp`
+
+### Turn 1
 
 #### [USER]
 
@@ -962,7 +968,7 @@ Nếu bạn chỉ dùng hash để so sánh chuỗi con trong thuật toán, có
 
 ---
 
-### Turn 5
+### Turn 2
 
 #### [USER]
 
@@ -1080,7 +1086,7 @@ Mỗi trường hợp sẽ có cách triển khai khác nhau một chút.
 
 ---
 
-### Turn 6
+### Turn 3
 
 #### [USER]
 
@@ -1195,7 +1201,7 @@ Ngoài ra, bạn nên sửa tham số đầu vào thành `const string& s` nếu
 
 ---
 
-### Turn 7
+### Turn 4
 
 #### [USER]
 
@@ -1267,7 +1273,7 @@ Lý do là nó đơn giản hơn, dễ phân tích hơn và không tạo ra nh�
 
 ---
 
-### Turn 8
+### Turn 5
 
 #### [USER]
 
@@ -1394,7 +1400,13 @@ Bạn đang bị giới hạn STL ở mức nào: **chỉ không được dùng 
 
 ---
 
-### Turn 9
+## Session 3 — 2026-10-26 | AI27
+
+- **AI Tool / Model:** ChatGPT (GPT-6)
+- **Purpose:** Code review and generating code — To check the hash code, fix declaration errors and build the tripleHash struct and constructor
+- **Related Files / Functions:** `hash.h`, `hash.cpp`
+
+### Turn 1
 
 #### [USER]
 
@@ -1584,7 +1596,7 @@ Finally, your three formulas use different bases but the same modulo. That's val
 
 ---
 
-### Turn 10
+### Turn 2
 
 #### [USER]
 
@@ -1682,7 +1694,7 @@ This design is perfectly valid and doesn't require STL containers.
 
 ---
 
-### Turn 11
+### Turn 3
 
 #### [USER]
 
@@ -1778,7 +1790,7 @@ This creates the same triple-hash representation, but calculates the three hashe
 
 ---
 
-### Turn 12
+### Turn 4
 
 #### [USER]
 
@@ -1854,7 +1866,7 @@ One important point: both approaches calculate exactly the same three hashes as 
 
 ---
 
-### Turn 13
+### Turn 5
 
 #### [USER]
 
@@ -1963,7 +1975,7 @@ This calculates each hash explicitly and passes the three values to the construc
 
 ---
 
-### Turn 14
+### Turn 6
 
 #### [USER]
 
@@ -2061,7 +2073,7 @@ Both calculate the three hash values through your constructor.
 
 ---
 
-### Turn 15
+### Turn 7
 
 #### [USER]
 
@@ -2160,7 +2172,7 @@ bool tripleHash::compareHash(const tripleHash& other) const {
 
 ---
 
-### Turn 16
+### Turn 8
 
 #### [USER]
 
@@ -2263,7 +2275,7 @@ For your `tripleHash`, use this rule\:
 
 ---
 
-### Turn 17
+### Turn 9
 
 #### [USER]
 
@@ -2392,7 +2404,7 @@ The `: h1(...), h2(...), h3(...)` syntax is called a **member initializer list**
 
 ---
 
-### Turn 18
+### Turn 10
 
 #### [USER]
 
@@ -2438,7 +2450,7 @@ The difference is just **how you initialize the object**\:
 
 ---
 
-## Session 2 — 2026-11-20 | AI08
+## Session 4 — 2026-11-20 | AI08
 
 - **AI Tool / Model:** Claude (Sonnet 5.5) 
 - **Purpose:** Code review and debugging — To check whether the deque, date and recurring transaction files contain bugs
@@ -2570,7 +2582,7 @@ If you paste `object.h`, `hash.h` and `bst.h`, I can check the `Object` construc
 
 ---
 
-## Session 3 — 2026-12-04 | AI13
+## Session 5 — 2026-12-04 | AI13
 
 - **AI Tool / Model:** Gemini (Auto) 
 - **Purpose:** Code review and debugging — To find why recurring transactions are not applied automatically
