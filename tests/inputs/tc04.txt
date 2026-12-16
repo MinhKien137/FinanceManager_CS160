@@ -1,0 +1,16 @@
+1
+Cash
+rightpass
+1000
+
+
+9
+2
+Cash
+w1
+w2
+w3
+w4
+w5
+
+4

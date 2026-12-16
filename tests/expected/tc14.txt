@@ -1,0 +1,4 @@
+Salary
+Food
+Initial Balance
+Summary: 3 record(s) | Income: +1500 | Expense: -400 | Net Flow: +1100 | Init: 1

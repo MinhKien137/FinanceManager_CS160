@@ -1,7 +1,7 @@
 #include "../include/object.h"
 
 Object::Object() {
-    date = key = std::make_tuple(0, 0, 0);
+    date = WalletKey = SourceKey = std::make_tuple(0, 0, 0);
     name = "";
     money = 0ll;
     walletId = "";
@@ -11,7 +11,8 @@ Object::Object() {
 
 Object::Object(std::tuple <int, int, int> date, const std::string name, long long money, const std::string walletId, const std::string description, int type) {
     this->date = date;
-    this->key = hasher.Hash(name);
+    this->SourceKey = hasher.Hash(name);
+    this->WalletKey = hasher.Hash(walletId);
     this->name = name;
     this->money = money;
     this->walletId = walletId;

@@ -9,7 +9,7 @@
 struct Object {
     // date: <year, month, day>
 
-    std::tuple <int, int, int> date, key;
+    std::tuple <int, int, int> date, WalletKey, SourceKey;
     std::string name;
     long long money;
     std::string walletId;

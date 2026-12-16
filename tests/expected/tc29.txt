@@ -1,0 +1,4 @@
+Wallet description updated.
+Wallet renamed to [MainCash]. Please log in again.
+Logged in to wallet [MainCash] successfully.
+Current Balance: 1000

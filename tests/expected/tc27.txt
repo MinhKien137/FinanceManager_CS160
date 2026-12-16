@@ -1,0 +1,3 @@
+Expense category deleted successfully.
+1 recurring rule(s) using it were also deleted.
+Current Balance: 1000

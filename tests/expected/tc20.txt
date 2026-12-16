@@ -1,0 +1,4 @@
+Recurring income added successfully.
+Recurring income from source [Grant]: 600
+Recurring transaction not found for wallet [EndW].
+Current Balance: 600

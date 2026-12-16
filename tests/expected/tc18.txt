@@ -1,0 +1,3 @@
+Recurring income added successfully.
+Recurring income from source [Allowance]: 1,500
+Current Balance: 1500

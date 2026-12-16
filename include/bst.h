@@ -2,6 +2,7 @@
 
 #include <string>
 #include <tuple>
+#include <utility>
 
 #include "object.h"
 #include "deque.h"
@@ -23,7 +24,6 @@ private:
     };
 
     node *root;
-    int num;
 
     long long INC(node *t);
     long long EXP(node *t);
@@ -39,6 +39,13 @@ private:
 
     void DELETEALL(node *cur);
 
+    void Remove(int DateCode, long long money);
+
+    std::pair<long long, long long> getTotal();
+
+    BST_DATE(const BST_DATE&) = delete; //Copy constructor
+    BST_DATE& operator=(const BST_DATE&) = delete; //Copy assignment operator
+
 public:
     BST_DATE ();
     ~BST_DATE ();
@@ -48,6 +55,10 @@ public:
     long long GetRange(const tp date1, const tp date2, const bool type);
 
     void DeleteAll();
+
+    void REMOVE(const Object &obj);
+
+    std::pair<long long, long long> GETTOTAL();
 };
 
 // This BST compare keys
@@ -60,14 +71,13 @@ private:
         // this wallet or income/outcome source
 
         Object val;
+        tp key;
         long long TotalIncome, TotalExpense;
         node *Left, *Right;
         BST_DATE DateTree;
 
         node ();
-        node (const Object &VAL);
-
-        tp KEY();
+        node (const Object &VAL, const tp &key);
     };
 
     node *root;
@@ -83,10 +93,12 @@ private:
 
     void DELETENODE(const tp target, node *cur);
 
+    void CollectAll(node *cur, DEQUE<Object> &List);
+
 public:
     BST_KEY ();
     ~BST_KEY ();
-    void ADD(const Object &obj);
+    void ADD(const Object &obj, const tp &key);
 
     // To get total money and latest update
     // of wallet, income/outcome source
@@ -100,6 +112,12 @@ public:
     void DeleteNode(const tp target);
 
     void DeleteAll();
+
+    void RemoveTransaction(const tp &target, const Object &obj);
+
+    bool UpdateInfo(const tp &target, const std::string &newDescription);
+
+    void GetAll(DEQUE<Object> &List);
 };
 
 extern BST_KEY walletsTree, incomeTree, expenseTree;

@@ -1,0 +1,27 @@
+1
+DelRecW
+p1
+0
+
+
+6
+1
+300
+2026 11 01
+0
+PartTime
+
+
+3
+1
+NoSuchSrc
+PartTime
+
+4
+1
+PartTime
+2026 01 01
+2026 12 31
+
+5
+10

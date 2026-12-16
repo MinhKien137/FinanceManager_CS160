@@ -1,7 +1,5 @@
 #include "../include/data.h"
 
-#include <iostream>
-
 template <typename T> void DATA::WriteData(const T &a, std::ofstream &out) {
     out.write(reinterpret_cast<const char*>(&a), sizeof(a));
 }
@@ -23,9 +21,22 @@ void DATA::ReadString(std::string &s, std::ifstream &inp) {
     inp.read(s.data(), sz);
 }
 
+void DATA::WriteTuple(const std::tuple <int, int, int> &tp, std::ofstream &out) {
+    WriteData(std::get<0>(tp), out);
+    WriteData(std::get<1>(tp), out);
+    WriteData(std::get<2>(tp), out);
+}
+
+void DATA::ReadTuple(std::tuple <int, int, int> &tp, std::ifstream &inp) {
+    ReadData(std::get<0>(tp), inp);
+    ReadData(std::get<1>(tp), inp);
+    ReadData(std::get<2>(tp), inp);
+}
+
 void WRITE::WriteObject(const Object &o, std::ofstream &out) {
-    DATA::WriteData(o.date, out);
-    DATA::WriteData(o.key, out);
+    DATA::WriteTuple(o.date, out);
+    DATA::WriteTuple(o.WalletKey, out);
+    DATA::WriteTuple(o.SourceKey, out);
     DATA::WriteString(o.name, out);
     DATA::WriteData(o.money, out);
     DATA::WriteString(o.walletId, out);
@@ -34,26 +45,40 @@ void WRITE::WriteObject(const Object &o, std::ofstream &out) {
 }
 
 void WRITE::WriteReccuring(const RecurringRecord &record, std::ofstream &out) {
-    DATA::WriteData(record.StartDate, out);
-    DATA::WriteData(record.EndDate, out);
-    DATA::WriteData(record.LastDate, out);
+    DATA::WriteTuple(record.StartDate, out);
+    DATA::WriteTuple(record.EndDate, out);
+    DATA::WriteTuple(record.LastDate, out);
     DATA::WriteData(record.amount, out);
     DATA::WriteString(record.name, out);
-    DATA::WriteData(record.key, out);
-    DATA::WriteString(record.walletName, out);   // new
-    DATA::WriteString(record.description, out);  // new
-    DATA::WriteData(record.originDay, out);       // new
-    DATA::WriteData(record.doneMonths, out);      // new
+    DATA::WriteTuple(record.key, out);
+    DATA::WriteString(record.walletName, out);
+    DATA::WriteString(record.description, out);
+    DATA::WriteData(record.originDay, out);
+    DATA::WriteData(record.doneMonths, out);
 }
 
 void WRITE::WriteAccount(const ACCOUNT &acc, std::ofstream &out) {
     DATA::WriteString(acc.name, out);
-    DATA::WriteString(acc.password, out);
+    DATA::WriteTuple(acc.password, out);
 }
 
+// ------------------------------------------------------------------------------
+// ------------------------------------------------------------------------------
+// ------------------------------------------------------------------------------
+
 void READ::ReadObject(Object &o, std::ifstream &inp) {
-    DATA::ReadData(o.date, inp);
-    DATA::ReadData(o.key, inp);
+    DATA::ReadData(std::get<0>(o.date), inp);
+    DATA::ReadData(std::get<1>(o.date), inp);
+    DATA::ReadData(std::get<2>(o.date), inp);
+
+    DATA::ReadData(std::get<0>(o.WalletKey), inp);
+    DATA::ReadData(std::get<1>(o.WalletKey), inp);
+    DATA::ReadData(std::get<2>(o.WalletKey), inp);
+
+    DATA::ReadData(std::get<0>(o.SourceKey), inp);
+    DATA::ReadData(std::get<1>(o.SourceKey), inp);
+    DATA::ReadData(std::get<2>(o.SourceKey), inp);
+
     DATA::ReadString(o.name, inp);
     DATA::ReadData(o.money, inp);
     DATA::ReadString(o.walletId, inp);
@@ -62,19 +87,19 @@ void READ::ReadObject(Object &o, std::ifstream &inp) {
 }
 
 void READ::ReadReccuring(RecurringRecord &record, std::ifstream &inp) {
-    DATA::ReadData(record.StartDate, inp);
-    DATA::ReadData(record.EndDate, inp);
-    DATA::ReadData(record.LastDate, inp);
+    DATA::ReadTuple(record.StartDate, inp);
+    DATA::ReadTuple(record.EndDate, inp);
+    DATA::ReadTuple(record.LastDate, inp);
     DATA::ReadData(record.amount, inp);
     DATA::ReadString(record.name, inp);
-    DATA::ReadData(record.key, inp);
-    DATA::ReadString(record.walletName, inp);   // new
-    DATA::ReadString(record.description, inp);  // new
-    DATA::ReadData(record.originDay, inp);       // new
-    DATA::ReadData(record.doneMonths, inp);      // new
+    DATA::ReadTuple(record.key, inp);
+    DATA::ReadString(record.walletName, inp);
+    DATA::ReadString(record.description, inp);
+    DATA::ReadData(record.originDay, inp);
+    DATA::ReadData(record.doneMonths, inp);
 }
 
 void READ::ReadAccount(ACCOUNT &acc, std::ifstream &inp) {
     DATA::ReadString(acc.name, inp);
-    DATA::ReadString(acc.password, inp);
+    DATA::ReadTuple(acc.password, inp);
 }

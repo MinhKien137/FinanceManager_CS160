@@ -56,6 +56,12 @@ private:
     RecurringDeque recurringIncomeTransaction;
     RecurringDeque recurringExpenseTransaction;
 
+    void appendRecurringHistory(const Object &obj);
+    void saveRecurringHistory();
+    void rebuildHistoryTrees();
+    int purgeHistory(int type, const std::string &name, const std::string &walletName);
+    int renameHistory(int type, const std::string &oldName, const std::string &newName);
+
 public:
     explicit recurringTransactionManager(TransactionManager &transactionManager);
 
@@ -71,11 +77,22 @@ public:
     bool checkRecurringIncome(RecurringDeque::NodePtr node, const tp &currentDate);
     bool checkRecurringExpense(RecurringDeque::NodePtr node, const tp &currentDate);
 
-    bool checkAllIncomeTransaction(const tp &currentDate);
-    bool checkAllExpenseTransaction(const tp &currentDate);
+    bool checkAllIncomeTransaction(const tp &currentDate, const std::string &walletName = "");
+    bool checkAllExpenseTransaction(const tp &currentDate, const std::string &walletName = "");
 
     long long getRecurringIncomeBySource(const std::string &sourceName, const tp &startDate, const tp &endDate);
     long long getRecurringExpenseByCategory(const std::string &categoryName, const tp &startDate, const tp &endDate);
 
-    void displayHistory();   // after UI include
+    void saveRecurringRules();
+    void loadRecurringRules();
+    void loadRecurringHistory();
+
+    void renameWalletInRules(const std::string &oldWalletName, const std::string &newWalletName);
+    void removeWalletRules(const std::string &walletName);
+
+    int removeRulesBySource(const std::string &sourceName);
+    int removeRulesByCategory(const std::string &categoryName);
+
+    int renameSourceInRules(const std::string &oldName, const std::string &newName);
+    int renameCategoryInRules(const std::string &oldName, const std::string &newName);
 };

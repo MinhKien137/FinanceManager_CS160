@@ -1,6 +1,14 @@
 # AI05
 
 # =========================
+# Local application data
+# Keep real personal-finance records out of Git.
+# =========================
+/local_data/
+/data/*.bin
+/data/*.dat
+
+# =========================
 # C++ build artifacts
 # =========================
 /build/
