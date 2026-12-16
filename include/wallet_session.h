@@ -31,6 +31,8 @@ void promptDeposit(const std::string& walletName);
 
 void promptWithdraw(const std::string& walletName);
 
+bool promptTransactionDate(std::tuple<int, int, int>& outDate);
+
 void promptHistoryView(const std::string& walletName);
 
 void promptDateRange(std::tuple <int, int, int> &startDate, std::tuple <int, int, int> &endDate);
