@@ -1,0 +1,3 @@
+Income source renamed to [MainSalary].
+1 recurring rule(s) were updated to the new name.
+Recurring income from source [MainSalary]: 800

@@ -1,0 +1,3 @@
+Invalid start date. Enter start date again (YYYY MM DD):
+Start date cannot be after end date. Please enter the range again.
+Summary: 1 record(s)

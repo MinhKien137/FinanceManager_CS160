@@ -1,0 +1,3 @@
+WARNING: this withdrawal (800) is larger than the current balance (500).
+Withdraw recorded successfully.
+Current Balance: -300

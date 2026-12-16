@@ -1,0 +1,11 @@
+1
+Cash
+p1
+1000
+
+
+9
+1
+Cash
+cancel
+4

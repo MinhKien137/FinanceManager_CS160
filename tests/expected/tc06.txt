@@ -1,0 +1,3 @@
+Enter password (ASCII only):
+Ending transaction session.
+!Password cannot be empty.

@@ -1,0 +1,3 @@
+WARNING: this withdrawal (800) is larger than the current balance (500).
+Withdraw cancelled.
+Current Balance: 500

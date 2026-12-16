@@ -1,0 +1,3 @@
+Total Income : 1,500
+Total Expense: 500
+Net Flow     : 1,000

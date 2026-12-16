@@ -1,0 +1,3 @@
+Deposit recorded successfully.
+Withdraw recorded successfully.
+Current Balance: 1200

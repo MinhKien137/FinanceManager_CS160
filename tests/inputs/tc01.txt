@@ -1,0 +1,9 @@
+1
+Cash
+pass123
+1000
+Daily cash
+
+1
+
+10

@@ -1,0 +1,15 @@
+1
+Cash
+p1
+500
+
+
+3
+800
+y
+Rent
+Overdraft
+
+1
+
+10

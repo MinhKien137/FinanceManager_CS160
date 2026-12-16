@@ -1,0 +1,12 @@
+1
+
+ALL
+NOVALUE
+ValidW
+secret
+500
+
+
+1
+
+10

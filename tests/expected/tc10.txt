@@ -1,0 +1,2 @@
+Failed to record deposit.
+Current Balance: 1000

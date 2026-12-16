@@ -1,0 +1,3 @@
+Wallet [Cash] created. Logged in successfully.
+Wallet [Cash]
+Current Balance: 1000

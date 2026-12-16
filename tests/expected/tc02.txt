@@ -1,0 +1,4 @@
+Wallet name cannot be empty. Try again.
+Invalid name, please enter another name.
+Wallet [ValidW] created. Logged in successfully.
+Current Balance: 500
