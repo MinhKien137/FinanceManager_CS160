@@ -570,7 +570,12 @@ void promptDeposit(const std::string& walletName){
         std::cout << "\n" << "Invalid amount. Enter deposit amount again: ";
     }
     std::cin.ignore(10000, '\n');
-    std::tuple<int, int, int> date = DATE::getCurrentDate();
+    std::tuple<int, int, int> date;
+    if (!promptTransactionDate(date)){
+        std::cout << "\n" << "Deposit cancelled." << "\n";
+        PauseScreen();
+        return;
+    }
     std::string sourceName;
     if (!promptRequiredText("source", sourceName)){
         std::cout << "\n" << "Deposit cancelled." << "\n";
@@ -617,7 +622,13 @@ void promptWithdraw(const std::string& walletName){
             return;
         }
     }
-    std::tuple<int, int, int> date = DATE::getCurrentDate();
+    
+    std::tuple<int, int, int> date;
+    if (!promptTransactionDate(date)){
+        std::cout << "\n" << "Withdraw cancelled." << "\n";
+        PauseScreen();
+        return;
+    }
     std::string categoryName;
     if (!promptRequiredText("category", categoryName)){
         std::cout << "\n" << "Withdraw cancelled." << "\n";
@@ -637,6 +648,42 @@ void promptWithdraw(const std::string& walletName){
         std::cout << "\n" << "Failed to record withdraw. Wallet not found, or the amount / balance is outside the allowed range (max 1,000,000,000,000,000 per transaction)." << "\n";
     }
     PauseScreen();
+}
+
+bool promptTransactionDate(std::tuple<int, int, int>& outDate){
+    while (true){
+        std::string line;
+        std::cout << "Enter date (YYYY MM DD), or press Enter for today: ";
+        if (!std::getline(std::cin, line)) return false;
+
+        for (size_t i = 0; i < line.size(); i++){
+            if (line[i] == '-' || line[i] == '/' || line[i] == ',') line[i] = ' ';
+        }
+
+        std::istringstream iss(line);
+        std::string first;
+        if (!(iss >> first)){                       // empty line -> today
+            outDate = DATE::getCurrentDate();
+            return true;
+        }
+        if (first == "t" || first == "T" || first == "today" || first == "Today"){
+            std::string extra;
+            if (!(iss >> extra)){
+                outDate = DATE::getCurrentDate();
+                return true;
+            }
+        } else {
+            std::istringstream parse(line);
+            int y = 0, m = 0, d = 0;
+            std::string extra;
+            if ((parse >> y >> m >> d) && !(parse >> extra)
+                && y >= 1 && y <= 16383 && m >= 1 && m <= 12 && d >= 1 && d <= DATE::NumDay(m, y)){
+                outDate = std::make_tuple(y, m, d);
+                return true;
+            }
+        }
+        std::cout << "Invalid date. Use YYYY MM DD (e.g. 2026 12 10), or press Enter for today.\n\n";
+    }
 }
 
 void promptHistoryView(const std::string& walletName){
