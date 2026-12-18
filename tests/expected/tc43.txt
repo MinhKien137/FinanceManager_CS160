@@ -1,0 +1,24 @@
+Wallet [W1] created. Logged in successfully.
+Wallet [W2] created. Logged in successfully.
+=3:Deposit recorded successfully.
+=5:Withdraw recorded successfully.
+=1:Withdraw cancelled.
+=2:WARNING: this withdrawal (2,000) is larger than the current balance (900).
+=2:Continue? (y/N):
+Current Balance: -1100
+OVERALL STATISTICS (ALL WALLETS)
+Range: 2025/1/1 to 2025/12/31
+Total Income : 1,800
+Total Expense: 2,800
+Net Flow     : -1,000
+ANNUAL INCOME BREAKDOWN
+Salary                                  +1200
+Bonus                                    +600
+Total                                   +1800
+ANNUAL EXPENSE BREAKDOWN
+Debt                                    +2000
+Food                                     +250
+Travel                                   +300
+Rent                                     +250
+Total                                   +2800
+!Initial Balance

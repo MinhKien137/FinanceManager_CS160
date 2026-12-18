@@ -155,12 +155,12 @@ run_two_phase() {
     fi
 }
 
-echo "Running 40 end-to-end test cases against: $BIN"
+echo "Running 46 end-to-end test cases against: $BIN"
 echo "------------------------------------------------------------"
 
-for i in $(seq -w 1 40); do
+for i in $(seq -w 1 46); do
     tc="tc${i}"
-    if [ "$tc" = "tc21" ] || [ "$tc" = "tc38" ]; then
+    if [ "$tc" = "tc21" ] || [ "$tc" = "tc38" ] || [ "$tc" = "tc45" ]; then
         run_two_phase "$tc"
     else
         run_single "$tc"

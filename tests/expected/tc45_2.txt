@@ -1,0 +1,15 @@
+Logged in to wallet [Keep] successfully.
+=1:Current Balance: 3251
+TRANSACTION HISTORY FROM 2026-05-01 to 2026-06-30
+2026-05-01 | Income  | Keep         | Salary
+2026-05-05 | Expense | Keep         | Rent
+2026-05-20 | Income  | Keep         | Gift
+2026-06-30 | Expense | Keep         | Food
+Summary: 4 record(s) | Income: +750 | Expense: -499 | Net Flow: +251 | Init: 0
+Range: 2026/5/1 to 2026/5/31
+Total Income: 750
+Total Expense: 400
+Net Balance Change: 350
+=1:Withdraw recorded successfully.
+Summary: 1 record(s) | Income: +0 | Expense: -10 | Net Flow: -10 | Init: 0
+=1:Current Balance: 3241

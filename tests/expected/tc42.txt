@@ -1,0 +1,17 @@
+Wallet [Edge] created. Logged in successfully.
+=6:Deposit recorded successfully.
+=1:Withdraw recorded successfully.
+=3:Invalid date. Use YYYY MM DD
+!2027-02-29
+Current Balance: 2975
+TRANSACTION HISTORY FROM 2025-12-01 to 2026-01-31
+2025-12-31 | Income  | Edge         | Salary
+2026-01-01 | Income  | Edge         | Salary
+Summary: 2 record(s) | Income: +3000 | Expense: +0 | Net Flow: +3000 | Init: 0
+Range: 2025/12/1 to 2026/1/31
+Total Income: 3000
+Total Expense: 0
+Net Balance Change: 3000
+ANNUAL OVERVIEW
+2025 | +1000 | +0 | +1000
+2028 | +0 | +500 | -500

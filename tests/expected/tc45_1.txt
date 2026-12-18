@@ -1,0 +1,6 @@
+Wallet [Keep] created. Logged in successfully.
+=2:Deposit recorded successfully.
+=2:Withdraw recorded successfully.
+=1:Invalid date. Use YYYY MM DD
+!2026-06-31
+Current Balance: 3251

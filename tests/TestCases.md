@@ -2,8 +2,8 @@
 
 ## 1. Test Execution Summary
 
-- **Total test cases:** 40 (`TC-01` – `TC-40`)
-- **Passed:** 40 / 40 (100%)
+- **Total test cases:** 46 (`TC-01` – `TC-46`)
+- **Passed:** 46 / 46 (100%)
 - **Failed:** 0
 - **Test runner:** [`tests/run_tests.sh`](run_tests.sh) (executes `./finance < tests/inputs/<tc>.txt` inside an isolated temporary working directory per test case so real `data/*.bin` files are never modified).
 - **How to run:**
@@ -28,11 +28,14 @@
 | 6 | Wallet Settings | `TC-29` – `TC-32` | 4 | 4 / 4 |
 | 7 | Overall Statistics & Annual Reports | `TC-33` – `TC-37` | 5 | 5 / 5 |
 | 8 | Binary Persistence & Startup Safety | `TC-38` – `TC-40` | 3 | 3 / 3 |
-| | **Total** | **`TC-01` – `TC-40`** | **40** | **40 / 40** |
+| 9 | Mixed Scenarios with Chosen Transaction Dates | `TC-41` – `TC-46` | 6 | 6 / 6 |
+| | **Total** | **`TC-01` – `TC-46`** | **46** | **46 / 46** |
 
 ---
 
-## 2. Detailed Test Cases (`TC-01` – `TC-40`)
+## 2. Detailed Test Cases (`TC-01` – `TC-46`)
+
+> **Transaction date prompt.** Every deposit and withdraw asks for a date (`YYYY MM DD`, or Enter / `t` / `today` for today). In `tests/inputs/`, the blank line right after the amount (after the `y` of an overdraft confirmation) is that Enter, so the transaction uses today's date. Cases that use an explicit date are described below.
 
 ### Group 1: Sign Up & Log In (6 cases)
 
@@ -113,6 +116,19 @@
 | `TC-38` | Full persistence across restart | [`tc38_1.txt`](inputs/tc38_1.txt) + [`tc38_2.txt`](inputs/tc38_2.txt): Phase 1 creates `PersistW` (`1000`), `+500`, `-200`, recurring `Interest` (`100` × 2 = `200`, total `1500`); Phase 2 restarts & logs in | Dashboard shows `1,500`, `Current Balance: 1500`, recurring stats from `recurring_history.bin` = `200` | All persisted data restored accurately | **PASS** |
 | `TC-39` | Startup with missing `data/` directory | [`tc39.txt`](inputs/tc39.txt): Launch in clean directory with no `data/` folder, sign up `FreshW` (`750`) | Displays `(no wallet yet - choose 1 to create your first one)`, auto-creates `data/wallet.bin`, balance `750` | Clean startup; `data/wallet.bin` created | **PASS** |
 | `TC-40` | Corrupted / truncated `.bin` files | [`tc40.txt`](inputs/tc40.txt): Pre-seed truncated garbage bytes in `data/tx.bin` and `data/account.bin`, launch & exit | Does not crash (exit code `0`), renders Dashboard, exits cleanly | Exit code `0`; no crash | **PASS** |
+
+### Group 9: Mixed Scenarios with Chosen Transaction Dates (6 cases)
+
+Ranges in these cases stay before the day the opening balance is recorded (the system date), so the results do not depend on the day the tests are run.
+
+| ID | Feature | Steps & Inputs (`tests/inputs/`) | Expected Result (Hand-Calculated) | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- | :-: |
+| `TC-41` | Chosen dates, separators and invalid dates | [`tc41.txt`](inputs/tc41.txt): Init `2000`; deposits `1500` (`2026 01 05`), `300` (`2026-01-20`), `700` (`2026,03,01`); withdraws `200` (`2026/01/12`), `50`, `120` (`2026 03 15`); the `50` is first entered with `2026 02 30`, `2026 13 01`, `abc`, `2026 2`, then `2026 02 10`; balance, two history ranges, range stats | 4 invalid dates rejected; balance `2000+1500+300-200-50+700-120 = 4130`; Jan: income `1800`, expense `200`, net `1600`; Feb–Mar: income `700`, expense `170`, net `530`; range stats Jan–Mar: `2500` / `370` / `2130` | All assertions matched | **PASS** |
+| `TC-42` | Leap year, year boundary, today shortcuts | [`tc42.txt`](inputs/tc42.txt): Init `0`; deposits `1000` (`2025 12 31`), `2000` (`2026 01 01`); withdraw `500` first with `2026 02 29` and `2027 02 29` (not leap years), then `2028 02 29`; deposits `300` with `t`, `100` with Enter, `50` with `today`, `25` with `t now` (rejected) then `2026 06 15`; history, range stats and annual overview | 3 invalid dates rejected; balance `1000+2000-500+300+100+50+25 = 2975`; `2025-12-01`..`2026-01-31`: `2` records, income `3000`; annual overview `2025 \| +1000 \| +0 \| +1000` and `2028 \| +0 \| +500 \| -500` | All assertions matched | **PASS** |
+| `TC-43` | Two wallets, overdraft, overall statistics | [`tc43.txt`](inputs/tc43.txt): `W1` (`1000`) and `W2` (`500`); 2025 deposits `400` / `600` / `800`, withdraws `150` / `250` / `100` / `300`; withdraw `2000` from `W2` cancelled with `n`, then confirmed with `y` (balance `-1100`); overall range stats, annual income and expense breakdown for `2025` | Range: income `1800`, expense `2800`, net `-1000`; income breakdown Salary `1200`, Bonus `600`; expense breakdown Debt `2000`, Travel `300`, Food `250`, Rent `250`; `Initial Balance` does not appear in 2025 | All assertions matched | **PASS** |
+| `TC-44` | Dated entries with recurring, rename and delete | [`tc44.txt`](inputs/tc44.txt): Init `1000`; deposits `500` (`2026 01 10`), `200` (`2026 02 10`); withdraw `100` (`2026 01 15`, `Food`); recurring expense `50` (`Sub`) from `2026 01 31` to `2026 03 31`; rename source `Salary` to `Wage`; delete category `Food` | Recurring adds `2026-01-31`, `2026-02-28`, `2026-03-31`; balance `1000+500+200-100-150 = 1450`; rename keeps dates and amounts; after deleting `Food` history has `5` records and balance `1550` | All assertions matched | **PASS** |
+| `TC-45` | Chosen dates survive a restart | [`tc45_1.txt`](inputs/tc45_1.txt) + [`tc45_2.txt`](inputs/tc45_2.txt): Phase 1 `Keep` (`3000`), deposits `500` (`2026 05 01`), `250` (`2026-05-20`), withdraws `400` (`2026/05/05`), `99` (`2026 06 31` rejected, then `2026 06 30`); Phase 2 logs in again, views history and range stats, withdraws `10` on `2026 07 01` | Balance `3251` before and after restart; `May`–`Jun` history: `4` records, income `750`, expense `499`; May range stats: `750` / `400` / `350`; after the new withdraw balance `3241` | All dates restored; all assertions matched | **PASS** |
+| `TC-46` | Full-year dated scenario, long output | [`tc46.txt`](inputs/tc46.txt): Wallet `Mega` (init `5000`) with `34` dated transactions over all `12` months of `2025` (`Salary` and `Rent` each month, plus `Freelance`, `Gift`, `Bonus`, `Food`, `Transport`; invalid dates `2025 02 29`, `2025 03 32`, `2025 11 31` rejected first); wallet `Side` (init `200`) with `3` transactions; `16` history views (4 quarters, 12 months), `24` range stats (quarters, halves, months, running totals), overall statistics, annual overview and income / expense breakdown for `2025` | `Mega` balance `5000+38850-15590 = 28260`, `Side` balance `200+500-200 = 500`; year `2025` for both wallets: income `39350`, expense `15790`, net `23560`; every transaction appears in its quarter view and its month view; per-period totals match the hand-calculated tables (about `2300` output lines, `200` assertions in `tests/expected/tc46.txt`) | All `200` assertions matched | **PASS** |
 
 ---
 

@@ -1,0 +1,200 @@
+Wallet [Mega] created. Logged in successfully.
+Wallet [Side] created. Logged in successfully.
+=18:Deposit recorded successfully.
+=19:Withdraw recorded successfully.
+=3:Invalid date. Use YYYY MM DD
+!2025-02-29
+!2025-03-32
+!2025-11-31
+=1:Current Balance: 28260
+TRANSACTION HISTORY FROM 2025-01-01 to 2025-03-31
+Summary: 12 record(s) | Income: +10350 | Expense: -4240 | Net Flow: +6110 | Init: 0
+TRANSACTION HISTORY FROM 2025-04-01 to 2025-06-30
+Summary: 6 record(s) | Income: +9000 | Expense: -3600 | Net Flow: +5400 | Init: 0
+TRANSACTION HISTORY FROM 2025-07-01 to 2025-09-30
+Summary: 8 record(s) | Income: +9500 | Expense: -4000 | Net Flow: +5500 | Init: 0
+TRANSACTION HISTORY FROM 2025-10-01 to 2025-12-31
+Summary: 8 record(s) | Income: +10000 | Expense: -3750 | Net Flow: +6250 | Init: 0
+TRANSACTION HISTORY FROM 2025-01-01 to 2025-01-31
+Summary: 4 record(s) | Income: +3400 | Expense: -1450 | Net Flow: +1950 | Init: 0
+TRANSACTION HISTORY FROM 2025-02-01 to 2025-02-28
+Summary: 4 record(s) | Income: +3150 | Expense: -1500 | Net Flow: +1650 | Init: 0
+TRANSACTION HISTORY FROM 2025-03-01 to 2025-03-31
+Summary: 4 record(s) | Income: +3800 | Expense: -1290 | Net Flow: +2510 | Init: 0
+TRANSACTION HISTORY FROM 2025-04-01 to 2025-04-30
+Summary: 2 record(s) | Income: +3000 | Expense: -1200 | Net Flow: +1800 | Init: 0
+TRANSACTION HISTORY FROM 2025-05-01 to 2025-05-31
+Summary: 2 record(s) | Income: +3000 | Expense: -1200 | Net Flow: +1800 | Init: 0
+TRANSACTION HISTORY FROM 2025-06-01 to 2025-06-30
+Summary: 2 record(s) | Income: +3000 | Expense: -1200 | Net Flow: +1800 | Init: 0
+TRANSACTION HISTORY FROM 2025-07-01 to 2025-07-31
+Summary: 3 record(s) | Income: +3500 | Expense: -1200 | Net Flow: +2300 | Init: 0
+TRANSACTION HISTORY FROM 2025-08-01 to 2025-08-31
+Summary: 2 record(s) | Income: +3000 | Expense: -1200 | Net Flow: +1800 | Init: 0
+TRANSACTION HISTORY FROM 2025-09-01 to 2025-09-30
+Summary: 3 record(s) | Income: +3000 | Expense: -1600 | Net Flow: +1400 | Init: 0
+TRANSACTION HISTORY FROM 2025-10-01 to 2025-10-31
+Summary: 2 record(s) | Income: +3000 | Expense: -1200 | Net Flow: +1800 | Init: 0
+TRANSACTION HISTORY FROM 2025-11-01 to 2025-11-30
+Summary: 3 record(s) | Income: +3000 | Expense: -1350 | Net Flow: +1650 | Init: 0
+TRANSACTION HISTORY FROM 2025-12-01 to 2025-12-31
+Summary: 3 record(s) | Income: +4000 | Expense: -1200 | Net Flow: +2800 | Init: 0
+=2:2025-01-05 | Income  | Mega         | Salary            |           +3000 | Jan pay
+=2:2025-01-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-01-20 | Income  | Mega         | Freelance         |            +400 | Logo
+=2:2025-01-22 | Expense | Mega         | Food              |            -250 | Groceries
+=2:2025-02-05 | Income  | Mega         | Salary            |           +3000 | Feb pay
+=2:2025-02-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-02-14 | Income  | Mega         | Gift              |            +150 | N/A
+=2:2025-02-18 | Expense | Mega         | Food              |            -300 | Dinners
+=2:2025-03-05 | Income  | Mega         | Salary            |           +3000 | Mar pay
+=2:2025-03-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-03-25 | Income  | Mega         | Bonus             |            +800 | Q1 bonus
+=2:2025-03-28 | Expense | Mega         | Transport         |             -90 | Bus card
+=2:2025-04-05 | Income  | Mega         | Salary            |           +3000 | Apr pay
+=2:2025-04-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-05-05 | Income  | Mega         | Salary            |           +3000 | May pay
+=2:2025-05-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-06-05 | Income  | Mega         | Salary            |           +3000 | Jun pay
+=2:2025-06-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-07-05 | Income  | Mega         | Salary            |           +3000 | Jul pay
+=2:2025-07-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-07-15 | Income  | Mega         | Freelance         |            +500 | Summer job
+=2:2025-08-05 | Income  | Mega         | Salary            |           +3000 | Aug pay
+=2:2025-08-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-09-05 | Income  | Mega         | Salary            |           +3000 | Sep pay
+=2:2025-09-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-09-20 | Expense | Mega         | Food              |            -400 | Trip
+=2:2025-10-05 | Income  | Mega         | Salary            |           +3000 | Oct pay
+=2:2025-10-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-11-02 | Expense | Mega         | Transport         |            -150 | Taxi
+=2:2025-11-05 | Income  | Mega         | Salary            |           +3000 | Nov pay
+=2:2025-11-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-12-05 | Income  | Mega         | Salary            |           +3000 | Dec pay
+=2:2025-12-10 | Expense | Mega         | Rent              |           -1200 | N/A
+=2:2025-12-24 | Income  | Mega         | Bonus             |           +1000 | Year bonus
+Range: 2025/1/1 to 2025/3/31
+Total Income: 10350
+Total Expense: 4240
+Net Balance Change: 6110
+Range: 2025/4/1 to 2025/6/30
+Total Income: 9000
+Total Expense: 3600
+Net Balance Change: 5400
+Range: 2025/7/1 to 2025/9/30
+Total Income: 9500
+Total Expense: 4000
+Net Balance Change: 5500
+Range: 2025/10/1 to 2025/12/31
+Total Income: 10000
+Total Expense: 3750
+Net Balance Change: 6250
+Range: 2025/1/1 to 2025/6/30
+Total Income: 19350
+Total Expense: 7840
+Net Balance Change: 11510
+Range: 2025/7/1 to 2025/12/31
+Total Income: 19500
+Total Expense: 7750
+Net Balance Change: 11750
+Range: 2025/1/1 to 2025/1/31
+Total Income: 3400
+Total Expense: 1450
+Net Balance Change: 1950
+Range: 2025/2/1 to 2025/2/28
+Total Income: 3150
+Total Expense: 1500
+Net Balance Change: 1650
+Range: 2025/3/1 to 2025/3/31
+Total Income: 3800
+Total Expense: 1290
+Net Balance Change: 2510
+Range: 2025/4/1 to 2025/4/30
+Total Income: 3000
+Total Expense: 1200
+Net Balance Change: 1800
+Range: 2025/5/1 to 2025/5/31
+Total Income: 3000
+Total Expense: 1200
+Net Balance Change: 1800
+Range: 2025/6/1 to 2025/6/30
+Total Income: 3000
+Total Expense: 1200
+Net Balance Change: 1800
+Range: 2025/7/1 to 2025/7/31
+Total Income: 3500
+Total Expense: 1200
+Net Balance Change: 2300
+Range: 2025/8/1 to 2025/8/31
+Total Income: 3000
+Total Expense: 1200
+Net Balance Change: 1800
+Range: 2025/9/1 to 2025/9/30
+Total Income: 3000
+Total Expense: 1600
+Net Balance Change: 1400
+Range: 2025/10/1 to 2025/10/31
+Total Income: 3000
+Total Expense: 1200
+Net Balance Change: 1800
+Range: 2025/11/1 to 2025/11/30
+Total Income: 3000
+Total Expense: 1350
+Net Balance Change: 1650
+Range: 2025/12/1 to 2025/12/31
+Total Income: 4000
+Total Expense: 1200
+Net Balance Change: 2800
+Range: 2025/1/1 to 2025/2/28
+Total Income: 6550
+Total Expense: 2950
+Net Balance Change: 3600
+Range: 2025/1/1 to 2025/4/30
+Total Income: 13350
+Total Expense: 5440
+Net Balance Change: 7910
+Range: 2025/1/1 to 2025/6/30
+Total Income: 19350
+Total Expense: 7840
+Net Balance Change: 11510
+Range: 2025/1/1 to 2025/8/31
+Total Income: 25850
+Total Expense: 10240
+Net Balance Change: 15610
+Range: 2025/1/1 to 2025/10/31
+Total Income: 31850
+Total Expense: 13040
+Net Balance Change: 18810
+Range: 2025/1/1 to 2025/12/31
+Total Income: 38850
+Total Expense: 15590
+Net Balance Change: 23260
+=1:Current Balance: 500
+TRANSACTION HISTORY FROM 2025-01-01 to 2025-12-31
+2025-03-05 | Income  | Side         | Salary            |            +500 | Side job
+2025-03-12 | Expense | Side         | Food              |            -120 | N/A
+2025-06-01 | Expense | Side         | Transport         |             -80 | N/A
+Summary: 3 record(s) | Income: +500 | Expense: -200 | Net Flow: +300 | Init: 0
+OVERALL STATISTICS (ALL WALLETS)
+Range: 2025/1/1 to 2025/12/31
+Total Income : 39,350
+Total Expense: 15,790
+Net Flow     : 23,560
+ANNUAL INCOME BREAKDOWN
+Salary                                 +36500
+Freelance                                +900
+Gift                                     +150
+Bonus                                   +1800
+Total                                  +39350
+ANNUAL EXPENSE BREAKDOWN
+Rent                                   +14400
+Food                                    +1070
+Transport                                +320
+Total                                  +15790
+ANNUAL OVERVIEW
+2025 | +39350 | +15790 | +23560
+!Initial Balance
+Ending transaction session.
+=17:HISTORY VIEW
+=24:GET RANGE STATS
+=2:BALANCE INQUIRY

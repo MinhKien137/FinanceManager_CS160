@@ -2,7 +2,7 @@
 
 A console-based **Personal Finance Manager** written in **C++17** for the _Introduction to Programming_ final project (Department of Software Engineering, FIT – VNU-HCMUS). The application lets users record daily income and expenses, automate monthly recurring transactions, manage shared master data (wallets, income sources, expense categories), and view aggregated statistics. All data is persisted to disk between sessions.
 
-> **Project status:** complete. The backend (custom BSTs, generic deque, custom dynamic array, hashing, date utilities, the transaction manager, the recurring-transaction manager and the binary serialization module) and the console UI are implemented end to end, and `main.cpp` runs the whole application: looping startup music, a session menu with the **Dashboard** (total balance and each wallet's balance), sign up / log in (password hidden with `*` and stored only as a hash), automatic application of due recurring transactions, and the wallet menu (balance, deposit, withdraw, history, range statistics, recurring transactions and their statistics, source & category management, wallet settings). **Overall statistics** (date range and annual reports for one or more years) are available from the session menu. Accounts, wallets, transactions, recurring rules and the recurring history are saved to and loaded from binary files, and every edit or deletion of a wallet, source or category is written back to disk. Remaining non-code deliverables: the report document and demo videos.
+> **Project status:** complete. The backend (custom BSTs, generic deque, custom dynamic array, hashing, date utilities, the transaction manager, the recurring-transaction manager and the binary serialization module) and the console UI are implemented end to end, and `main.cpp` runs the whole application: looping startup music, a session menu with the **Dashboard** (total balance and each wallet's balance), sign up / log in (password hidden with `*` and stored only as a hash), automatic application of due recurring transactions, and the wallet menu (balance, deposit, withdraw, history, range statistics, recurring transactions and their statistics, source & category management, wallet settings). **Overall statistics** (date range and annual reports for one or more years) are available from the session menu. Accounts, wallets, transactions, recurring rules and the recurring history are saved to and loaded from binary files, and every edit or deletion of a wallet, source or category is written back to disk.
 
 ---
 
@@ -16,6 +16,7 @@ A console-based **Personal Finance Manager** written in **C++17** for the _Intro
 - [Requirements](#requirements)
 - [Build & Run](#build--run)
 - [Usage](#usage)
+- [Testing](#testing)
 - [AI Usage Declaration](#ai-usage-declaration)
 - [Contributing / Git Workflow](#contributing--git-workflow)
 
@@ -94,13 +95,14 @@ Users work inside a **wallet session**:
 - **Log in** opens an existing wallet by name, with a limited number of attempts. The chosen wallet stays active for the whole session, and its name is hashed into a key used for all lookups.
 - **Passwords are protected:** each typed character is shown as `*` (terminal echo is turned off on macOS/Linux, `_getch` is used on Windows), Backspace works, and arrow / escape keys are ignored. The password is stored in `data/account.bin` only as its hash (`hasher.Hash`), never in clear text, and login compares the hash of what was typed with the stored hash.
 - Inputs are guarded: numeric input is validated and the input buffer is cleared on bad text, dates are validated against real month lengths (including leap years), amounts must be positive and are capped (at most 1,000,000,000,000,000 per transaction), and end of input (Ctrl+D / Ctrl+Z) exits cleanly.
+- **Transaction date:** when depositing or withdrawing, the user types the date as `YYYY MM DD` (`-` or `/` also work), or presses Enter (or types `t` / `today`) to use today's date, which the program reads from the system clock. Invalid dates (such as 30 February) are rejected and asked again.
 - **Session menu:** Sign up · Log in · Overall statistics (all wallets) · Exit.
 - **Wallet menu:** Balance inquiry · Deposit · Withdraw · History view · Get range stats · Recurring transaction management · Source & category management · Wallet settings · Back to session menu (switch wallet) · Exit.
 - **Wallet settings:** Edit wallet (name / description) · Change password · Delete wallet (confirmed by typing the wallet name; its transactions, recurring rules and account are removed) · Back.
 - **Overall statistics menu:** Statistics by date range · Annual income / expense overview · Annual income breakdown (by source) · Annual expense breakdown (by category) · Back. Annual reports accept one or more years (e.g. `2025 2026`).
 - **Recurring menu:** Add recurring income · Add recurring expense · Delete recurring transaction · Recurring statistics (by source / category) · Back. Due recurring transactions are applied when a rule is created and automatically after logging in.
 - **Source & category menu:** Delete income source · Delete expense category · Rename income source · Rename expense category · Back. Deleting requires typing `DELETE`; renaming also updates the recurring rules that use the name.
-- The menu flow and input guards are described in [`ATM_Function.md`](ATM_Function.md).
+- The menu flow and input guards are described in [`docs/ATM_Function.md`](docs/ATM_Function.md).
 
 ## Technical Constraints
 
@@ -119,14 +121,21 @@ This project follows the course requirements:
 FinanceManager_CS160/
 ├── Makefile                  # Cross-platform build (Windows / macOS / Linux)
 ├── README.md
-├── ATM_Function.md           # Design notes: wallet session menu flow and input guards
 ├── .gitignore
 ├── assets/
 │   └── music/
 │       └── startup.mp3       # Startup background music
 ├── docs/
-│   └── AI_Declaration.md     # Log of all AI tool usage
+│   ├── AI_Declaration.md     # Log of all AI tool usage
+│   ├── ATM_Function.md       # Design notes: wallet session menu flow and input guards
+│   └── ai_logs/              # AI interaction logs, one file per member
+├── tests/
+│   ├── TestCases.md          # 46 documented test cases
+│   ├── run_tests.sh          # Automated runner
+│   ├── inputs/               # Scripted keyboard input for each test case
+│   └── expected/             # Expected output rules for each test case
 ├── include/                  # Header files
+│   ├── account.h
 │   ├── array.h
 │   ├── bst.h
 │   ├── data.h
@@ -139,6 +148,7 @@ FinanceManager_CS160/
 │   ├── TransactionManager.h
 │   └── wallet_session.h
 └── src/                      # Implementations
+    ├── account.cpp
     ├── array.tpp             # Template implementation, included by array.h
     ├── bst.cpp
     ├── data.cpp
@@ -192,7 +202,8 @@ The modules are layered as follows:
 |**DEQUE**|`deque.h`, `deque.tpp`|Generic doubly linked list (`DEQUE<T>`) with `PushFront`, `PushBack`, `PopFront`, `PopBack`, `Front`, `Back`, `deleteNode`, `GetHead`, `GetNextNode`, `Size`, `IsEmpty`. Copying is disabled to prevent double-free errors.|
 |**TransactionManager**|`TransactionManager.h/.cpp`|Central manager for wallets, income sources, and expense categories. `initWallets`, `recordIncome` / `recordExpense` (validating wallet existence, reserved names, the amount and the allowed balance range), transaction history, add / edit / delete for wallets, income sources and expense categories, and range queries: `getIncomeBySource`, `getExpenseByCategory`, `getTransactionByWallet`, `getNetBalanceByWallet`, `getTotalIncome`, `getTotalExpense`, `getTotalFlow`, `getWalletBalance`, `getTotalBalanceWallets`. `displayHistory()` prints a wallet's transactions in a date range as a table with a summary line, and `DisplayAnnualOverview` / `DisplayAnnualIncomeBreakdown` / `DisplayAnnualExpenseBreakdown` print the annual reports for a list of years.|
 |**recurringTransactionManager**|`recurringTransactionManager.h/.cpp`|Manages monthly recurring income/expense rules (`RecurringRecord`: start date, optional end date, last applied date, original day, number of months done). `checkAll...Transaction` applies every due month through `TransactionManager`, never duplicates a cycle, and removes rules past their end date. A new rule is applied immediately. Users can delete a rule early with `deleteRecurring...ByUser`, and `removeRulesBy...` / `rename...InRules` / `removeWalletRules` / `renameWalletInRules` keep rules and history consistent when a source, category or wallet is deleted or renamed. Rules are saved to / loaded from `data/recurring.bin`, and every applied transaction is appended to `data/recurring_history.bin` (`loadRecurringHistory` rebuilds the trees on startup). `getRecurringIncomeBySource` / `getRecurringExpenseByCategory` return the recurring totals in a date range.|
-|**wallet_session**|`wallet_session.h/.cpp`|Console interaction: `promptWalletSession` (session menu with the Dashboard, sign up / log in), `promptWalletMenu`, `printBalanceInquiry`, `promptDeposit`, `promptWithdraw`, `promptHistoryView`, `promptRangeStats`, `promptRecurringTransactions` (add / delete / statistics), `promptSourceCategoryManagement` (delete / rename), `promptWalletSettings` (edit / change password / delete), `promptOverallStatistics` and `promptYears` (annual reports), `readPasswordMarked` (hidden password input), `ClearScreen`, plus formatting helpers (`printDashboard`, `moneyStr`, `printRow`). Stores accounts (`ACCOUNT`: name + password hash), wallets and transactions in binary files, reloads them on startup, and rewrites the files when a wallet, source or category is edited or deleted.|
+|**wallet_session**|`wallet_session.h/.cpp`|Console interaction: `promptWalletSession` (session menu with the Dashboard, sign up / log in), `promptWalletMenu`, `printBalanceInquiry`, `promptDeposit`, `promptWithdraw` (both ask the date through `promptTransactionDate`), `promptHistoryView`, `promptRangeStats`, `promptRecurringTransactions` (add / delete / statistics), `promptSourceCategoryManagement` (delete / rename), `promptWalletSettings` (edit / change password / delete), `promptOverallStatistics` and `promptYears` (annual reports), `readPasswordMarked` (hidden password input), `ClearScreen`, plus formatting helpers (`printDashboard`, `moneyStr`, `printRow`). Stores accounts (`ACCOUNT`: name + password hash), wallets and transactions in binary files, reloads them on startup, and rewrites the files when a wallet, source or category is edited or deleted.|
+|**Account**|`account.h/.cpp`|`ACCOUNT` (wallet name and password hash) and the global `accountDeque`; `findAccountInDeque` looks an account up by name during log in and sign up.|
 |**Data**|`data.h/.cpp`|Binary serialization with `<fstream>`: generic `DATA::WriteData` / `ReadData`, length-prefixed `WriteString` / `ReadString`, and `WriteTuple` / `ReadTuple` for hash keys and dates, and `WRITE::` / `READ::` functions for `Object`, `RecurringRecord`, and `ACCOUNT`.|
 |**ARRAY**|`array.h`, `array.tpp`|Generic dynamic array (`ARRAY<T>`) built on `new` / `delete`, with `PushBack`, `PopBack`, `Insert`, `Erase`, `Reserve`, `Resize`, `Clear`, `Size`, `operator[]` and `at`, and deep copy. Used for the list of years in the annual reports.|
 |**StartupMusic**|`startup_music.h/.cpp`|Plays the startup track. Windows uses MCI (`winmm`); macOS runs `/usr/bin/afplay` in a loop inside a child process group (the path separators are normalized and the file is searched relative to the working directory and the executable's folder, so it plays from any directory). `stop()` ends the music when the program exits.|
@@ -215,7 +226,7 @@ make run      # build (if needed) and run
 make clean    # remove the executable
 ```
 
-The `data/` folder for the binary files is created automatically on first use. The Makefile detects the operating system automatically (`finance.exe` on Windows, linked with `-lwinmm` for the music; `finance` on macOS/Linux). Run the program from the project folder so that `assets/music/startup.mp3` can be found (on macOS, `afplay` is built in; if no audio player is available the app just runs without sound). To use another compiler or custom flags:
+The `data/` folder for the binary files is created automatically on first use; no data file is shipped, and the app starts with an empty state. The Makefile detects the operating system automatically (`finance.exe` on Windows, linked with `-lwinmm` for the music; `finance` on macOS/Linux). Run the program from the project folder so that `assets/music/startup.mp3` can be found (on macOS, `afplay` is built in; if no audio player is available the app just runs without sound). To use another compiler or custom flags:
 
 ```bash
 make CXX=clang++
@@ -234,7 +245,7 @@ g++ -Iinclude -std=c++17 src/*.cpp -o finance
 2. **Sign up** (wallet name, hidden password, initial balance, description) creates a wallet and logs in; **Log in** opens an existing wallet. Due recurring transactions are applied automatically after logging in.
 3. Choose an action from the wallet menu:
     - **Balance Inquiry** – show the wallet's current balance.
-    - **Deposit / Withdraw** – record income or an expense (a withdrawal larger than the balance asks for confirmation before the wallet goes negative).
+    - **Deposit / Withdraw** – record income or an expense on a chosen date (press Enter for today); a withdrawal larger than the balance asks for confirmation before the wallet goes negative.
     - **History view** – list the wallet's transactions in a date range.
     - **Get range stats** – income, expense, and net change of the wallet in a date range.
     - **Recurring transaction management** – create monthly rules with a start date and optional end date, delete a rule, or see recurring totals by source / category.
@@ -245,9 +256,19 @@ g++ -Iinclude -std=c++17 src/*.cpp -o finance
 5. Each section starts on a clean screen, and the app returns to its menus after each action.
 6. Data is saved automatically and reloaded the next time the app starts.
 
+## Testing
+
+46 test cases are documented in [`tests/TestCases.md`](tests/TestCases.md) and can be run automatically:
+
+```bash
+bash tests/run_tests.sh   # macOS / Linux / Windows Git Bash
+```
+
+Each case feeds a scripted input file to the program inside a temporary working directory, so real `data/*.bin` files are never touched, and checks the output against the rules in `tests/expected/`.
+
 ## AI Usage Declaration
 
-This project made use of AI tools. Every usage is recorded in [`docs/AI_Declaration.md`](docs/AI_Declaration.md).
+This project made use of AI tools. Every usage is recorded in [`docs/AI_Declaration.md`](docs/AI_Declaration.md), and the full interaction logs of each member are in [`docs/ai_logs/`](docs/ai_logs/).
 
 ## Contributing / Git Workflow
 

@@ -6,6 +6,7 @@ p1
 
 2
 100
+
 ALL
 NOVALUE
 Initial Balance
@@ -14,6 +15,7 @@ Freelance
 
 3
 50
+
 ALL
 Initial Balance
 Coffee

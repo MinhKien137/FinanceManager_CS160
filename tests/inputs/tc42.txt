@@ -1,0 +1,68 @@
+1
+Edge
+p1
+0
+
+
+2
+1000
+2025 12 31
+Salary
+Year end
+
+2
+2000
+2026 01 01
+Salary
+New year
+
+3
+500
+2026 02 29
+2027 02 29
+2028 02 29
+Rent
+Leap day
+
+2
+300
+t
+Gift
+Today by t
+
+2
+100
+
+Gift2
+Today by Enter
+
+2
+50
+today
+Tip
+Today by word
+
+2
+25
+t now
+2026 06 15
+Misc
+Typo then valid
+
+1
+
+4
+2025 12 01
+2026 01 31
+
+5
+2025 12 01
+2026 01 31
+
+9
+3
+2
+2025 2028
+
+5
+4

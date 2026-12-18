@@ -1,0 +1,15 @@
+Wallet [Rec] created. Logged in successfully.
+=2:Deposit recorded successfully.
+Recurring expense added successfully.
+Current Balance: 1450
+=3:2026-01-31 | Expense | Rec          | Sub
+=3:2026-02-28 | Expense | Rec          | Sub
+=3:2026-03-31 | Expense | Rec          | Sub
+=2:2026-01-15 | Expense | Rec          | Food
+=2:Income  | Rec          | Salary
+=2:Summary: 6 record(s) | Income: +700 | Expense: -250 | Net Flow: +450 | Init: 0
+Income source renamed to [Wage].
+=4:Income  | Rec          | Wage
+Expense category deleted successfully.
+Summary: 5 record(s) | Income: +700 | Expense: -150 | Net Flow: +550 | Init: 0
+Current Balance: 1550

@@ -6,11 +6,13 @@ Saved
 
 2
 500
+
 Salary
 Dec
 
 3
 200
+
 Food
 Meal
 

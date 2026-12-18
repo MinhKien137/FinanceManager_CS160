@@ -6,11 +6,13 @@ p1
 
 2
 500
+
 Salary
 Monthly
 
 3
 300
+
 Food
 Lunch
 

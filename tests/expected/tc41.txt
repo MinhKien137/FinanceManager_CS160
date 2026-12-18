@@ -1,0 +1,20 @@
+Wallet [Main] created. Logged in successfully.
+=3:Deposit recorded successfully.
+=3:Withdraw recorded successfully.
+=4:Invalid date. Use YYYY MM DD
+!2026-02-30
+Current Balance: 4130
+TRANSACTION HISTORY FROM 2026-01-01 to 2026-01-31
+2026-01-05 | Income  | Main         | Salary
+2026-01-12 | Expense | Main         | Food
+2026-01-20 | Income  | Main         | Freelance
+Summary: 3 record(s) | Income: +1800 | Expense: -200 | Net Flow: +1600 | Init: 0
+TRANSACTION HISTORY FROM 2026-02-01 to 2026-03-31
+2026-02-10 | Expense | Main         | Transport
+2026-03-01 | Income  | Main         | Bonus
+2026-03-15 | Expense | Main         | Food
+Summary: 3 record(s) | Income: +700 | Expense: -170 | Net Flow: +530 | Init: 0
+Range: 2026/1/1 to 2026/3/31
+Total Income: 2500
+Total Expense: 370
+Net Balance Change: 2130
