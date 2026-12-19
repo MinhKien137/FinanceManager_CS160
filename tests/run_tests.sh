@@ -33,6 +33,7 @@ check_expected() {
     local ok=1
 
     while IFS= read -r rule || [ -n "$rule" ]; do
+        rule="${rule%$'\r'}"
         [ -z "$rule" ] && continue
         case "$rule" in
             !*)
